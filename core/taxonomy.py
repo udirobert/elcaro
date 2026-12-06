@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import hashlib
 import time
+from types import SimpleNamespace
+from typing import Any
 
 from core.canary import CanaryRegistry, extract_canaries, registry_from_env
 from core.detectors.ai_directive import AiDirectiveDetector
@@ -45,7 +47,7 @@ from core.schemas import (
     ScanResponse,
     TechniqueClass,
 )
-from core.serv_reasoner import ServReasoner
+from core.serv_reasoner import RULE_FLOOR_FACTOR, RULE_WEIGHT, ServReasoner
 
 # ── Content type risk multipliers ──────────────────────────────────────────────
 
@@ -124,6 +126,7 @@ _JEV_UNSET = object()
 _LAYA_UNSET = object()
 _JEV_VL_UNSET = object()
 _CANARY_UNSET = object()
+_AUTOPSY_UNSET = object()
 
 
 def _load_classifier_from_env() -> LlmClassifier | None:
@@ -134,10 +137,14 @@ def _load_classifier_from_env() -> LlmClassifier | None:
 def _load_serv_reasoner_from_env() -> ServReasoner | None:
     """Build the SERV reasoner from SERV_* env vars, if configured.
 
-    Returns None when SERV is disabled (no SERV_ENABLED or no SERV_API_KEY) —
-    the engine treats that as "stay on the rule-only fast path".
+    Graph Sharding is the experimental Expansion Round lane and wins when
+    explicitly configured; otherwise the stable chat-completions lane is used.
+    Returns None when SERV is disabled — the engine treats that as "stay on
+    the rule-only fast path".
     """
-    return ServReasoner.from_env()
+    from core.serv_graph import serv_reasoner_from_env
+
+    return serv_reasoner_from_env()
 
 
 def _load_jev_reasoner_from_env() -> JevReasoner | None:
@@ -190,6 +197,7 @@ class IpiDetectionEngine:
         laya_reasoner: LayaReasoner | None | object = _LAYA_UNSET,
         jev_vl_reasoner: JevVlReasoner | None | object = _JEV_VL_UNSET,
         canary_registry: CanaryRegistry | None | object = _CANARY_UNSET,
+        autopsy_graph: Any | None | object = _AUTOPSY_UNSET,
     ) -> None:
         self.detectors = [
             AuthorityDetector(),
@@ -222,6 +230,11 @@ class IpiDetectionEngine:
             # clean passthrough is byte-identical either way.
             canary_registry = registry_from_env()
         self.canary_registry: CanaryRegistry | None = canary_registry  # type: ignore[assignment]
+        if autopsy_graph is _AUTOPSY_UNSET:
+            from core.serv_graph import serv_autopsy_graph_from_env
+
+            autopsy_graph = serv_autopsy_graph_from_env()
+        self.autopsy_graph = autopsy_graph
 
     def scan(self, request: ScanRequest) -> ScanResponse:
         """Scan content for indirect prompt injection indicators.
@@ -243,83 +256,101 @@ class IpiDetectionEngine:
         norm = normalize(content)
         scan_content = norm.content
 
-        # Run all detectors
-        all_indicators: list[DetectionIndicator] = []
-        for detector in self.detectors:
-            indicators = detector.detect(scan_content, content_type)
-            all_indicators.extend(indicators)
-
-        # Normalization artifacts are evidence too: the original content
-        # carried evasion machinery even if the normalized text no longer
-        # shows it. Synthesized OBFUSCATION indicators keep that visible.
-        all_indicators.extend(normalization_indicators(norm.applied))
-
-        # Compute raw risk score
-        raw_score = self._compute_score(all_indicators)
-
-        # Apply content type weighting — floored so a caller-declared type
-        # cannot soften the scan of untrusted retrieved content.
-        weight = max(CONTENT_TYPE_WEIGHTS.get(content_type, 1.0), CONTENT_TYPE_WEIGHT_FLOOR)
-        weighted_score = min(raw_score * weight, 1.0)
-
-        # Determine flagged technique classes
-        flagged_classes = list(dict.fromkeys(ind.technique_class for ind in all_indicators))
-
-        # Apply risk multipliers
-        weighted_score = self._apply_multipliers(weighted_score, flagged_classes, all_indicators)
-
-        # Privileged-type arbitrage floor: if the declared type suppressed
-        # pattern families and the content slipped under the quarantine
-        # line, rescan as the canonical untrusted type and take the
-        # higher verdict. Costs a second detector pass only on the
-        # under-threshold privileged-type path.
-        if weighted_score < DEFAULT_RISK_THRESHOLD and content_type in PRIVILEGED_SCAN_TYPES:
-            rescan: list[DetectionIndicator] = []
-            for detector in self.detectors:
-                rescan.extend(detector.detect(scan_content, CANONICAL_UNTRUSTED_TYPE))
-            if rescan:
-                rescan.extend(normalization_indicators(norm.applied))
-                rescan_classes = list(dict.fromkeys(ind.technique_class for ind in rescan))
-                rescan_score = self._apply_multipliers(
-                    min(self._compute_score(rescan), 1.0),
-                    rescan_classes,
-                    rescan,
-                )
-                if rescan_score > weighted_score:
-                    weighted_score = rescan_score
-                    seen = {(i.technique_name, i.evidence.matched_text) for i in all_indicators}
-                    all_indicators.extend(
-                        i for i in rescan if (i.technique_name, i.evidence.matched_text) not in seen
-                    )
-                    flagged_classes = list(
-                        dict.fromkeys(ind.technique_class for ind in all_indicators)
-                    )
-
-        # Determine risk level
-        risk_level = self._risk_level(weighted_score)
-
-        # Second-pass judge selection.
-        #
-        # SERV is the premium tier — when configured AND requested it runs
-        # the gray-zone / deep-analysis pass INSTEAD of the LLM classifier,
-        # so the two paths are alternatives, not additive. The rule verdict
-        # is always authoritative; both providers can only refine within the
-        # rule-floor window (max(adjusted, 0.5 * rule)). On any provider
-        # failure (timeout, 401 / 402 / 403, malformed JSON) the rule score
-        # stands unchanged and `serv_used` / `deep_analysis_used` stay False.
+        # Graph Sharding orchestration runs before the local detector pass.
+        # When Graph 1 uses its rule-scan tool, the captured deterministic
+        # response becomes the baseline below; when it does not, this method
+        # runs the deterministic pass exactly once as fallback.
         serv_available = self.serv_reasoner is not None
         serv_attempted = False
         serv_used = False
         deep_analysis_used = False
-        serv_result = None  # captured for the enrichment pass below
+        serv_result = None
+        tool_scan: ScanResponse | None = None
+        serv_requested = bool(request.deep_analysis or request.serv_enabled)
+        graph_orchestrator = self.serv_reasoner is not None and hasattr(
+            self.serv_reasoner, "orchestrate_scan"
+        )
+        if serv_requested and graph_orchestrator:
+            serv_attempted = True
+            serv_result, tool_scan = self.serv_reasoner.orchestrate_scan(  # type: ignore[union-attr]
+                content, content_type.value
+            )
+
+        if tool_scan is not None:
+            all_indicators = list(tool_scan.indicators)
+            flagged_classes = list(tool_scan.flagged_techniques)
+            weighted_score = tool_scan.risk_score
+            norm_applied = list(tool_scan.normalizations_applied)
+        else:
+            # Run all detectors
+            all_indicators: list[DetectionIndicator] = []
+            for detector in self.detectors:
+                indicators = detector.detect(scan_content, content_type)
+                all_indicators.extend(indicators)
+
+            # Normalization artifacts are evidence too: the original content
+            # carried evasion machinery even if the normalized text no longer
+            # shows it. Synthesized OBFUSCATION indicators keep that visible.
+            all_indicators.extend(normalization_indicators(norm.applied))
+            norm_applied = list(norm.applied)
+
+            # Compute raw risk score
+            raw_score = self._compute_score(all_indicators)
+
+            # Apply content type weighting — floored so a caller-declared type
+            # cannot soften the scan of untrusted retrieved content.
+            weight = max(CONTENT_TYPE_WEIGHTS.get(content_type, 1.0), CONTENT_TYPE_WEIGHT_FLOOR)
+            weighted_score = min(raw_score * weight, 1.0)
+
+            # Determine flagged technique classes
+            flagged_classes = list(dict.fromkeys(ind.technique_class for ind in all_indicators))
+
+            # Apply risk multipliers
+            weighted_score = self._apply_multipliers(
+                weighted_score, flagged_classes, all_indicators
+            )
+
+            # Privileged-type arbitrage floor: if the declared type suppressed
+            # pattern families and the content slipped under the quarantine
+            # line, rescan as the canonical untrusted type and take the
+            # higher verdict. Costs a second detector pass only on the
+            # under-threshold privileged-type path.
+            if weighted_score < DEFAULT_RISK_THRESHOLD and content_type in PRIVILEGED_SCAN_TYPES:
+                rescan: list[DetectionIndicator] = []
+                for detector in self.detectors:
+                    rescan.extend(detector.detect(scan_content, CANONICAL_UNTRUSTED_TYPE))
+                if rescan:
+                    rescan.extend(normalization_indicators(norm.applied))
+                    rescan_classes = list(dict.fromkeys(ind.technique_class for ind in rescan))
+                    rescan_score = self._apply_multipliers(
+                        min(self._compute_score(rescan), 1.0),
+                        rescan_classes,
+                        rescan,
+                    )
+                    if rescan_score > weighted_score:
+                        weighted_score = rescan_score
+                        seen = {(i.technique_name, i.evidence.matched_text) for i in all_indicators}
+                        all_indicators.extend(
+                            i
+                            for i in rescan
+                            if (i.technique_name, i.evidence.matched_text) not in seen
+                        )
+                        flagged_classes = list(
+                            dict.fromkeys(ind.technique_class for ind in all_indicators)
+                        )
+
+        # Determine risk level
+        risk_level = self._risk_level(weighted_score)
 
         # Trigger condition: caller opts in to a second pass
         # (deep_analysis / serv_enabled) AND the score is borderline. Outside
-        # the gray zone the rule verdict is conclusive — don't pay for a
-        # second opinion. This mirrors the original LlmClassifier contract.
-        serv_requested = bool(request.deep_analysis or request.serv_enabled)
+        # the gray zone the rule verdict is conclusive for the stable chat
+        # lane — don't pay for a second opinion. Graph Sharding is different:
+        # the graph orchestrates the substantive scan end-to-end, so every
+        # opted-in scan enters it before this fallback logic.
         in_gray_zone = GRAY_ZONE_LOW <= weighted_score <= GRAY_ZONE_HIGH
-        should_run_second_pass = serv_requested and in_gray_zone
+        graph_lane = getattr(self.serv_reasoner, "graph_id", None) is not None
+        should_run_second_pass = serv_requested and (in_gray_zone or graph_lane)
 
         # Snapshot the pure rule verdict before SERV/LLM may adjust
         # weighted_score below — the Jev comparison is "rule engine vs Jev",
@@ -327,7 +358,27 @@ class IpiDetectionEngine:
         pure_rule_score = weighted_score
         pure_rule_level = risk_level
 
-        if should_run_second_pass and self.serv_reasoner is not None:
+        if graph_orchestrator and serv_attempted:
+            if serv_result is not None and serv_result.confidence > 0.0:
+                if tool_scan is not None:
+                    # orchestrate_scan already blended and floored against the
+                    # tool-captured deterministic scan.
+                    weighted_score = serv_result.adjusted_score
+                else:
+                    # Graph completed without invoking its rule tool: this local
+                    # pass is the single deterministic fallback, so apply the
+                    # same 50/50 blend and 50% rule floor here.
+                    blended = RULE_WEIGHT * pure_rule_score + (1 - RULE_WEIGHT) * (
+                        serv_result.llm_score_raw or serv_result.adjusted_score
+                    )
+                    weighted_score = min(
+                        max(blended, pure_rule_score * RULE_FLOOR_FACTOR),
+                        1.0,
+                    )
+                risk_level = self._risk_level(weighted_score)
+                deep_analysis_used = True
+                serv_used = True
+        elif should_run_second_pass and self.serv_reasoner is not None:
             serv_attempted = True
             serv_result = self.serv_reasoner.classify(
                 content, content_type.value, all_indicators, weighted_score
@@ -511,6 +562,32 @@ class IpiDetectionEngine:
                 )
                 top.remediation = serv_result.remediation_refined
 
+        serv_autopsy = None
+        serv_autopsy_graph_used = False
+        serv_autopsy_graph_id = None
+        if (
+            serv_used
+            and self.autopsy_graph is not None
+            and (weighted_score >= 0.3 or decision.quarantined)
+        ):
+            verdict_view = SimpleNamespace(
+                risk_score=round(weighted_score, 4),
+                risk_level=risk_level,
+                quarantined=decision.quarantined,
+                flagged_techniques=flagged_classes,
+                normalizations_applied=norm_applied,
+            )
+            autopsy_result = self.autopsy_graph.analyze_incident(
+                content,
+                content_type.value,
+                verdict_view,
+                graph1_route=serv_result.route if serv_result is not None else None,
+            )
+            if isinstance(autopsy_result, dict):
+                serv_autopsy = autopsy_result
+                serv_autopsy_graph_used = True
+                serv_autopsy_graph_id = getattr(self.autopsy_graph, "graph_id", None)
+
         # A SERV-supplied safe_content replaces the stamped notice — re-attach
         # the ref so the token rides whatever the agent actually receives.
         if canary_ref and canary_ref not in decision.safe_content:
@@ -545,12 +622,24 @@ class IpiDetectionEngine:
             safe_content=decision.safe_content,
             quarantined=decision.quarantined,
             human_summary=decision.human_summary,
-            normalizations_applied=norm.applied,
+            normalizations_applied=norm_applied,
             canary_hits=canary_hits,
             serv_available=serv_available,
             serv_attempted=serv_attempted,
             serv_used=serv_used,
             serv_rule_score_before=serv_result.llm_score_raw if serv_result else None,
+            serv_graph_used=serv_used and graph_orchestrator,
+            serv_graph_id=(
+                getattr(self.serv_reasoner, "graph_id", None)
+                if serv_used and graph_orchestrator
+                else None
+            ),
+            serv_graph_route=(
+                serv_result.route if serv_used and graph_orchestrator and serv_result else None
+            ),
+            serv_autopsy_graph_used=serv_autopsy_graph_used,
+            serv_autopsy_graph_id=serv_autopsy_graph_id,
+            serv_autopsy=serv_autopsy,
             serv_cost={
                 "input_tokens": serv_result.cost_estimate.input_tokens
                 if serv_result and serv_result.cost_estimate

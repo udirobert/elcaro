@@ -139,10 +139,18 @@ export function ScanResult({ result, content }: ScanResultProps) {
           transition={{ duration: 0.25, ease: EASE_OUT }}
           className="rounded-lg border border-violet/20 bg-violet/5 overflow-hidden"
         >
-          <div className="flex items-center gap-2 px-3 py-2">
+          <div className="flex items-center gap-2 px-3 py-2 flex-wrap">
             <span className="font-mono text-xs font-bold text-violet shrink-0">
               SERV Reasoning
             </span>
+            {result.serv_graph_used && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet/25 bg-canvas px-2 py-0.5 font-mono text-[10px] font-semibold text-violet">
+                Graph Sharding
+                {result.serv_graph_route && (
+                  <span className="text-ink-faint">· {result.serv_graph_route}</span>
+                )}
+              </span>
+            )}
             {typeof result.serv_rule_score_before === "number" ? (
               <ScoreDelta
                 ruleScore={result.risk_score}
@@ -177,6 +185,10 @@ export function ScanResult({ result, content }: ScanResultProps) {
             SERV was unavailable for this scan — rule-based verdict stands
           </span>
         </motion.div>
+      )}
+
+      {result.serv_autopsy_graph_used && result.serv_autopsy && (
+        <IncidentAutopsyCard autopsy={result.serv_autopsy} />
       )}
 
       {/* Session Jev counter — mirrors SessionServCount but tracks
@@ -395,6 +407,78 @@ export function ScanResult({ result, content }: ScanResultProps) {
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
+
+function IncidentAutopsyCard({ autopsy }: { autopsy: NonNullable<ScanResponse["serv_autopsy"]> }) {
+  const tier = autopsy.escalation_tier ?? "low_noise";
+  const tierLabel = tier.replaceAll("_", " ");
+  const containmentSteps = autopsy.containment_steps ?? [];
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
+      className="rounded-lg border border-violet/25 bg-canvas overflow-hidden"
+      aria-label="Incident autopsy from graph two"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-border/70 bg-violet/5 px-3 py-2 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-xs font-bold text-violet shrink-0">
+            Incident Autopsy · Graph 2
+          </span>
+          <span className="rounded-full border border-violet/20 bg-canvas px-2 py-0.5 font-mono text-[10px] text-violet/90">
+            {tierLabel}
+          </span>
+        </div>
+        {autopsy.graph_id && (
+          <span className="font-mono text-[10px] text-ink-faint truncate max-w-40">
+            {autopsy.graph_id}
+          </span>
+        )}
+      </div>
+      <div className="space-y-3 px-3 py-3">
+        {autopsy.kill_chain_summary && (
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wide text-ink-faint mb-1">
+              Kill chain
+            </div>
+            <p className="text-sm text-ink leading-relaxed">{autopsy.kill_chain_summary}</p>
+          </div>
+        )}
+        {autopsy.recommended_action && (
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wide text-ink-faint mb-1">
+              Recommended action
+            </div>
+            <p className="text-sm text-ink-muted leading-relaxed">{autopsy.recommended_action}</p>
+          </div>
+        )}
+        {autopsy.prompt_patch && (
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wide text-ink-faint mb-1">
+              Prompt patch
+            </div>
+            <pre className="whitespace-pre-wrap rounded-md border border-border bg-violet/5 px-2.5 py-2 font-mono text-xs text-ink leading-relaxed">
+              {autopsy.prompt_patch}
+            </pre>
+          </div>
+        )}
+        {containmentSteps.length > 0 && (
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wide text-ink-faint mb-1">
+              Containment steps
+            </div>
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-muted leading-relaxed">
+              {containmentSteps.map((step, index) => (
+                <li key={`${index}-${step.slice(0, 24)}`}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </motion.section>
+  );
+}
 
 interface ScoreDeltaProps {
   ruleScore: number;

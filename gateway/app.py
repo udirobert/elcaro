@@ -244,10 +244,33 @@ def _inject_serv_tools(body: dict, shadow_hint: str | None) -> None:
         )
 
 
+def _truthy_hdr(value: str | None) -> bool:
+    return (value or "").strip().lower() in ("1", "true", "yes")
+
+
+def _graph_metadata(parts: list[PartVerdict]) -> tuple[str | None, list[str]]:
+    """Resolve the engine-mode header and ordered unique graph execution list."""
+    graphs: list[str] = []
+    graph_used = False
+    serv_used = False
+    for part in parts:
+        scan = part.scan
+        graph_used = graph_used or bool(scan.serv_graph_used)
+        serv_used = serv_used or bool(scan.serv_used)
+        for graph_id in (scan.serv_graph_id, scan.serv_autopsy_graph_id):
+            if graph_id and graph_id not in graphs:
+                graphs.append(graph_id)
+    if graph_used:
+        return "graph_sharding", graphs
+    if serv_used:
+        return "serv", graphs
+    return None, graphs
+
+
 def _part_summary(part: PartVerdict) -> dict:
     """The per-part verdict surface for the ``elcaro`` body object."""
     scan = part.scan
-    return {
+    summary = {
         "path": part.path,
         "content_type": part.content_type.value,
         "content_sha256": part.content_sha256,
@@ -266,6 +289,11 @@ def _part_summary(part: PartVerdict) -> dict:
             for ind in scan.indicators
         ],
     }
+    if scan.serv_graph_route:
+        summary["graph_route"] = scan.serv_graph_route
+    if scan.serv_autopsy:
+        summary["autopsy"] = scan.serv_autopsy
+    return summary
 
 
 def _serv_tokens(parts: list[PartVerdict]) -> tuple[int | None, int | None]:
@@ -465,6 +493,8 @@ def create_app(
                 "autopsy": summarize_autopsy(part.scan, text or ""),
                 "ts": datetime.now(UTC).isoformat(),
             }
+            if part.scan.serv_autopsy:
+                incidents[incident_id]["graph_autopsy"] = part.scan.serv_autopsy
             incidents.move_to_end(incident_id)
             if len(incidents) > _INCIDENT_CAP:
                 incidents.popitem(last=False)
@@ -481,6 +511,8 @@ def create_app(
         cost: Decimal,
         receipt: dict | None,
         incident_url: str | None,
+        engine_mode: str | None = None,
+        graphs_executed: list[str] | None = None,
     ) -> dict[str, str]:
         headers = {
             "x-elcaro-action": action,
@@ -493,6 +525,10 @@ def create_app(
             headers["x-elcaro-receipt"] = receipt["signature"]
         if incident_url is not None:
             headers["x-elcaro-incident"] = incident_url
+        if engine_mode is not None:
+            headers["x-elcaro-engine"] = engine_mode
+        if graphs_executed:
+            headers["x-elcaro-graphs"] = ",".join(graphs_executed)
         return headers
 
     def _elcaro_object(
@@ -502,6 +538,8 @@ def create_app(
         verdict: str,
         receipt: dict | None,
         incident_url: str | None,
+        engine_mode: str | None = None,
+        graphs_executed: list[str] | None = None,
     ) -> dict:
         obj = {
             "mode": mode.value,
@@ -513,6 +551,10 @@ def create_app(
             obj["receipt"] = receipt
         if incident_url is not None:
             obj["incident"] = incident_url
+        if engine_mode is not None:
+            obj["engine"] = engine_mode
+        if graphs_executed:
+            obj["graphs_executed"] = graphs_executed
         return obj
 
     def _emit_usage(
@@ -794,7 +836,8 @@ def create_app(
                 mode,
                 untrusted_paths=untrusted_paths,
                 scan_user_messages=key_cfg.scan_user_messages,
-                deep_analysis=key_cfg.deep_analysis,
+                deep_analysis=key_cfg.deep_analysis
+                or _truthy_hdr(request.headers.get("x-elcaro-deep")),
                 engine=engine,
             )
         except Exception:  # noqa: BLE001 — fail_open decides the posture (§5)
@@ -809,6 +852,9 @@ def create_app(
 
         t_elcaro_ms = (time.perf_counter() - t0) * 1000
         action = "bypassed" if bypassed else _worst_action(result.parts)
+        engine_mode, graphs_executed = (
+            _graph_metadata(result.parts) if result is not None else (None, [])
+        )
 
         # ── Incidents (autopsy for every flagged part) ────────────────
         incident_url = None
@@ -826,6 +872,8 @@ def create_app(
                 cost=charge,
                 receipt=receipt,
                 incident_url=incident_url,
+                engine_mode=engine_mode,
+                graphs_executed=graphs_executed,
             )
             refusal = (
                 anthropic_block_response(model, result.parts)
@@ -833,7 +881,14 @@ def create_app(
                 else openai_block_response(model, result.parts)
             )
             refusal["elcaro"] = _elcaro_object(
-                result, mode, action, _verdict_label(result), receipt, incident_url
+                result,
+                mode,
+                action,
+                _verdict_label(result),
+                receipt,
+                incident_url,
+                engine_mode,
+                graphs_executed,
             )
             _emit_usage(
                 key_id=key_cfg.key_id,
@@ -869,6 +924,8 @@ def create_app(
             cost=charge,
             receipt=receipt,
             incident_url=incident_url,
+            engine_mode=engine_mode,
+            graphs_executed=graphs_executed,
         )
 
         t_up0 = time.perf_counter()
@@ -954,7 +1011,14 @@ def create_app(
             )
         if isinstance(upstream_json, dict) and result is not None:
             upstream_json["elcaro"] = _elcaro_object(
-                result, mode, action, verdict, receipt, incident_url
+                result,
+                mode,
+                action,
+                verdict,
+                receipt,
+                incident_url,
+                engine_mode,
+                graphs_executed,
             )
         _record()
         return JSONResponse(

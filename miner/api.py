@@ -54,7 +54,7 @@ from core.sandbox import (
     SandboxConfig,
     run_sandbox,
 )
-from core.serv_reasoner import ServReasoner
+from core.serv_graph import serv_autopsy_graph_from_env, serv_reasoner_from_env
 from core.signing import (
     VerdictSigner,
     canonical_verdict_payload,
@@ -525,12 +525,16 @@ _engine = IpiDetectionEngine()
 # unchanged (no network call, no key required). When SERV is configured the
 # engine uses it as the premium second-pass judge; the ELCARO_LLM_* fallback
 # still works for users who haven't enabled SERV.
-_serv_reasoner = ServReasoner.from_env()
+_serv_reasoner = _engine.serv_reasoner
 if _serv_reasoner is not None:
+    graph_id = getattr(_serv_reasoner, "graph_id", None)
     MINER_INFO["serv_reasoning"] = {
         "provider": "openserv",
-        "endpoint": _serv_reasoner.base_url + "/chat/completions",
+        "endpoint": _serv_reasoner.base_url + ("/responses" if graph_id else "/chat/completions"),
         "model": _serv_reasoner.model,
+        "graph_sharding": bool(graph_id),
+        "autopsy_graph_sharding": bool(_engine.autopsy_graph),
+        "graph_count": (1 if graph_id else 0) + (1 if _engine.autopsy_graph else 0),
         "toggle": "?serv=1 or body.serv_enabled",
     }
 
@@ -618,12 +622,14 @@ async def health():
 @app.get("/config")
 async def config():
     """Return miner configuration status for client-side feature flags."""
-    serv = ServReasoner.from_env()
+    serv = serv_reasoner_from_env()
     jev = JevReasoner.from_env()
     laya = LayaReasoner.from_env()
     jev_vl = JevVlReasoner.from_env()
     return {
         "serv_available": serv is not None,
+        "serv_graph_available": getattr(serv, "graph_id", None) is not None,
+        "serv_autopsy_graph_available": serv_autopsy_graph_from_env() is not None,
         "jev_available": jev is not None,
         "laya_available": laya is not None,
         "jev_vl_available": jev_vl is not None,

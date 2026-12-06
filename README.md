@@ -27,7 +27,11 @@ Runbook: [`docs/tangem-build-night.md`](docs/tangem-build-night.md).
 > **OpenServ Hackathon 02 — Dolphin track winner.** Elcaro is a drop-in
 > security gateway: point your OpenAI or Anthropic SDK at it and every page,
 > document and tool result your agent reads is scanned for prompt injection.
-> SERV powers the gateway, and every verdict is Ed25519-signed. Launch
+> SERV powers the gateway, and every verdict is Ed25519-signed. For the
+> Hackathon 02 Expansion Round, Elcaro is upgraded to a live-verified two-graph
+> Graph Sharding pipeline — `Elcaro IPI Detection Shard v3` plus `Elcaro
+> Incident Autopsy Shard` — documented in
+> [`docs/openserv-expansion-round.md`](docs/openserv-expansion-round.md). Launch
 > readiness: [`docs/openserv-dolphin-launch.md`](docs/openserv-dolphin-launch.md).
 
 > **PayBox Ch.1 — submitted.** See [`docs/paybox-ch1.md`](docs/paybox-ch1.md)
@@ -263,7 +267,10 @@ Everything is live — no waitlists, no gated features:
   LLM second-pass for borderline cases. Set `SERV_ENABLED=1` +
   `SERV_API_KEY` on your miner; the `/scan` checkbox activates it. The UI
   shows the score delta (rules vs SERV) so you see exactly what the LLM
-  added. See [docs/serv-reasoning.md](docs/serv-reasoning.md).
+  added. An optional two-graph Graph Sharding lane can instead orchestrate the
+  scan and incident autopsy through OpenServ graphs with `SERV_GRAPH_ENABLED=1`,
+  `SERV_GRAPH_ID`, and `SERV_AUTOPSY_GRAPH_ID`. See
+  [docs/serv-reasoning.md](docs/serv-reasoning.md).
 - **[Jev comparison](https://docs.typesafe.ai)** — optional side-by-side
   verdict from TypeSafe's Jev model, shown next to the rule engine's on
   gray-zone scans. Unlike SERV, it never adjusts the verdict — pure

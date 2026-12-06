@@ -21,6 +21,10 @@ The blend is `0.5 * rule_score + 0.5 * serv_score`, floored at `0.5 * rule_score
 
 Cost transparency: every SERV-enhanced scan returns `serv_cost.total_usdc` so callers always know what SERV costs before they act. A typical scan (~600 input chars, ~200 output chars) costs ~$0.002 USDC. At scale (~10 k scans/day with 20% gray-zone hit rate) that's ~$4/day in SERV costs, plus the base 0.01 USDC per scan routed through Telegraph. Operators pay SERV directly; Elcaro takes no markup.
 
+### Graph Sharding lane (optional two-graph pipeline)
+
+When the miner is configured with `SERV_GRAPH_ENABLED=1`, `SERV_GRAPH_ID`, and optionally `SERV_AUTOPSY_GRAPH_ID`, SERV can run as two composed OpenServ graphs: scan orchestration plus incident autopsy. Responses may include `serv_graph_used`, `serv_graph_id`, `serv_graph_route`, `serv_autopsy_graph_used`, `serv_autopsy_graph_id`, and `serv_autopsy` (`escalation_tier`, `kill_chain_summary`, `recommended_action`, optional `prompt_patch`, and optional `containment_steps`). Gateway clients can opt in per request with `x-elcaro-deep: 1`; graph execution is surfaced as `x-elcaro-engine: graph_sharding` and the comma-separated `x-elcaro-graphs` header.
+
 ## Jev comparison (optional, informational only)
 
 When `jev_enabled=true` **and** the miner is configured with `JEV_ENABLED=1` + `JEV_API_KEY`, borderline cases (rule score 0.3–0.7) also get scored by [TypeSafe's](https://docs.typesafe.ai) Jev model for side-by-side comparison. Unlike SERV, **Jev never adjusts risk_score, risk_level, or safe_content** — the rule engine stays sole authority. The response gains:

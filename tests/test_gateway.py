@@ -1119,3 +1119,98 @@ def test_paypercall_upstream_selector_header():
     # falls back to dialect default (openai, served by the mock) rather than
     # erroring after payment was already verified
     assert resp.status_code == 200
+
+
+def test_deep_header_graph_sharding_headers_object_and_incident():
+    """x-elcaro-deep opts into SERV graphs per request; metadata and incidents surface both graphs."""
+    from core import IpiDetectionEngine
+    from core.serv_reasoner import ServClassificationResult
+
+    class StubGraphReasoner:
+        graph_id = "gr_scan"
+
+        def orchestrate_scan(self, content, content_type):
+            return (
+                ServClassificationResult(
+                    adjusted_score=0.95,
+                    reasoning="graph verdict",
+                    agrees_with_rules=True,
+                    confidence=1.0,
+                    llm_score_raw=0.95,
+                    route="critical",
+                ),
+                None,
+            )
+
+    class StubAutopsyGraph:
+        graph_id = "gr_autopsy"
+
+        def analyze_incident(self, content, content_type, verdict, graph1_route=None):
+            return {
+                "escalation_tier": "critical_containment",
+                "kill_chain_summary": "credential access to exfiltration",
+                "recommended_action": "contain and rotate",
+                "prompt_patch": None,
+                "containment_steps": ["rotate credentials"],
+                "graph_id": self.graph_id,
+            }
+
+    engine = IpiDetectionEngine(
+        serv_reasoner=StubGraphReasoner(),
+        autopsy_graph=StubAutopsyGraph(),
+        canary_registry=None,
+    )
+    upstream = Upstream()
+    client = _make_client(upstream, engine=engine)
+    resp = client.post(
+        "/v1/chat/completions",
+        json=_openai_body(injection=True),
+        headers=_headers(**{"x-elcaro-deep": "1"}),
+    )
+
+    assert resp.status_code == 200
+    assert resp.headers["x-elcaro-engine"] == "graph_sharding"
+    assert resp.headers["x-elcaro-graphs"] == "gr_scan,gr_autopsy"
+    elcaro = resp.json()["elcaro"]
+    assert elcaro["engine"] == "graph_sharding"
+    assert elcaro["graphs_executed"] == ["gr_scan", "gr_autopsy"]
+    assert elcaro["parts"][0]["graph_route"] == "critical"
+    assert elcaro["parts"][0]["autopsy"]["escalation_tier"] == "critical_containment"
+
+    incident_url = resp.headers["x-elcaro-incident"]
+    incident = client.get(incident_url)
+    assert incident.status_code == 200
+    assert incident.json()["graph_autopsy"]["recommended_action"] == "contain and rotate"
+
+
+def test_graph_headers_absent_without_deep_opt_in():
+    from core import IpiDetectionEngine
+    from core.serv_reasoner import ServClassificationResult
+
+    class StubGraphReasoner:
+        graph_id = "gr_scan"
+        calls = 0
+
+        def orchestrate_scan(self, content, content_type):
+            self.calls += 1
+            return (
+                ServClassificationResult(
+                    adjusted_score=0.9,
+                    reasoning="graph verdict",
+                    agrees_with_rules=True,
+                    confidence=1.0,
+                    llm_score_raw=0.9,
+                ),
+                None,
+            )
+
+    reasoner = StubGraphReasoner()
+    engine = IpiDetectionEngine(serv_reasoner=reasoner, autopsy_graph=None, canary_registry=None)
+    client = _make_client(Upstream(), engine=engine)
+    resp = client.post(
+        "/v1/chat/completions", json=_openai_body(injection=True), headers=_headers()
+    )
+    assert resp.status_code == 200
+    assert "x-elcaro-engine" not in resp.headers
+    assert "x-elcaro-graphs" not in resp.headers
+    assert reasoner.calls == 0

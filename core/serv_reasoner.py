@@ -142,6 +142,9 @@ class ServClassificationResult:
     # Cost estimate for this SERV call — surfaced in the response so
     # callers always know what SERV costs before they act.
     cost_estimate: ServCostEstimate | None = None
+    # OpenServ graph route label, when the graph reports one. Optional and
+    # backward-compatible with the chat-completions lane.
+    route: str | None = None
 
 
 class ServReasoner:

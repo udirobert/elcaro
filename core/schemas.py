@@ -353,6 +353,35 @@ class ScanResponse(BaseModel):
             "are available from the provider if the response includes them."
         ),
     )
+    # ── OpenServ Graph Sharding observability ────────────────────────────────
+    serv_graph_used: bool = Field(
+        default=False,
+        description="True when Graph 1 orchestrated this scan through OpenServ Graph Sharding.",
+    )
+    serv_graph_id: str | None = Field(
+        default=None,
+        description="OpenServ graph id for Graph 1 when serv_graph_used=True.",
+    )
+    serv_graph_route: str | None = Field(
+        default=None,
+        description="Route label selected by Graph 1, when the graph reports one.",
+    )
+    serv_autopsy_graph_used: bool = Field(
+        default=False,
+        description="True when Graph 2 produced a composed incident autopsy for this scan.",
+    )
+    serv_autopsy_graph_id: str | None = Field(
+        default=None,
+        description="OpenServ graph id for Graph 2 when serv_autopsy_graph_used=True.",
+    )
+    serv_autopsy: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "Composed Graph 2 incident autopsy: escalation_tier, kill_chain_summary, "
+            "recommended_action, optional prompt_patch/containment_steps, cost and "
+            "deterministic_autopsy evidence."
+        ),
+    )
     # ── Jev (TypeSafe) comparison observability ──────────────────────────────
     # A pure shadow pass: these fields report what Jev saw on the same
     # borderline content, purely for side-by-side comparison. Unlike the

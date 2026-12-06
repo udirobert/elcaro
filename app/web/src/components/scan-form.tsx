@@ -4,7 +4,8 @@ import { useState, useRef, useCallback, useEffect, useSyncExternalStore } from "
 import Link from "next/link";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import type { ContentType, ScanError, ScanResponse } from "@/lib/types";
-import { scanContent, isError, fetchUrlAvailable, fetchUrlContent, isFetchUrlError } from "@/lib/api";
+import { scanContent, isError, fetchUrlAvailable, fetchUrlContent, isFetchUrlError, fetchMinerConfig } from "@/lib/api";
+import type { MinerConfig } from "@/lib/api";
 import { trackFunnel } from "@/lib/analytics";
 import { CONTENT_TYPES, EXAMPLES, type ExamplePayload } from "@/lib/constants";
 import { WORKSHOP_CASES } from "@/lib/tangem-casebook";
@@ -164,6 +165,7 @@ export function ScanForm({
   // URL fetching — hidden entirely when the deployment has no TAVILY_API_KEY,
   // so self-hosters without a key see exactly the paste-only experience.
   const [fetchUrlEnabled, setFetchUrlEnabled] = useState(false);
+  const [minerConfig, setMinerConfig] = useState<MinerConfig | null>(null);
   const [fetchingUrl, setFetchingUrl] = useState(false);
   const [fetchUrlError, setFetchUrlError] = useState<string | null>(null);
   const [fetchedFrom, setFetchedFrom] = useState<{ url: string; credits: number | null } | null>(null);
@@ -262,6 +264,7 @@ export function ScanForm({
   // we know the deployment actually has a Tavily key configured.
   useEffect(() => {
     fetchUrlAvailable().then(setFetchUrlEnabled);
+    fetchMinerConfig().then(setMinerConfig);
   }, []);
 
   async function handleFetchUrl() {
@@ -889,9 +892,16 @@ export function ScanForm({
                       checked={servEnabled}
                       onChange={(e) => setServEnabled(e.target.checked)}
                       className="h-3 w-3 rounded border-border accent-violet cursor-pointer"
-                      aria-label="Use SERV Reasoning"
+                      aria-label={minerConfig?.serv_graph_available ? "Use SERV Graph Sharding" : "Use SERV Reasoning"}
                     />
-                    <span className="font-medium">SERV Reasoning</span>
+                    <span className="font-medium">
+                      {minerConfig?.serv_graph_available ? "SERV Graph Sharding" : "SERV Reasoning"}
+                    </span>
+                    {minerConfig?.serv_graph_available && minerConfig?.serv_autopsy_graph_available && (
+                      <span className="rounded-full border border-violet/20 bg-violet/5 px-1.5 py-px text-[10px] font-mono text-violet/80">
+                        2-graph pipeline
+                      </span>
+                    )}
                   </label>
                   {/* Contextual nudge: SERV is requested but the miner has none configured.
                       Only surfaces after a scan confirms serv_available=false. */}

@@ -100,6 +100,22 @@ export interface ScanResponse {
   // estimated. Keys: input_tokens, output_tokens, input_cost_usdc,
   // output_cost_usdc, total_usdc.
   serv_cost?: { input_tokens?: number; output_tokens?: number; input_cost_usdc?: number; output_cost_usdc?: number; total_usdc?: number } | null;
+  // OpenServ Graph Sharding observability. Present on graph-capable miners.
+  serv_graph_used?: boolean;
+  serv_graph_id?: string | null;
+  serv_graph_route?: string | null;
+  serv_autopsy_graph_used?: boolean;
+  serv_autopsy_graph_id?: string | null;
+  serv_autopsy?: {
+    escalation_tier?: "low_noise" | "prompt_hardening" | "critical_containment" | string;
+    kill_chain_summary?: string;
+    recommended_action?: string;
+    prompt_patch?: string | null;
+    containment_steps?: string[];
+    graph_id?: string;
+    cost_estimate?: Record<string, number | null | undefined>;
+    deterministic_autopsy?: Record<string, unknown>;
+  } | null;
   // Jev (TypeSafe) comparison — a pure shadow pass. Unlike serv_* above,
   // Jev's verdict never adjusts risk_score / risk_level / safe_content; it's
   // reported purely for side-by-side comparison against the rule engine on

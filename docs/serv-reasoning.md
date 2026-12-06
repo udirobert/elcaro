@@ -236,3 +236,101 @@ is sent (no prompts, no IPs beyond x-forwarded-for header). Raw events
 are stored as JSONL in `.analytics/events.jsonl`.
 
 Query counts with `GET /api/analytics`.
+
+## Graph Sharding lane (experimental, Expansion Round)
+
+As of the verified Dec 6 upgrade, Graph Sharding is a two-graph SERV pipeline in
+`core/serv_graph.py`. It still uses the OpenAI-compatible Responses API, but the
+scan and incident-autopsy responsibilities are split into separate OpenServ
+graphs:
+
+```bash
+SERV_API_KEY=<key>
+SERV_GRAPH_ENABLED=1
+SERV_GRAPH_ID=gr_4e40934357b18b3b          # Elcaro IPI Detection Shard v3
+SERV_AUTOPSY_GRAPH_ID=gr_2b79e8f0f207d123  # Elcaro Incident Autopsy Shard
+# optional; both default to 25s when unset
+SERV_GRAPH_TIMEOUT=25
+SERV_AUTOPSY_GRAPH_TIMEOUT=25
+```
+
+When configured, the graph lane takes precedence over the stable
+chat-completions lane. It implements the same `ServClassificationResult`
+contract, including the 50/50 blend, rule floor, enrichment fields, fail-safe
+fallback, and cost surface. Unlike the stable lane, opted-in graph scans are not
+restricted to the 0.3–0.7 gray zone: Graph 1 orchestrates the substantive scan
+operations end to end.
+
+### Single-pass scan orchestration
+
+`ServGraphReasoner.orchestrate_scan()` invokes Graph 1 before the outer detector
+pass, using Graph 1 v3's strict deferred input shape (`rule_scan: null`,
+`output_contract: null`). The graph's `elcaro_rule_scan` application tool
+validates the exact content hash/type and executes the deterministic detectors
+locally. The engine captures and reuses that `ScanResponse`, so the rule scan no
+longer runs twice. If the graph fails before invoking the tool — or completes
+without using it — the engine performs exactly one local fallback pass and still
+applies the same 50/50 blend plus 50% rule floor.
+
+Graph 1 v3 has heterogeneous routing: six `$0` script steps, one `jev-latest`
+decision step, one low-effort `gpt-6-luna` tool-call agent step, and one
+medium-effort `gpt-5.4-nano` borderline-analysis step. Obvious clean/malicious
+inputs terminate in pure JavaScript formatter scripts, so they do not pay for
+LLM reasoning.
+
+### Graph 2 incident autopsy
+
+When `SERV_AUTOPSY_GRAPH_ID` is configured, qualifying incidents (`risk_score >=
+0.3` or quarantined) are composed into **Elcaro Incident Autopsy Shard**
+(`gr_2b79e8f0f207d123`). Graph 2's strict input envelope contains only the task,
+content hash/type, bounded content, and nested Graph 1 verdict. Its
+`elcaro_incident_autopsy` application tool validates the hash/type and wraps
+`core/autopsy.py::summarize` locally. The result can include:
+
+- `escalation_tier`: `low_noise`, `prompt_hardening`, or
+  `critical_containment`
+- `kill_chain_summary`
+- `recommended_action`
+- optional `prompt_patch`
+- optional `containment_steps`
+
+Graph 2 is fail-safe: auth, credit, timeout, schema, and malformed-response
+errors return no autopsy rather than weakening the scan verdict. Signing remains
+outside both graphs.
+
+### Gateway and UI surface
+
+Gateway clients can opt in per request with:
+
+```http
+x-elcaro-deep: 1
+```
+
+A graph execution returns:
+
+- `x-elcaro-engine: graph_sharding`
+- `x-elcaro-graphs: gr_4e40934357b18b3b,gr_2b79e8f0f207d123` when both graphs run
+
+The Gateway also includes graph route/autopsy data in the `elcaro` response
+object and stores `graph_autopsy` on incidents. Miner `/config` exposes both
+graph availability flags, while the Web UI labels the mode **SERV Graph
+Sharding**, shows the Graph 1 route, and renders the **Incident Autopsy · Graph
+2** card.
+
+### Console-recorded Dec 6 costs
+
+Frozen fixture output is in `evidence/graph-smoke.jsonl`; live receipted Gateway
+proof is in `evidence/gateway-graph-smoke.json`. Console-recorded cost ranges:
+
+- Graph 1 obvious script routes: **0.027–0.031¢**
+- Graph 1 borderline reasoning branch: **0.140¢**
+- Graph 2 autopsy: **0.065–0.189¢**, depending on escalation path
+
+The obvious script routes are roughly **5× cheaper** than the borderline
+reasoning branch and **5–8× cheaper** than the Dec 1 flat all-agent prototype
+(0.13–0.23¢ per scan), while preserving deterministic evidence, routing
+visibility, and signed receipts outside the graph.
+
+Operational details, console-generation prompt, evidence plan, beta feedback,
+and submission checklist live in
+[openserv-expansion-round.md](openserv-expansion-round.md).

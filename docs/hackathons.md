@@ -1,9 +1,6 @@
 # Hackathon Participation
 
-Elcaro has entered a series of hackathons. The product is the same; this page
-records the submission details and outcomes for each. Most are now concluded —
-the only open event-shaped opportunity is Telegraph Season II, conditional on
-rules that fit what already exists.
+This page records Elcaro submissions and outcomes, plus related events tracked for scheduling. Entries such as Halo name their own workspace when the project is independent.
 
 **Current priority order (agreed 2026-11-27):** events are secondary to core
 product leverage. The focus sequence is: OpenServ win conversion →
@@ -12,6 +9,28 @@ onboarding/conversion measurement → external paid usage → Gmail extension
 rules). Catalog surfaces (MCP registry, Kite, PayBox, Hermes) are cheap
 opportunistic maintenance, not strategic bets. No new event entries without a
 distribution partner or clear differentiation.
+
+## Halo Competition (White Circle) — **private setup verified**
+
+- **Lead and scope:** `@sneldao`, solo, `ft-hf`. Fresh project in `~/Dev/halo-private`, not an Elcaro submission. Disclose Elcaro materials only if reused.
+- **Setup (Dec 1):** Private `work` tracks `origin/work` at the kickoff commit `b4f19fdd`. The public fork has no entry branch yet. No GPU run yet.
+- **Window:** cutoff Dec 10, 2026, 22:59 UTC; judging Dec 11–17, winners Dec 18. The Dec 2 checkpoint is a bounded end-to-end smoke test, not the submission deadline.
+- **Runbook:** [Halo setup, verification and submission](halo-competition.md).
+
+## NeurIPS 2026 × ML Intern Repro Hackathon — **credits ready**
+
+- **Window:** Nov 30 – Dec 13, 2026. Reproduction work lives in the `lemma`
+  repo, not here — this entry is the credit/logistics record.
+- **Credits:** **$200 in Lor credits** (Mirendil's agentic coding/research
+  tool — agents get compute, run experiments, iterate for days). Personal
+  invite link received by email; redeem at <https://lor.mirendil.dev/>. No
+  credit card needed; **valid 1 month** from issue.
+- **Office hours this week:** **Modal — Wed Dec 2** · **Mirendil — Thu Dec 3**.
+  The Modal session is doubly useful for the planned Halo entry, since
+  Modal sponsors both events.
+- **Interaction with Halo:** overlapping windows (Halo closes Dec 10). Repro work
+  needs explicit timeboxing or it silently consumes the
+  same days.
 
 ## Binance Agent ID Hackathon — **declined for this cycle / watchlist**
 
@@ -25,6 +44,30 @@ distribution partner or clear differentiation.
   holders or a sharper differentiation answer emerges.
 - **Full analysis:** [binance-agent-id.md](binance-agent-id.md) — retained
   because the evidence-memory design remains the right shape if revisited.
+
+
+## OpenServ Hackathon 02 Expansion Round — submitted Dec 1 · upgraded Dec 6
+
+- **Window:** Dec 1–15, 2026; exact closing time unstated, so the internal
+  submission target is **Dec 14**.
+- **Prize:** 10 winners × $100 in $SERV ($1,000 pool). The prize is incidental;
+  the real value is OpenServ distribution, early Graph Sharding access, and a
+  second public proof point for the receipted security-gateway architecture.
+- **Eligibility:** Hackathon 02 submitters; Elcaro qualifies through the
+  Dolphin-track win below.
+- **Decision (2026-12-01):** enter as a tightly capped 1–2 day prototype and
+  distribution experiment. Do not port the Python detector engine into
+  sandboxed JavaScript; do not displace conversion/Gmail/benchmark priorities.
+- **Dec 6 upgrade:** the submitted prototype is now a live-verified two-graph
+  heterogeneous pipeline — Graph 1 `Elcaro IPI Detection Shard v3`
+  (`gr_4e40934357b18b3b`) composes into Graph 2 `Elcaro Incident Autopsy Shard`
+  (`gr_2b79e8f0f207d123`). Console-verified obvious script routes cost
+  **0.027–0.031¢** versus **0.140¢** on the borderline reasoning branch, and the
+  receipted live Gateway smoke is green (`x-elcaro-engine: graph_sharding`,
+  both graph ids in `x-elcaro-graphs`, Ed25519 `/verify` valid).
+- **Plan, implementation status, console prompt, evidence fixtures, outreach
+  checklist:** [openserv-expansion-round.md](openserv-expansion-round.md).
+- **Social operating plan:** [outreach-strategy.md](outreach-strategy.md).
 
 ## OpenServ Hackathon 02 — Dolphin track — **winner**
 

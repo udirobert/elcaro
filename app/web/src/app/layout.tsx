@@ -23,19 +23,10 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-// metadataBase drives all absolute OG/Twitter image URLs. Priority:
-//   1. NEXT_PUBLIC_APP_URL — set it (e.g. https://elcaro.trustfall.xyz) once the
-//      custom domain is live so every shared link points at the real domain.
-//   2. NEXT_PUBLIC_URL — a Netlify-injected env var, auto-prefixed with https://.
-//   3. https://elcaro.netlify.app — the current live deploy URL, so OG images
-//      resolve correctly TODAY with zero configuration. (The old metadataBase
-//      pointed at elcaro.trustfall.xyz, which doesn't resolve yet → blank
-//      previews in every tweet/Slack/LinkedIn share.)
-const appUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.NEXT_PUBLIC_URL
-    ? `https://${process.env.NEXT_PUBLIC_URL}`
-    : "https://elcaro.netlify.app");
+// metadataBase drives all absolute OG/Twitter image URLs. The custom domain is
+// the canonical share target; NEXT_PUBLIC_APP_URL remains as an explicit override
+// for unusual deployments or future domain migrations.
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://elcaro.trustfall.xyz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -50,7 +41,7 @@ export const metadata: Metadata = {
     description:
       "Prompt injection detection for autonomous agents. Seven technique classes. Sub-10ms response. Open source.",
     type: "website",
-    siteName: "Elcaro",
+    siteName: "Elcaro by Trustfall",
     locale: "en_US",
     url: appUrl,
   },
@@ -59,7 +50,8 @@ export const metadata: Metadata = {
     title: "Elcaro — see what your agent can't",
     description:
       "Detect hidden instructions in content your AI agent retrieves.",
-    creator: "@udirobert",
+    creator: "@trustfallxyz",
+    site: "@trustfallxyz",
   },
   keywords: [
     "prompt injection",

@@ -132,6 +132,8 @@ export async function runSandbox(
 
 export interface MinerConfig {
   serv_available: boolean;
+  serv_graph_available?: boolean;
+  serv_autopsy_graph_available?: boolean;
   jev_available: boolean;
   laya_available: boolean;
   jev_vl_available: boolean;
@@ -142,9 +144,9 @@ export async function fetchMinerConfig(): Promise<MinerConfig> {
   try {
     const res = await fetch("/api/config");
     if (!res.ok)
-      return { serv_available: false, jev_available: false, laya_available: false, jev_vl_available: false, version: "unknown" };
+      return { serv_available: false, serv_graph_available: false, serv_autopsy_graph_available: false, jev_available: false, laya_available: false, jev_vl_available: false, version: "unknown" };
     return res.json() as Promise<MinerConfig>;
   } catch {
-    return { serv_available: false, jev_available: false, laya_available: false, jev_vl_available: false, version: "unknown" };
+    return { serv_available: false, serv_graph_available: false, serv_autopsy_graph_available: false, jev_available: false, laya_available: false, jev_vl_available: false, version: "unknown" };
   }
 }

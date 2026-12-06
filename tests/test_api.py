@@ -315,3 +315,16 @@ def test_pubkey_served_when_signed(client, monkeypatch):
     assert body["algorithm"] == "ed25519"
     assert body["key_id"] == VerdictSigner(TEST_SIGNING_KEY).key_id
     assert len(body["public_key"]) == 64  # 32 bytes, hex
+
+
+def test_config_reports_graph_availability(client, monkeypatch):
+    monkeypatch.setenv("SERV_GRAPH_ENABLED", "1")
+    monkeypatch.setenv("SERV_API_KEY", "test-key")
+    monkeypatch.setenv("SERV_GRAPH_ID", "gr_scan")
+    monkeypatch.setenv("SERV_AUTOPSY_GRAPH_ID", "gr_autopsy")
+    response = client.get("/config")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["serv_available"] is True
+    assert body["serv_graph_available"] is True
+    assert body["serv_autopsy_graph_available"] is True
