@@ -74,6 +74,20 @@ Runbook: [`docs/tangem-build-night.md`](docs/tangem-build-night.md).
 > correction to our own counts, not a new incident finding.
 > **[Live case file →](https://elcaro.trustfall.xyz/swarm)** ·
 > [findings](docs/swarm-findings.md) · [submission](docs/swarm-submission.md)
+>
+> **Contextmaxxing entry — whole-corpus incident autopsy.** SubQ Savant 1.4
+> reads a complete 3.26M-token agent-swarm incident in one request and proposes
+> cross-message structure; a deterministic validator then re-checks every quote
+> and keeps only what survives. The 2026-06-16..22 Wiki pack (11,635 records)
+> produced 14 validated hypotheses in 859.6 s for ~$0.343 at list price — three
+> of them invisible to per-message, provenance, and lexical baselines — and the
+> validator threw away 3 of 88 citations. A deterministic seeded benchmark
+> confirms the lift on published ground truth: 2/4 incidents at 100% precision,
+> one of them invisible to every baseline. Savant is a batch analyst here, never
+> the real-time scanner:
+> [`contextmax/README.md`](contextmax/README.md) ·
+> [judge guide](contextmax/JUDGES.md) · [case file](contextmax/case/case.md) ·
+> [benchmark](contextmax/BENCHMARK.md) · [dashboard](contextmax/dashboard.html).
 
 ---
 

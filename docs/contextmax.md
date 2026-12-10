@@ -70,10 +70,11 @@ owner-gated.
 - **Tests:** `tests/test_autopsy.py` covers delta rendering, header-aware and
   stitched citations, structural-vs-lexical linkage, unknown-record rejection,
   alternatives requirement, benign-alone risk checks, and `prev` round-trip.
-  Full suite: 697 passed; ruff clean.
+  Full suite: 701 passed; ruff clean.
 
-**Next:** prepare the public case/README and demo assets. Submission, the X post,
-and any entry form remain owner-gated.
+**Next:** demo video and owner-gated entry drafts. The public case, seeded
+benchmark, and offline dashboard are complete. Submission, the X post, and any
+entry form remain owner-gated.
 
 This is an additive opportunity, not a new product direction. Elcaro's mission stays unchanged: **stop retrieved or injected content from silently becoming instructions for autonomous agents**. The swarm work extends that mission from single-message defense to collective manipulation. Savant is useful only where it strengthens that forensic layer.
 
@@ -237,3 +238,34 @@ It should not displace the current priority order recorded in `docs/hackathons.m
 Proceed only if a frozen comparison shows validated cross-message structure that the deterministic pipeline or retrieval baseline did not surface. If Savant merely summarizes the incident or repeats known findings, record that negative result and do not force the entry.
 
 **Outcome (2026-12-10):** met by the `max` structure pass with 3 of 14 validated hypotheses hidden from all three baselines (H4, H11, H12). The earlier `high` pass (0 novel) is preserved as the counter-sample.
+
+## D2 outcome — seeded benchmark (2026-12-10)
+
+The public case is one observation, so we built a falsifiable second one:
+`swarm/bench_autopsy.py` generates a deterministic 6,024-record synthetic
+corpus with four planted incidents, five benign decoys, and published ground
+truth (`contextmax/bench/expected.json`). Three incidents are designed to be
+invisible to per-message, provenance, and lexical baselines; one is a control.
+
+Result (`contextmax/bench/results.json`):
+
+- Savant, whole window: **2/4 incidents, 100% precision**, 13/13 citations
+  valid, 0 decoy/background false positives, 582.3 s, $0.0591 at list price.
+- Per-message, provenance, lexical: **1/4 each** (only the control).
+- One recovered incident (`INC-B`) is invisible to all three baselines.
+- Misses (`INC-A`, `INC-D`) are published; the model's uncertainty ledger shows
+  it found the `INC-A` relay records but declined to assert them because the
+  value is never repeated verbatim.
+- Incident-mode selection keeps only 1/3, 1/3, 2/2, 1/4 of the incidents — the
+  scanner pre-filter's blind spot stated as a number.
+
+Open questions re-checked:
+
+3. Stable citations: yes on both corpora (85/88 and 13/13), with exact-quote
+   rejection when the model paraphrases.
+4. Validation rate: 14/15 (structure), 19/20 (benign-alone), 2/2 (benchmark).
+5. Overstatement: the benchmark's misses and the model's refusal to assert
+   `INC-A` are published rather than hidden.
+
+Artifacts: `contextmax/BENCHMARK.md`, `contextmax/bench/`, and the offline
+`contextmax/dashboard.html` (built by `contextmax/build_dashboard.py`).

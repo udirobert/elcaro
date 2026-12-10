@@ -19,6 +19,10 @@ repos:
             eval/Cargo\.lock|
             paybox-plugin/pnpm-lock\.yaml|
             videos/.*hyperframes\.lock\.json|
+            # Published sha256 corpus/pack digests are the Contextmax
+            # evidence itself, not credentials.
+            contextmax/case/.*\.json|
+            contextmax/bench/.*\.json|
             \.venv/.*
           )$
 

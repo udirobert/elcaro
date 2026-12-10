@@ -1,0 +1,18 @@
+{
+  "model": "subq-savant-1.4",
+  "effort": "max",
+  "max_tokens": 64000,
+  "focus": "benign",
+  "latency_s": 962.12,
+  "usage": {
+    "prompt_tokens": 3255595,
+    "completion_tokens": 40760,
+    "total_tokens": 3296355,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 37125
+    }
+  }
+}

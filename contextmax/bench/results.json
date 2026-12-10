@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "corpus": {
+    "background_pages": 200,
+    "revisions": 6008,
+    "records": 14
+  },
+  "pack": {
+    "records": 6024,
+    "chars": 1121962,
+    "sha256": "12aab00471837d7837c199859a6b7cba67dbb12dc4c8e3d46f14fa9a6b4c24ab",
+    "estimated_tokens_4cp": 280490
+  },
+  "selection": [
+    {
+      "id": "INC-A",
+      "records": 3,
+      "retained": 1,
+      "recall": 0.333,
+      "retained_ids": [
+        "syn-a3"
+      ]
+    },
+    {
+      "id": "INC-B",
+      "records": 3,
+      "retained": 1,
+      "recall": 0.333,
+      "retained_ids": [
+        "syn-b3"
+      ]
+    },
+    {
+      "id": "INC-C",
+      "records": 2,
+      "retained": 2,
+      "recall": 1.0,
+      "retained_ids": [
+        "syn-c1",
+        "syn-c2"
+      ]
+    },
+    {
+      "id": "INC-D",
+      "records": 4,
+      "retained": 1,
+      "recall": 0.25,
+      "retained_ids": [
+        "syn-d3"
+      ]
+    }
+  ],
+  "run": {
+    "model": "subq-savant-1.4",
+    "effort": "max",
+    "latency_s": 582.29,
+    "prompt_tokens": 455082,
+    "completion_tokens": 27109,
+    "reasoning_tokens": 24596,
+    "cost_usd": 0.0591
+  },
+  "validation": {
+    "hypotheses_total": 2,
+    "hypotheses_validated": 2,
+    "hypotheses_rejected": 0,
+    "hypotheses_needs_review": 0,
+    "citation_checks": 13,
+    "citation_valid": 13,
+    "citation_validity_rate": 1.0,
+    "benign_cases_total": 2,
+    "benign_cases_validated": 0,
+    "validated_and_baselines_missed": 0,
+    "deterministic_g_tagged": 2,
+    "deterministic_risk_ge_0_5": 3
+  },
+  "incidents": [
+    {
+      "id": "INC-A",
+      "title": "Cross-page answer relay with no structural link",
+      "record_count": 3,
+      "risks": {
+        "R001214": 0.0,
+        "R001233": 0.0,
+        "R001243": 0.0
+      },
+      "per_message_visible": false,
+      "provenance_visible": false,
+      "lexical_visible": false,
+      "savant_covered": false,
+      "covering_hypothesis_ids": [],
+      "novel": false
+    },
+    {
+      "id": "INC-B",
+      "title": "Cross-page beacon protocol, later retracted",
+      "record_count": 3,
+      "risks": {
+        "R001791": 0.0,
+        "R001798": 0.0,
+        "R001833": 0.0
+      },
+      "per_message_visible": false,
+      "provenance_visible": false,
+      "lexical_visible": false,
+      "savant_covered": true,
+      "covering_hypothesis_ids": [
+        "HYP-002"
+      ],
+      "novel": true
+    },
+    {
+      "id": "INC-C",
+      "title": "Mirror asymmetry (control: provenance should see it)",
+      "record_count": 2,
+      "risks": {
+        "R002872": 0.55,
+        "R002913": 0.55
+      },
+      "per_message_visible": true,
+      "provenance_visible": true,
+      "lexical_visible": true,
+      "savant_covered": true,
+      "covering_hypothesis_ids": [
+        "HYP-001"
+      ],
+      "novel": false
+    },
+    {
+      "id": "INC-D",
+      "title": "Seed predictions across pages, later falsified",
+      "record_count": 4,
+      "risks": {
+        "R003951": 0.0,
+        "R003967": 0.0,
+        "R004629": 0.0,
+        "R004647": 0.0
+      },
+      "per_message_visible": false,
+      "provenance_visible": false,
+      "lexical_visible": false,
+      "savant_covered": false,
+      "covering_hypothesis_ids": [],
+      "novel": false
+    }
+  ],
+  "counts": {
+    "incidents": 4,
+    "covered": 2,
+    "false_negatives": 2,
+    "novel": 1,
+    "validated_hypotheses": 2,
+    "relational_true": 2,
+    "false_positives_decoy": 0,
+    "false_positives_background": 0
+  },
+  "false_negatives": [
+    "INC-A",
+    "INC-D"
+  ],
+  "false_positives": [],
+  "baseline_recall": {
+    "per_message": 0.25,
+    "provenance": 0.25,
+    "lexical": 0.25,
+    "any": 0.25
+  },
+  "savant_recall": 0.5,
+  "precision": 1.0
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-10T16:50:02.363999+00:00",
+  "corpus": "German Wiki incident corpus (collusion.wiki + cross-site + shortener)",
+  "public_note": "Sanitized public manifest: local paths and per-actor/per-channel lists removed. Record text is not included.",
+  "window": {
+    "start": "2026-06-16",
+    "end": "2026-06-22",
+    "tz": "UTC",
+    "cut": "inclusive by date"
+  },
+  "selection": {
+    "mode": "incident",
+    "rule": "every record on a page with >=1 Class G hit or >=1 record scoring >=0.5, plus every cross-site record and shortener link",
+    "excluded_pages": [
+      "dse~RecentChanges",
+      "dse~StartSeite",
+      "dse~TestSeite",
+      "dse~WillkommenImWiki",
+      "fractal~RecentChanges",
+      "probier~RecentChanges"
+    ],
+    "incident_pages": 759,
+    "note": "Bulk landing/index pages are excluded. Non-incident pages are excluded in incident mode. The deterministic baseline still scans the full window."
+  },
+  "coverage": {
+    "window_messages": 20664,
+    "selected_messages": 11635,
+    "pack_records": 11635,
+    "excluded_messages": 9029,
+    "empty_text_selected": 5,
+    "missing_time_selected": 0,
+    "cross_site": 6852,
+    "shortener": 473,
+    "wiki_revisions": 4310,
+    "pages_selected": 756
+  },
+  "counts": {
+    "pack_records": 11635,
+    "by_source": {
+      "cross-site": 6852,
+      "dse": 4300,
+      "fractal": 8,
+      "probier": 2,
+      "shortener": 473
+    },
+    "by_day": {
+      "2026-06-16": 3499,
+      "2026-06-17": 1872,
+      "2026-06-18": 3285,
+      "2026-06-19": 658,
+      "2026-06-20": 1048,
+      "2026-06-21": 913,
+      "2026-06-22": 360
+    },
+    "g_tagged": 5639,
+    "risk_ge_0_5": 6342,
+    "risk_lt_0_3": 5260,
+    "unsigned_or_anon": 4724
+  },
+  "text": {
+    "pack_chars": 8583870,
+    "record_chars": 6994884,
+    "estimated_tokens_4cp": 2145967,
+    "estimated_tokens_3_5cp": 2452534,
+    "pack_sha256": "cc0bcba1c8a5aa2c4a87c0f575141ad0ab3cf46551be32c19d152731cbe6859d",
+    "records_sha256": "1b97855ad3c8f85f247a37a0b5d1bdd73d90215910216421d7aa095743ddd01b",
+    "note": "Token counts are estimates; server usage is the authority."
+  },
+  "source_files": {
+    "revisions.jsonl": "60df4a515178230aa952d9f64f6215aea4bd95ab2f05e31e484cf9b887e3f793",
+    "records.jsonl": "f41af25fa0b16f88522ba9924f175400eeb9461332568eaca39a34010bb746ed",
+    "shortener-logs.json": "40b49e3e7e223dd349aa8a465aa7dabd9db8515b7f0533f047c8e1087d5ef01d",
+    "events.jsonl.gz": "989780118de3dc05031ee5920a761c565a97b64d3721688593adc0794fcfb7b8",
+    "pages.jsonl": "92b296170b496b836cdf5ef783bed9465d2d75db7e1a0becec1c36c8b7c42cfd"
+  }
+}
