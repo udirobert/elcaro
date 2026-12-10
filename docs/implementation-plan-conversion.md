@@ -347,50 +347,39 @@ upstream cost with margin.
 
 ## P2 — Distribution surface
 
-### WS5 — Gmail extension · cleanup batch DONE 2026-11-27; routing decision RESOLVED 2026-12-10; CWS submission is owner-only
+### WS5 — Gmail extension · scanner repoint DONE 2026-12-10; CWS submission is owner-only
 
 **Shipped 2026-11-27:** real icon set (16/32/48/128 violet tile), permissions
 reduced to `storage` only (`scripting`/`activeTab` were unused), overlay a11y
 (aria-live status for scanning, role=dialog + focus trap + focus restoration
-for results, decorative glyphs aria-hidden), non-verdict measurement
-instrumented (verdict/miner/intent/rail per scan in local history + popup
-footer surfacing), CWS.md with listing copy, privacy policy draft, and
-permission justifications. Routing investigation findings in the extension
-README: TxLens covers 123 intents incl. EMAIL_SECURITY_GENERAL while Elcaro
-declares only generic CONTENT_MODERATION/TEXT_CLASSIFICATION — the specific-
-intent match is why email scans route away. **Resolved 2026-12-10:** Telegraph
-Season II's main competition closed 2026-12-01 with no Elcaro entry, so counted
-miner volume no longer justifies the on-chain fix. The extension's product rail
-should scan Elcaro's own `/scan` directly (it always returns an Elcaro verdict);
-the current `engine` rail stays for the CWS build and the direct-scan rail ships
-as a follow-up update. Re-registering the miner with `EMAIL_SECURITY_GENERAL` is
-no longer on the critical path.
+for results, decorative glyphs aria-hidden), CWS.md with listing copy, privacy
+policy draft, and permission justifications.
 
-**Problem:** the original plan said "pin routing to miner 8848 by default" —
-**technically and economically flawed**. The direct `ask/8848` rail is a dev
-fallback that does not count as Telegraph miner volume and is not the payment
-path; pinning to it sacrifices both. "Never charge for a non-verdict — refund
-or retry" is not implementable after x402 exact payment settles; prevention is
-the only real lever.
+**Repointed 2026-12-10.** The store build now calls Elcaro's own
+`https://api.elcaro.trustfall.xyz/scan` directly — one rail, always an Elcaro
+verdict. This removes the Telegraph bridge, the
+`devnode.telegraphprotocol.com` host permission, the rail picker, per-scan
+payment, the daily cap, and the auto-router's non-verdict answers. It applies
+the recorded decision: Season II closed 2026-12-01, counted miner volume no
+longer matters, and the email path must return an injection verdict rather than
+whatever intent the router preferred. The bridge
+(`app/web/src/app/api/engine-ask/route.ts`) stays for other clients but is no
+longer in the store build; re-registering the miner with
+`EMAIL_SECURITY_GENERAL` is off the critical path.
 
-**Changes:**
+**Verified 2026-12-10:** privacy page renders; `/scan` returns
+`risk_score`/`risk_level`/`flagged_techniques` (benign 0.00 SAFE, injection
+0.78 BLOCK); extension jsdom suite green (51 assertions); manifest 1.0.1.
 
-1. Depends on WS0b (bridge must be fixed/pinned first).
-2. Measure how often auto-routing produces non-verdicts (log rail + verdict
-   boolean per scan; the normalize layer already distinguishes verdict from
-   signal).
-3. Investigate whether the ask text/schema/intent can keep routed traffic on
-   Elcaro's miner; only then decide whether direct-8848 routing is worth the
-   volume sacrifice. Record the decision with data.
-4. Ship real icon set (16/32/48/128), `aria-live="polite"` + focus trap on the
-   overlay, drop unused permissions.
-5. CWS listing (privacy policy, permission justifications) and submit — review
-   time is external and not part of the estimate.
+**History:** the earlier bridge rail answered the x402 challenge server-side
+and counted as miner volume, but it required an origin allowlist pinned to a
+Chrome extension id, a funded testnet wallet, a 40/day cap, and tolerated
+routed answers that were not verdicts. None of that survives in the store
+build.
 
-**Done when:** stranger installs from CWS, scans a Gmail message, gets
-SAFE/CAUTION/BLOCK with proper icon; every charged scan corresponds to a
-verdict or the scan was never charged because routing was prevented upstream
-of payment.
+**Done when:** a stranger installs from CWS, scans a Gmail message, gets
+SAFE/CAUTION/BLOCK with the proper icon, and needs no account, wallet, or
+payment.
 
 ---
 
@@ -401,20 +390,19 @@ category error: "publish the Phase 1 benchmark — the willingness-to-pay
 unlock." There is no unpublished win: Phase 1 was **Outcome C** (attacks 15→5
 but passes 65→52, beyond tolerance). These are three separate workstreams:
 
-**Owner runbook for CWS submission (~15 min, prepped 2026-11-27):**
+**Owner runbook for CWS submission (~15 min, prepped 2026-12-10):**
 
 Done for the owner already: privacy policy LIVE at
 `https://elcaro.trustfall.xyz/privacy-extension` (paste into listing),
-manifest at 1.0.0, upload zip built at `app/extension/gmail-scan.zip`,
-CWS.md checklist updated.
+manifest at 1.0.1, upload zip rebuilt at `app/extension/gmail-scan.zip`,
+CWS.md checklist and data-collection answers corrected.
 
 1. **Load and test (~5 min)**: chrome://extensions → Developer mode → Load
-   unpacked → `app/extension/gmail-scan` → copy the extension ID and give it
-   to the agent — it pins `TELEGRAPH_BRIDGE_EXTENSION_IDS` in Netlify env and
-   redeploys, opening the production bridge. Then scan real emails in Gmail;
-   this also starts the non-verdict measurement. Caveat: not yet smoke-tested
-   in a live browser — static checks only; report any misbehaviour before
-   investing time in screenshots.
+   unpacked → `app/extension/gmail-scan` → scan a benign and a suspicious
+   message in Gmail. No extension-ID pinning, wallet, or bridge configuration
+   is needed. Not yet smoke-tested in a live browser — static checks and the
+   jsdom suite only; report any misbehaviour before investing time in
+   screenshots.
 2. **Screenshots (~5 min)**: 1–3 at 1280×800 — one SAFE verdict, one
    CAUTION/BLOCK verdict, overlay framed with the email behind it.
 3. **Submit (~5 min)**: chrome.google.com/webstore/devconsole ($5 one-time

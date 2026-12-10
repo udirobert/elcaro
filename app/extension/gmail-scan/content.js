@@ -53,7 +53,7 @@
       label: "NO VERDICT",
       glyph: "?",
       bg: "#374151",
-      next: "The miner didn't return a score for this message.",
+      next: "The scanner didn't return a risk score for this message.",
     },
   };
 
@@ -235,18 +235,11 @@
     return head;
   }
 
-  function railLabel(state) {
-    const who = state.miner ? " · miner " + state.miner : "";
-    if (state.rail === "engine") return "engine rail · counted" + who;
-    if (state.rail === "direct") return "direct rail" + who;
-    return "elcaro";
-  }
-
   // --- states ---------------------------------------------------------------
 
   function showScanning(firstRun) {
     const ov = newOverlay();
-    header(ov, { label: "Scanning", glyph: "◌", bg: "#4c1d95" }, "engine rail");
+    header(ov, { label: "Scanning", glyph: "◌", bg: "#4c1d95" }, "elcaro");
     const body = el("div", "padding:12px 14px 14px;color:#1a1a2e");
     body.appendChild(
       el("p", "margin:0 0 8px;color:#6b6b7b", "Checking this message for hidden instructions…"),
@@ -299,15 +292,14 @@
           : "Scan result: " + s.label,
     });
 
-    // The engine rail auto-routes, so the miner that answers may not be
-    // answering the question we asked. When it isn't an injection verdict we
-    // say so plainly instead of dressing its answer up as a risk score.
+    // A response with no score and no techniques is not a verdict; say so
+    // plainly instead of dressing it up as a risk score.
     if (state.verdict === false) {
       showSignal(ov, state);
       return;
     }
 
-    header(ov, s, railLabel(state) + (state.cached ? " · cached" : ""));
+    header(ov, s, "elcaro" + (state.cached ? " · cached" : ""));
 
     const body = el("div", "padding:12px 14px 6px;color:#1a1a2e");
 
@@ -348,36 +340,24 @@
   }
 
   /**
-   * The auto-router picked a miner for some other intent — say a domain
-   * reputation check — and it answered that instead. That is the network
-   * working as designed, so it is not an error; it is just not a verdict, and
-   * we will not present a confidence value as an injection risk.
+   * A 200 response that carried no score and no techniques is not a verdict.
+   * That should not happen against the deterministic scanner, so we say so
+   * rather than inventing a band.
    */
   function showSignal(ov, state) {
     header(
       ov,
-      { label: "SIGNAL, NOT A VERDICT", glyph: "i", bg: "#4b5563" },
-      railLabel(state) + (state.cached ? " · cached" : ""),
+      { label: "NO VERDICT", glyph: "i", bg: "#4b5563" },
+      "elcaro" + (state.cached ? " · cached" : ""),
     );
     const body = el("div", "padding:12px 14px 6px;color:#1a1a2e");
     body.appendChild(
       el(
         "p",
         "margin:0 0 8px;font-weight:600;color:#374151",
-        "A Telegraph miner answered a different question. Nothing here is an " +
-          "injection verdict — scan again, or switch the ask to direct mode to " +
-          "force Elcaro's own miner.",
+        "The scanner answered without a risk score. Try again in a moment.",
       ),
     );
-    if (state.intent) {
-      body.appendChild(
-        el(
-          "p",
-          "margin:0 0 6px;font-size:11px;color:#6b6b7b",
-          "Intent answered: " + state.intent,
-        ),
-      );
-    }
     if (state.summary) {
       body.appendChild(el("p", "margin:0 0 8px;color:#3f3f52", state.summary.slice(0, 280)));
     }
@@ -405,9 +385,7 @@
     // Operator detail, kept out of the way until someone actually wants it.
     const bits = [];
     if (ui.code) bits.push("code: " + ui.code);
-    if (state.rail) bits.push("rail: " + state.rail);
-    if (state.challenge) bits.push(state.challenge);
-    else if (ui.detail_extra) bits.push(String(ui.detail_extra));
+    if (ui.detail_extra) bits.push(String(ui.detail_extra));
     if (bits.length) {
       const det = el("details", "margin:6px 0 0");
       det.appendChild(el("summary", null, "Details"));
@@ -471,18 +449,16 @@
     showScanning(firstRun);
     if (firstRun) chrome.storage.local.set({ [FIRST_RUN_KEY]: true }).catch(() => {});
     setLoading(true);
-    const { rail = "engine" } = await chrome.storage.local.get("rail");
     try {
       const resp = await chrome.runtime.sendMessage({
         type: "elcaro:scan",
-        content: content.slice(0, 60000), // miner MAX_BODY_SIZE is 256 KiB
+        content: content.slice(0, 60000),
         contentType: CONTENT_TYPE,
-        rail,
       });
       if (resp && resp.ok) {
         showVerdict({ ...resp.result, error: null });
       } else {
-        showError({ ui: (resp && resp.ui) || null, rail, challenge: resp && resp.challenge });
+        showError({ ui: (resp && resp.ui) || null });
       }
     } catch (e) {
       showError({
@@ -521,7 +497,7 @@
   mountButton();
 
   // The keyboard shortcut lands here, so it takes the identical path as a
-  // click — same extraction, same cost, same cache.
+  // click — same extraction, same cache.
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg && msg.type === "elcaro:trigger-scan") scan();
   });

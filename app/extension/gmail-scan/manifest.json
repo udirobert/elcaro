@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Elcaro IPI Guard",
-  "version": "1.0.0",
-  "description": "Scan the open Gmail message for indirect prompt injection via Telegraph miners, before you or your agent act on it.",
+  "version": "1.0.1",
+  "description": "Scan the open Gmail message for indirect prompt injection before you or your agent act on it.",
   "permissions": [
     "storage"
   ],
@@ -16,8 +16,7 @@
     }
   },
   "host_permissions": [
-    "https://elcaro.trustfall.xyz/*",
-    "https://devnode.telegraphprotocol.com/*"
+    "https://api.elcaro.trustfall.xyz/*"
   ],
   "action": {
     "default_title": "Scan this message (Elcaro)",

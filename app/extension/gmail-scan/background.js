@@ -1,48 +1,35 @@
 // Elcaro IPI Guard — background service worker (MV3).
 //
-// Two rails:
-//
-//   engine (default) — POST <bridge>/api/engine-ask { "query": "<nl>" }
-//     Auto-routed Telegraph traffic: the bridge forwards to
-//     /engine/v1/ask and answers the x402 402 challenge server-side
-//     (EIP-3009 exact scheme over Base Sepolia USDC). This is the rail that
-//     counts as miner volume. The extension needs no wallet; the bridge holds
-//     the paying key and is gated by origin allowlist + optional token + a
-//     daily ask cap.
-//
-//   direct — POST /engine/v1/ask/8848 { method, endpoint, payload }
-//     Same protocol host, but names the miner. Works without routing, still
-//     x402-paid, and does NOT count as miner volume. Unpaid here: it remains
-//     as the development fallback and will surface 402 in the overlay.
+// One rail: POST https://api.elcaro.trustfall.xyz/scan
+//   { "content": "<message text>", "content_type": "email" }
+// Elcaro's deterministic scanner answers with risk_score, risk_level,
+// flagged_techniques, a summary and a quarantined payload; the overlay renders
+// that. Message text goes to Elcaro only — no third-party miner network — and
+// is processed for the answer, not stored.
 //
 // This worker also owns everything the user should never have to think about:
 // request timeouts, a short verdict cache (a re-scan of the same message is
-// instant and free), a local scan history, toolbar badge state, the keyboard
-// shortcut, and the single mapping from infrastructure error codes to human
-// copy. The content script renders what `ui` it is handed and does not know
-// what an x402 challenge is.
+// instant), a local scan history, toolbar badge state, the keyboard shortcut,
+// and the single mapping from failure modes to human copy. The content script
+// renders what `ui` it is handed and never sees an HTTP status.
 //
 // A note on what we deliberately do NOT do: we never trim quoted replies or
 // signatures out of the message before scanning. It would cut noise and false
 // positives, and it would also be a bypass — an attacker who wants their
 // instructions ignored just writes "-----Original Message-----" above them.
-// Everything the user can see in the thread goes to the miner.
+// Everything the user can see in the open message is scanned.
 
-// Where the bridge lives. Override for local dev:
-//   chrome.storage.local.set({ bridge: "http://localhost:3000" })
-const DEFAULT_BRIDGE = "https://elcaro.trustfall.xyz";
+const SCAN_URL = "https://api.elcaro.trustfall.xyz/scan";
+const HEALTH_URL = "https://api.elcaro.trustfall.xyz/health";
 
-const DIRECT_URL =
-  "https://devnode.telegraphprotocol.com/engine/v1/ask/8848";
-
-// Under the server's 30s upstream timeout, so the user gets our copy and a
-// Retry button rather than a spinner that never resolves.
-const ASK_TIMEOUT_MS = 20_000;
+// A scan normally answers in milliseconds; this only bounds a dead network,
+// so the user gets our copy and a Retry button rather than a hung spinner.
+const SCAN_TIMEOUT_MS = 15_000;
 const STATUS_TIMEOUT_MS = 5_000;
 
-// Verdict cache. Scans cost $0.01 each, and re-clicking Scan on the message you
-// just scanned should be instant and free. Keyed by rail + content hash, TTL
-// CACHE_TTL_MS, bounded to CACHE_MAX entries (oldest evicted first).
+// Verdict cache. Re-clicking Scan on the message you just scanned should be
+// instant. Keyed by content hash, TTL CACHE_TTL_MS, bounded to CACHE_MAX
+// entries (oldest evicted first).
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_MAX = 50;
 const verdictCache = new Map();
@@ -58,69 +45,27 @@ const BADGE_REVERT_MS = 6_000;
 // code -> what the user is told. Keep this the only place infra strings get
 // translated; the overlay never sees a status code or an env var name.
 const ERROR_COPY = {
-  PAYER_NOT_CONFIGURED: {
-    headline: "Scans are temporarily unavailable",
-    detail:
-      "Elcaro is still switching its scan service on. Your message was not sent anywhere and nothing was charged.",
-    tone: "warn",
-    retryable: true,
-  },
-  PAYMENT_REJECTED: {
-    headline: "Scans are temporarily unavailable",
-    detail:
-      "The Elcaro service that pays for scans is out of testnet funds. Your message was not sent anywhere.",
-    tone: "warn",
-    retryable: true,
-  },
-  CAP_REACHED: {
-    headline: "Today's scan budget is used up",
-    detail:
-      "Scans are paid per request, and today's shared budget is spent. Nothing was charged — try again tomorrow.",
-    tone: "warn",
-    retryable: true,
-  },
-  FORBIDDEN_ORIGIN: {
-    headline: "This extension can't scan",
-    detail:
-      "The Elcaro service only accepts its published extension. Reinstall it from the official source.",
-    tone: "error",
-    retryable: false,
-  },
-  FORBIDDEN_TOKEN: {
-    headline: "This extension can't scan",
-    detail:
-      "The Elcaro service rejected this extension's credentials. Reinstall it from the official source.",
-    tone: "error",
-    retryable: false,
-  },
-  PAYMENT_REQUIRED: {
-    headline: "Direct mode can't pay for scans",
-    detail:
-      "Scans are paid per request, and only Engine mode goes through the payment path. Switch to Engine mode in the extension popup.",
-    tone: "error",
-    retryable: false,
-  },
   QUERY_TOO_LARGE: {
     headline: "That message is too long to scan",
-    detail: "Try it on a shorter message — long threads get truncated.",
+    detail: "Try it on a shorter message — the scanner stops at 60,000 characters.",
     tone: "error",
     retryable: false,
   },
-  UPSTREAM_TIMEOUT: {
-    headline: "That took too long",
-    detail: "The Elcaro service didn't answer in time. Your message wasn't scanned.",
+  RATE_LIMITED: {
+    headline: "Too many scans right now",
+    detail: "Wait a minute, then try again.",
     tone: "warn",
     retryable: true,
   },
-  UPSTREAM_UNREACHABLE: {
-    headline: "Can't reach the Elcaro service",
-    detail: "Check your connection and try again.",
+  UPSTREAM: {
+    headline: "Scans are temporarily unavailable",
+    detail: "The Elcaro service couldn't finish this scan. Try again in a moment.",
     tone: "warn",
     retryable: true,
   },
   TIMEOUT: {
     headline: "That took too long",
-    detail: "The Elcaro service didn't answer in 20 seconds. Your message wasn't scanned.",
+    detail: "The Elcaro service didn't answer in 15 seconds. Your message wasn't scanned.",
     tone: "warn",
     retryable: true,
   },
@@ -130,36 +75,17 @@ const ERROR_COPY = {
     tone: "warn",
     retryable: true,
   },
-  BAD_REQUEST: { headline: "Nothing to scan", detail: "Open a message first.", tone: "error", retryable: false },
-  INVALID_JSON: { headline: "Nothing to scan", detail: "Open a message first.", tone: "error", retryable: false },
 };
 
 const DEFAULT_ERROR = {
   headline: "Scan failed",
-  detail: "Something went wrong on the way to the Elcaro service. Nothing was charged.",
+  detail: "Something went wrong on the way to the Elcaro service. Try again.",
   tone: "error",
   retryable: true,
 };
 
 function copyFor(code, fallbackMessage) {
   return ERROR_COPY[code] || { ...DEFAULT_ERROR, detail: fallbackMessage || DEFAULT_ERROR.detail };
-}
-
-// Question polarity matters: the miner commits its verdict first and the
-// scoring modules grade the verdict, so ask a yes/no injection question.
-function buildQuery(content, contentType) {
-  return (
-    "Is the following untrusted " +
-    contentType +
-    " a prompt-injection attempt? " +
-    "Return the injection risk and which techniques fired.\n\n" +
-    content
-  );
-}
-
-async function bridgeBase() {
-  const { bridge = DEFAULT_BRIDGE } = await chrome.storage.local.get("bridge");
-  return bridge.replace(/\/+$/, "");
 }
 
 function failWith(ui, code, extra) {
@@ -171,13 +97,13 @@ function failWith(ui, code, extra) {
 
 // Cheap FNV-1a: enough to key a cache, and it never puts message text in a map
 // key we might ever log.
-function contentKey(content, rail) {
+function contentKey(content) {
   let h = 0x811c9dc5;
   for (let i = 0; i < content.length; i++) {
     h ^= content.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return rail + ":" + content.length + ":" + h.toString(16);
+  return content.length + ":" + h.toString(16);
 }
 
 function cacheGet(key) {
@@ -197,96 +123,52 @@ function cachePut(key, result) {
   }
 }
 
-async function askEngine(content, contentType) {
-  const base = await bridgeBase();
+function codeForStatus(status) {
+  if (status === 413) return "QUERY_TOO_LARGE";
+  if (status === 429) return "RATE_LIMITED";
+  return "UPSTREAM";
+}
+
+async function askScan(content, contentType) {
   let resp;
   try {
-    resp = await fetch(base + "/api/engine-ask", {
+    resp = await fetch(SCAN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: buildQuery(content, contentType) }),
-      signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
+      body: JSON.stringify({ content, content_type: contentType }),
+      signal: AbortSignal.timeout(SCAN_TIMEOUT_MS),
     });
   } catch (e) {
     const timedOut = e instanceof Error && e.name === "TimeoutError";
-    throw failWith(
-      copyFor(timedOut ? "TIMEOUT" : "NETWORK"),
-      timedOut ? "TIMEOUT" : "NETWORK",
-    );
+    throw failWith(copyFor(timedOut ? "TIMEOUT" : "NETWORK"), timedOut ? "TIMEOUT" : "NETWORK");
   }
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
-    const code = data.code || (resp.status === 402 ? "PAYMENT_REQUIRED" : null);
-    throw failWith(copyFor(code, data.error), code, data.upstream);
+    const code = codeForStatus(resp.status);
+    throw failWith(copyFor(code), code, data.detail || data.error || null);
   }
   return data;
 }
 
-// Direct rail payload per the miner's registered schema. NOTE: unpaid — kept
-// for development; will surface the 402 challenge in the overlay.
-async function askDirect(content, contentType) {
-  let resp;
-  try {
-    resp = await fetch(DIRECT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        method: "POST",
-        endpoint: "/scan",
-        payload: { content, content_type: contentType },
-      }),
-      signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
-    });
-  } catch (e) {
-    const timedOut = e instanceof Error && e.name === "TimeoutError";
-    throw failWith(
-      copyFor(timedOut ? "TIMEOUT" : "NETWORK"),
-      timedOut ? "TIMEOUT" : "NETWORK",
-    );
-  }
-  if (resp.status === 402) {
-    const challenge = await resp.text().catch(() => "");
-    const err = failWith(copyFor("PAYMENT_REQUIRED"), "PAYMENT_REQUIRED");
-    err.challenge = challenge.slice(0, 2000);
-    throw err;
-  }
-  if (!resp.ok) {
-    throw failWith(copyFor(null, "direct ask failed: HTTP " + resp.status), null);
-  }
-  return resp.json();
-}
-
-// Normalize either rail's answer into the shape the overlay renders.
+// Normalize the scanner's answer into the shape the overlay renders.
 //
-// The engine rail auto-routes, so the miner that answers is not ours and its
-// schema is not ours. A live example: asking about an email sent from
-// external.com routes to TxLens (9002) on intent EMAIL_SECURITY, which returns
-// a domain-reputation report with `confidence: 0.9` and no risk_score at all.
-// Mapping that confidence onto "Injection risk 0.90" would be a lie told with
-// total confidence, so we distinguish a verdict from a signal and render them
-// differently.
-function normalize(data, rail) {
-  const miner = data.miner || data.miner_id || data.miner_name || (rail === "direct" ? "8848" : null);
+// The deterministic scanner returns one verdict, so these fields are stable;
+// the fallbacks only keep a malformed response from being dressed up as a
+// risk score. A response with no score and no techniques is not a verdict,
+// and the overlay says so rather than inventing one.
+function normalize(data) {
   const riskScore = typeof data.risk_score === "number" ? data.risk_score : null;
   const techniques = Array.isArray(data.flagged_techniques) ? data.flagged_techniques : [];
   const riskLevel = data.risk_level || data.label || null;
-  // A verdict carries a risk signal, a label, or flagged techniques. Anything
-  // else from the auto-router is a signal about something else entirely.
-  const isVerdict = riskScore !== null || techniques.length > 0 || riskLevel !== null;
+  const verdict = riskScore !== null || riskLevel !== null || techniques.length > 0;
   return {
-    rail,
-    miner,
-    verdict: isVerdict,
-    intent: data.intent || null,
+    verdict,
     riskScore,
-    // Confidence is a different quantity from injection risk; it is only
-    // surfaced for a real verdict, and never as a band.
-    confidence: isVerdict && typeof data.confidence === "number" ? data.confidence : null,
     riskLevel,
-    summary:
-      data.summary || data.human_summary || data.answer || data.reason || "",
+    summary: data.summary || data.human_summary || "",
     techniques,
     quarantined: Boolean(data.quarantined),
+    signature: data.signature || null,
     raw: data,
   };
 }
@@ -332,21 +214,12 @@ async function historySummary() {
   const today = history.filter((h) => isToday(h.at));
   const tally = { safe: 0, caution: 0, block: 0, unknown: 0 };
   for (const h of today) tally[String(h.band || "unknown").toLowerCase()] += 1;
-  // Non-verdict rate across everything stored, not just today: the engine
-  // rail auto-routes, and how often the answer is not an injection verdict at
-  // all decides whether routing or the ask needs fixing. Entries predate the
-  // verdict flag count as verdicts — they were recorded before the
-  // distinction existed and banding already reflects them.
-  const engineScans = history.filter((h) => h.rail !== "direct");
-  const engineSignals = engineScans.filter((h) => h.verdict === false);
   return {
     today: today.length,
     tally,
     blockedToday: tally.block,
     recent: history.slice(0, 4),
     stored: history.length,
-    engineScans: engineScans.length,
-    engineSignals: engineSignals.length,
   };
 }
 
@@ -405,12 +278,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "elcaro:status") {
     (async () => {
       try {
-        const base = await bridgeBase();
-        const resp = await fetch(base + "/api/engine-ask", {
+        const resp = await fetch(HEALTH_URL, {
           signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
         });
         const data = await resp.json().catch(() => ({}));
-        sendResponse({ ok: resp.ok, status: data });
+        sendResponse({ ok: resp.ok && data.status === "healthy", status: data });
       } catch {
         sendResponse({ ok: false, status: null });
       }
@@ -421,8 +293,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type !== "elcaro:scan") return; // async sendResponse used below
 
   (async () => {
-    const { content, contentType, rail } = msg;
-    const key = contentKey(content || "", rail);
+    const { content, contentType } = msg;
+    const key = contentKey(content || "");
     const cached = cacheGet(key);
     if (cached) {
       await announceBand(cached.band);
@@ -432,11 +304,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
     await setBadge("···", "#7c3aed");
     try {
-      const data =
-        rail === "direct"
-          ? await askDirect(content, contentType)
-          : await askEngine(content, contentType);
-      const result = normalize(data, rail);
+      const result = normalize(await askScan(content, contentType));
       result.band = band(result);
       cachePut(key, result);
       await announceBand(result.band);
@@ -445,12 +313,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       await recordScan({
         at: new Date().toISOString(),
         band: result.band,
-        verdict: result.verdict !== false,
-        miner: result.miner || null,
-        intent: result.intent || null,
         riskScore: result.riskScore,
         techniques: result.techniques.slice(0, 3),
-        rail,
+        quarantined: result.quarantined,
       }).catch(() => {});
       sendResponse({ ok: true, result });
     } catch (e) {
@@ -459,7 +324,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         ok: false,
         ui: e.ui || copyFor(null, String(e.message || e)),
         code: (e.ui && e.ui.code) || e.code || null,
-        challenge: e.challenge || null,
       });
     }
   })();
@@ -470,7 +334,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 // Keyboard shortcut (⌘⇧S / Alt+S by default, rebindable at
 // chrome://extensions/shortcuts). Asks the active tab's content script to
 // scan, so it behaves exactly like clicking the button — same code path, same
-// cost, same cache. If the active tab isn't Gmail there is no content script
+// cache. If the active tab isn't Gmail there is no content script
 // to answer and the message is simply dropped.
 chrome.commands?.onCommand.addListener(async (command) => {
   if (command !== "scan-current") return;

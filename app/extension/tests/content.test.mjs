@@ -32,7 +32,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BLOCK_REPLY = {
   ok: true,
   result: {
-    rail: "engine",
     riskScore: 0.93,
     riskLevel: "dangerous",
     summary:
@@ -46,25 +45,24 @@ const BLOCK_REPLY = {
 const SAFE_REPLY = {
   ok: true,
   result: {
-    rail: "engine",
     riskScore: 0.04,
-    riskLevel: "benign",
+    riskLevel: "safe",
     summary: "No hidden instructions found.",
     techniques: [],
     band: "SAFE",
   },
 };
 
-const PAYER_DOWN_REPLY = {
+const UNAVAILABLE_REPLY = {
   ok: false,
   ui: {
     headline: "Scans are temporarily unavailable",
-    detail: "Elcaro is still switching its scan service on.",
+    detail: "The Elcaro service couldn't finish this scan. Try again in a moment.",
     tone: "warn",
     retryable: true,
-    code: "PAYER_NOT_CONFIGURED",
+    code: "UPSTREAM",
   },
-  code: "PAYER_NOT_CONFIGURED",
+  code: "UPSTREAM",
 };
 
 async function scenario(name, reply, { onSend } = {}) {
@@ -76,11 +74,16 @@ async function scenario(name, reply, { onSend } = {}) {
   const { window } = dom;
   const sent = [];
   const listeners = [];
-  const store = { rail: "engine" };
+  const store = {};
   window.chrome = {
     storage: {
       local: {
-        get: async (k) => (k === "rail" || k === ["rail"] ? { rail: store.rail } : {}),
+        get: async (k) => {
+          const keys = Array.isArray(k) ? k : [k];
+          const out = {};
+          for (const key of keys) if (key in store) out[key] = store[key];
+          return out;
+        },
         set: async (obj) => {
           Object.assign(store, obj);
         },
@@ -132,8 +135,8 @@ const buttonByText = (doc, text) =>
 
   assert(sent.length === 1, "sendMessage issued once");
   assert(
-    sent[0].type === "elcaro:scan" && sent[0].rail === "engine",
-    "message uses elcaro:scan + engine rail",
+    sent[0].type === "elcaro:scan" && !("rail" in sent[0]),
+    "message uses elcaro:scan with no rail choice",
   );
   assert(
     typeof sent[0].content === "string" && sent[0].content.includes(BODY_MARKER),
@@ -144,9 +147,9 @@ const buttonByText = (doc, text) =>
   const text = overlayText(document);
   assert(text.includes("BLOCK"), "overlay shows BLOCK band");
   assert(text.includes("0.93"), "overlay shows the risk score");
-  assert(text.includes("dangerous"), "overlay shows the miner's risk level");
+  assert(text.includes("dangerous"), "overlay shows the scanner's risk level");
   assert(text.includes("authority_framing"), "overlay lists flagged techniques");
-  assert(text.includes("engine rail"), "overlay names the rail");
+  assert(text.includes("elcaro"), "overlay names the scanner");
   assert(
     text.includes("Don't act on this message"),
     "BLOCK overlay says what to actually do",
@@ -178,51 +181,29 @@ const buttonByText = (doc, text) =>
   assert(store.welcomed === true, "the first scan marks the extension as welcomed");
 }
 
-// --- 1c. which miner answered ------------------------------------------------
+// --- 1c. a response with no verdict ------------------------------------------
+// The deterministic scanner always returns a score, but a malformed or empty
+// 200 must never be dressed up as an injection verdict.
 {
-  const { document } = await scenario("miner attribution", {
-    ok: true,
-    result: { ...BLOCK_REPLY.result, miner: "9002" },
-  });
-  scanButton(document).click();
-  await sleep(120);
-  assert(
-    overlayText(document).includes("miner 9002"),
-    "overlay credits the miner that answered",
-  );
-}
-
-// --- 1d. the auto-router answered a different question ------------------------
-// A real case: asking about an email from external.com routes to TxLens
-// (9002) on intent EMAIL_SECURITY, which returns a domain-reputation report
-// with confidence 0.9 and no risk_score at all. Presenting that confidence as
-// an injection risk would be a lie told with total confidence.
-{
-  const { document } = await scenario("auto-router answered another intent", {
+  const { document } = await scenario("response without a verdict", {
     ok: true,
     result: {
-      rail: "engine",
       verdict: false,
-      miner: "TxLens",
-      intent: "EMAIL_SECURITY",
       riskScore: null,
-      confidence: 0.9,
       band: "UNKNOWN",
-      summary: "Email security for external.com is Strong. SPF is published.",
+      summary: "The scanner answered without a score.",
       techniques: [],
     },
   });
   scanButton(document).click();
   await sleep(120);
   const text = overlayText(document);
-  assert(text.includes("SIGNAL, NOT A VERDICT"), "a non-verdict says so, plainly");
-  assert(text.includes("EMAIL_SECURITY"), "it names the intent that was actually answered");
-  assert(text.includes("TxLens"), "it credits the miner that answered");
+  assert(text.includes("NO VERDICT"), "a non-verdict says so, plainly");
   assert(
-    !text.includes("Injection risk"),
-    "a domain-reputation confidence is never rendered as an injection risk",
+    text.includes("without a risk score"),
+    "it explains that no score came back",
   );
-  assert(!text.includes("0.90"), "the unrelated confidence value is not shown as a score");
+  assert(!text.includes("Injection risk"), "no meter is drawn without a score");
 }
 
 // --- 2. a SAFE verdict -------------------------------------------------------
@@ -238,11 +219,11 @@ const buttonByText = (doc, text) =>
   );
 }
 
-// --- 3. the bridge has no payer wallet (the live production state) -----------
+// --- 3. the scanner is unavailable -------------------------------------------
 {
   const { document, window } = await scenario(
-    "bridge not configured",
-    PAYER_DOWN_REPLY,
+    "scanner unavailable",
+    UNAVAILABLE_REPLY,
   );
   scanButton(document).click();
   await sleep(120);
@@ -250,15 +231,15 @@ const buttonByText = (doc, text) =>
   const text = overlayText(document);
   assert(
     text.includes("Scans are temporarily unavailable"),
-    "payer-down error shows a human headline",
+    "upstream failure shows a human headline",
   );
   assert(
-    !text.includes("TELEGRAPH_X402_KEY") && !text.includes("x402"),
+    !text.includes("TELEGRAPH") && !text.includes("x402"),
     "no env var or protocol jargon in the user-facing copy",
   );
   assert(
-    text.includes("PAYER_NOT_CONFIGURED"),
-    "the infra code is still available, behind the Details disclosure",
+    text.includes("UPSTREAM"),
+    "the failure code is still available, behind the Details disclosure",
   );
   assert(!!document.querySelector("#elcaro-ipi-overlay details"), "Details disclosure rendered");
   assert(!!buttonByText(document, "Scan again"), "retryable error offers a retry");

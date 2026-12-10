@@ -2,8 +2,8 @@
 //
 // The popup has no failure mode louder than a null element: every `$("id")`
 // that does not exist throws and the whole panel goes blank. This renders it
-// against stubbed service-worker replies — live, not-switched-on, and
-// unreachable — plus a scan history, and asserts what the user should read.
+// against stubbed service-worker replies — live, unhealthy, and unreachable —
+// plus a scan history, and asserts what the user should read.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -26,13 +26,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LIVE = {
   ok: true,
-  status: {
-    payerConfigured: true,
-    dailyCap: 40,
-    asksUsed: 3,
-    asksRemaining: 37,
-    costPerAskUsd: 0.01,
-  },
+  status: { status: "healthy", miner: "elcaro", version: "0.1.0" },
 };
 
 const HISTORY = {
@@ -46,7 +40,7 @@ const HISTORY = {
   },
 };
 
-async function render(name, { status = LIVE, history = HISTORY, rail = "engine" } = {}) {
+async function render(name, { status = LIVE, history = HISTORY } = {}) {
   console.log(`\n${name}`);
   const dom = new JSDOM(readFileSync(join(DIR, "popup.html"), "utf8"), {
     runScripts: "outside-only",
@@ -55,14 +49,11 @@ async function render(name, { status = LIVE, history = HISTORY, rail = "engine" 
   });
   const { window } = dom;
   const cleared = { n: 0 };
-  const store = { rail };
   window.chrome = {
     storage: {
       local: {
-        // popup.js uses the callback form of chrome.storage.local.get, so the
-        // mock has to honour the callback or the panel never initialises.
         get: (_keys, cb) => {
-          const out = { rail: store.rail };
+          const out = {};
           if (typeof cb === "function") cb(out);
           return Promise.resolve(out);
         },
@@ -89,7 +80,7 @@ async function render(name, { status = LIVE, history = HISTORY, rail = "engine" 
     errors.push(e.message);
   }
   await sleep(60);
-  return { window, document: window.document, errors, cleared, store };
+  return { window, document: window.document, errors, cleared };
 }
 
 {
@@ -100,12 +91,12 @@ async function render(name, { status = LIVE, history = HISTORY, rail = "engine" 
     "status card reads live",
   );
   assert(
-    document.getElementById("statusTitle").textContent.includes("counted"),
-    "live status says scans are counted",
+    document.getElementById("statusTitle").textContent.includes("Scanner live"),
+    "live status names the scanner",
   );
   assert(
-    document.getElementById("statusBody").textContent.includes("37 of 40"),
-    "live status shows the remaining daily budget",
+    document.getElementById("statusBody").textContent.includes("Elcaro"),
+    "live status says where the message goes",
   );
 
   const today = document.getElementById("today").textContent;
@@ -121,35 +112,20 @@ async function render(name, { status = LIVE, history = HISTORY, rail = "engine" 
     "the bar is proportional to the tally: " + widths.join(" / "),
   );
   assert(
-    document.getElementById("railHint").textContent.includes("auto-router"),
-    "the engine rail explains itself",
+    document.querySelector("p.privacy").textContent.includes("never your inbox"),
+    "the privacy line says only the scanned message is sent",
   );
   assert(document.getElementById("kbd").textContent.length > 0, "shortcut is shown");
-}
-
-{
-  const { document, errors } = await render("popup: payer not configured", {
-    status: { ok: true, status: { payerConfigured: false } },
-  });
-  assert(errors.length === 0, "renders cleanly in the not-switched-on state");
-  assert(
-    document.getElementById("status").dataset.state === "off",
-    "status card reads as not switched on",
-  );
-  assert(
-    document.getElementById("statusTitle").textContent.includes("Not switched on"),
-    "the unconfigured state is named plainly",
-  );
 }
 
 {
   const { document, errors } = await render("popup: service unreachable", {
     status: { ok: false, status: null },
   });
-  assert(errors.length === 0, "renders cleanly when the bridge is unreachable");
+  assert(errors.length === 0, "renders cleanly when the scanner is unreachable");
   assert(
     document.getElementById("status").dataset.state === "down",
-    "unreachable state is distinct from unconfigured",
+    "unreachable state is distinct from a healthy scanner",
   );
 }
 

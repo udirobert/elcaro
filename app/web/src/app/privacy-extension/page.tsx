@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const sections: { heading: string; body: string }[] = [
   {
     heading: "What we receive",
-    body: "When you click Scan (or press the shortcut), the text of the Gmail message currently open in your browser is sent over HTTPS to the Elcaro scan service (elcaro.trustfall.xyz) for analysis.",
+    body: "When you click Scan (or press the shortcut), the text of the Gmail message currently open in your browser is sent over HTTPS to the Elcaro scan service (api.elcaro.trustfall.xyz) for analysis.",
   },
   {
     heading: "What we do with it",

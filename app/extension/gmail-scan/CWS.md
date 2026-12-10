@@ -25,7 +25,7 @@ One click on the Scan button in the Gmail toolbar (or ⌘⇧S / Alt+S) gives you
 
 Why this exists: agents that read email, browse the web, or process documents can be steered by instructions hidden in that content — to forward data, change payment details, or bypass their own safeguards. You can't see these instructions by reading the message as a human; they are written for the model, not for you. Elcaro reads the way the model reads.
 
-Privacy, in one paragraph: the message text you scan is sent to Elcaro's scan service over HTTPS, processed, and never stored — scan history lives only in this browser, in chrome.storage.local, and you can erase it from the popup at any time. No account. No tracking. No analytics. No ads.
+Privacy, in one paragraph: the message text you scan is sent to Elcaro's scan service over HTTPS, processed for the verdict, and never stored — scan history lives only in this browser, in chrome.storage.local, and you can erase it from the popup at any time. No account. No tracking. No analytics. No ads.
 
 Elcaro is open source: github.com/udirobert/elcaro
 ```
@@ -37,24 +37,17 @@ Elcaro is open source: github.com/udirobert/elcaro
 
 **`storage`**
 ```
-Keeps your scan history and preferences (rail choice, first-run state) on
-your own machine using chrome.storage.local. Nothing is sent to us — the
-history never leaves the browser and can be erased from the extension popup.
+Keeps your scan history and preferences (first-run state) on your own machine
+using chrome.storage.local. Nothing is sent to us — the history never leaves
+the browser and can be erased from the extension popup.
 ```
 
-**Host permission: `https://elcaro.trustfall.xyz/*`**
+**Host permission: `https://api.elcaro.trustfall.xyz/*`**
 ```
-This is Elcaro's own scan service. When you click Scan, the open message's
-text is sent here over HTTPS, analyzed for injection techniques, and the
-verdict is returned. The text is processed in memory and never stored,
-logged, or shared.
-```
-
-**Host permission: `https://devnode.telegraphprotocol.com/*`**
-```
-Used only by the optional "direct" developer rail to reach the Telegraph
-network's miner gateway. The default Engine rail does not use it. No user
-data is sent here unless the user explicitly switches rails in the popup.
+This is Elcaro's scan service. When you click Scan, the open message's text is
+sent here over HTTPS, analyzed for injection techniques, and the verdict is
+returned. The text is processed for the response and is not stored, logged, or
+shared.
 ```
 
 **Host permission: `https://mail.google.com/*` (content script)**
@@ -68,17 +61,24 @@ inbox, list mail, or scan in the background.
 
 ## Privacy practices answers (data collection form)
 
+Answer the form honestly. Transmitting message text off the device counts as
+collection under the store's definition, even though Elcaro does not retain it:
+
 | Question | Answer |
 |---|---|
-| Collects user data? | **No** — with one nuance below |
-| Personally identifiable info | Not collected |
-| Health/financial/location/etc | Not collected |
-| Personal communications | **Message content is transmitted for scanning, not stored** — declare as: "transmitted to provide the service, not retained" |
+| Collects user data? | **Yes** |
+| Data types | **Personal communications** (the text of the message you scan) |
+| Purpose | App functionality — analyzing the message for indirect prompt injection |
+| Sold to third parties? | No |
+| Used for creditworthiness or lending? | No |
+| Used for advertising, profiling, or unrelated purposes? | No |
+| Retained by the developer? | No — processed for the response; scan history stays in the browser |
+| Transferred to third parties? | No |
 
 CWS wording for the single-purpose + data-use disclosure:
 
 ```
-Single purpose: scanning open Gmail messages for indirect prompt injection.
+Single purpose: scanning the open Gmail message for indirect prompt injection.
 
 Data use: the text of a message you explicitly scan is transmitted over HTTPS
 to the scan service for analysis and is not stored, sold, or used for any
@@ -98,7 +98,7 @@ Elcaro IPI Guard — Privacy Policy
 
 What we receive. When you click Scan (or press the shortcut), the text of the
 Gmail message currently open in your browser is sent over HTTPS to the Elcaro
-scan service (elcaro.trustfall.xyz) for analysis.
+scan service (api.elcaro.trustfall.xyz) for analysis.
 
 What we do with it. The text is analyzed in memory for indirect prompt
 injection techniques and the verdict is returned to your browser. Message
@@ -119,16 +119,19 @@ Contact. github.com/udirobert/elcaro — issues welcome.
 ## Pre-submission checklist
 
 - [x] Icons 16/32/48/128 (violet tile, white "e")
-- [x] Minimal permissions — `storage` only
+- [x] Minimal permissions — `storage` + the scan host only
 - [x] aria-live + focus management on the overlay
-- [x] Version bump to 1.0.0 in manifest.json — DONE 2026-11-27
-- [x] Privacy policy hosted: https://elcaro.trustfall.xyz/privacy-extension — LIVE 2026-11-27
+- [x] Version bumped to 1.0.1 in manifest.json
+- [x] Privacy policy hosted: https://elcaro.trustfall.xyz/privacy-extension — LIVE
+- [x] Extension repointed to Elcaro's deterministic scanner (2026-12-10);
+      the Telegraph bridge, devnode host permission, rail picker, per-scan
+      payment, and daily cap are gone from the shipping build
 - [ ] 1280×800 screenshots ×1–3 (scan flow: SAFE example + BLOCK example) **[owner — needs a real Gmail account]**
 - [ ] 128×128 store icon = icons/icon-128.png ✓
 - [ ] Test account / instructions for reviewers: "Open any email in Gmail,
       click Scan in the thread toolbar. A demo scan is possible on any
-      message — no fixtures needed."
-- [x] Zip built: `app/extension/gmail-scan.zip` (rebuilt 2026-12-10, v1.0.0).
+      message — no fixtures, account, or payment needed."
+- [x] Zip built: `app/extension/gmail-scan.zip` (rebuilt 2026-12-10, v1.0.1).
       Build from inside the extension directory so `manifest.json` is at the
       archive root — the 2026-11-27 zip wrapped everything in a `gmail-scan/`
       folder and the store would reject it:
@@ -136,14 +139,11 @@ Contact. github.com/udirobert/elcaro — issues welcome.
 
 ## Known reviewer-friction risks
 
-1. **Host permission to devnode.telegraphprotocol.com** may draw scrutiny as
-   a third-party endpoint. Mitigation: it is documented above and in the
-   listing as dev-only. If rejected or questioned, consider removing the
-   direct rail from the shipping build entirely — it is a development
-   fallback, and dropping it deletes one justification.
-2. **"Reads your email" sensitivity.** The justifications above lean on the
-   explicit user-triggered scan. Do not add automatic scanning — it would
-   flip the privacy story and likely sink review.
-3. **Payment-adjacent claims.** Scans are paid per request by Elcaro's
-   service, not the user — the listing copy deliberately never mentions
-   money. Keep it that way.
+1. **"Reads your email" sensitivity.** The justifications lean on the explicit
+   user-triggered scan. Do not add automatic scanning — it would flip the
+   privacy story and likely sink review.
+2. **Gmail DOM fragility.** If Gmail changes its markup, the Scan button may
+   stop mounting. The extraction is heuristic by necessity; review-time
+   breakage is the most likely functional rejection.
+3. **No payment or account path.** Scans are free to the user and need no
+   sign-in, so there is no billing or credential flow to justify.
