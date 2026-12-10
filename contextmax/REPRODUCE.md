@@ -121,6 +121,25 @@ uv run --env-file .env python -m swarm.bench_autopsy analyze \
 records (~1.12M chars); the Savant arm costs about three cents at list price.
 See [`BENCHMARK.md`](BENCHMARK.md) for the design and results.
 
+## 9. Dashboard
+
+`build_dashboard.py` reads the frozen case, benign pass, manifest, and benchmark
+results and writes one self-contained HTML file. Generate the tracked copy:
+
+```bash
+uv run python contextmax/build_dashboard.py
+```
+
+Publish the same artifact at `https://elcaro.trustfall.xyz/contextmax/`:
+
+```bash
+uv run python contextmax/build_dashboard.py \
+  --out app/web/public/contextmax/index.html
+```
+
+The hosted copy is the same bytes as `contextmax/dashboard.html`; regenerate both
+after any case or benchmark change.
+
 ## Frozen run reference
 
 | Artifact | Value |
