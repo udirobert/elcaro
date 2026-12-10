@@ -7,7 +7,7 @@ price · 14 of 15 hypotheses survive a deterministic citation check · 3 of 14 a
 invisible to every cheap baseline · a seeded benchmark recovers a
 baseline-invisible incident at 100% precision.
 
-[Live case file](https://elcaro.trustfall.xyz/swarm) ·
+[Live dashboard](https://elcaro.trustfall.xyz/contextmax/) ·
 [case file](case/case.md) · [one-page judge guide](JUDGES.md) ·
 [reproduce](REPRODUCE.md) · [claim ledger](CLAIMS.md)
 

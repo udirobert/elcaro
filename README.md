@@ -87,7 +87,8 @@ Runbook: [`docs/tangem-build-night.md`](docs/tangem-build-night.md).
 > analyst here, never the real-time scanner:
 > [`contextmax/README.md`](contextmax/README.md) ·
 > [judge guide](contextmax/JUDGES.md) · [case file](contextmax/case/case.md) ·
-> [benchmark](contextmax/BENCHMARK.md) · [dashboard](contextmax/dashboard.html).
+> [benchmark](contextmax/BENCHMARK.md) ·
+> [dashboard](https://elcaro.trustfall.xyz/contextmax/).
 
 ---
 

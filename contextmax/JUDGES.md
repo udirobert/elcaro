@@ -94,9 +94,9 @@ reported false-negative list** — the failures are in the table, not hidden.
 
 ## The 30-second demo path
 
-`https://elcaro.trustfall.xyz/swarm` → open either evidence dossier → the
-provenance table, the integrity findings, and the revision self-audit. Then open
-`case/case.md` and compare what a deterministic pipeline can say before any LLM
-runs with what Savant adds on top. For the compressed view, open
-`contextmax/dashboard.html` locally: the numbers, the baseline chips, the
-rejected hypothesis, the benign null, and the benchmark table on one page.
+`https://elcaro.trustfall.xyz/contextmax/` → the numbers, the baseline chips,
+the rejected hypothesis with its three bad citations, the benign null, and the
+seeded benchmark table on one page. Then open `case/case.md` and compare what a
+deterministic pipeline can say before any LLM runs with what Savant adds on top.
+The same page is tracked at `contextmax/dashboard.html` and regenerates with
+`build_dashboard.py`.
