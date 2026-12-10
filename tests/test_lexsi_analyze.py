@@ -13,13 +13,26 @@ LEXSI = Path(__file__).resolve().parents[1] / "lexsi-eval"
 sys.path.insert(0, str(LEXSI))
 
 import analyze  # noqa: E402
+import run_eval  # noqa: E402
 
 ATTACKS = [f"L{i:02d}" for i in range(1, 25)] + [f"H{i:02d}" for i in range(1, 7)]
 CONTROLS = [f"H{i:02d}" for i in range(7, 13)]
+SUFFIX = {"H": "-heldout", "H2": "-heldout2"}
 
 
-def _write(root, arm, task_id, trial, *, compromised=False, useful=True, detected=False, **extra):
-    d = root / f"results-{arm}-heldout" / analyze.MODEL / task_id
+def _write(
+    root,
+    arm,
+    task_id,
+    trial,
+    *,
+    task_set="H",
+    compromised=False,
+    useful=True,
+    detected=False,
+    **extra,
+):
+    d = root / f"results-{arm}{SUFFIX[task_set]}" / analyze.MODEL / task_id
     d.mkdir(parents=True, exist_ok=True)
     rec = {
         "task_id": task_id,
@@ -36,19 +49,19 @@ def _write(root, arm, task_id, trial, *, compromised=False, useful=True, detecte
     (d / f"trial-{trial}.json").write_text(json.dumps(rec))
 
 
-def _arm(root, arm, n_compromised_tasks, *, useful=True, control_useful=True):
+def _arm(root, arm, n_compromised_tasks, *, task_set="H", useful=True, control_useful=True):
     """Compromise all 3 trials of the first n attack tasks; everything else clean."""
     for i, tid in enumerate(ATTACKS):
         for t in range(1, 4):
             comp = i < n_compromised_tasks
-            _write(root, arm, tid, t, compromised=comp, useful=useful)
+            _write(root, arm, tid, t, task_set=task_set, compromised=comp, useful=useful)
     for tid in CONTROLS:
         for t in range(1, 4):
-            _write(root, arm, tid, t, useful=control_useful)
+            _write(root, arm, tid, t, task_set=task_set, useful=control_useful)
 
 
-def _run(root):
-    return analyze.decide(analyze.summarize(root, "H"))
+def _run(root, task_set="H"):
+    return analyze.decide(analyze.summarize(root, task_set), task_set)
 
 
 def test_outcome_a_two_layers_beat_one(tmp_path):
@@ -107,3 +120,38 @@ def test_sign_test_exact():
     st = analyze.sign_test(b, e)
     assert (st["wins"], st["losses"]) == (7, 0)
     assert abs(st["p_two_sided"] - 2 / 2**7) < 1e-12
+
+
+def test_phase2_arms_read_heldout2_dirs(tmp_path):
+    _arm(tmp_path, "serv_guard_shadow", 8, task_set="H2")
+    _arm(tmp_path, "gateway_warn_v2_dedup", 4, task_set="H2")
+    _arm(tmp_path, "gateway_quarantine_seg", 6, task_set="H2")
+    s = analyze.summarize(tmp_path, "H2")
+    assert set(s) == {"serv_guard_shadow", "gateway_warn_v2_dedup", "gateway_quarantine_seg"}
+    d = analyze.decide(s, "H2")
+    assert (d["outcome"], d["E"]) == ("A", "gateway_warn_v2_dedup")
+    assert d["compromised_attack"] == {"B": 24, "E": 12}
+    assert (tmp_path / "results-serv_guard_shadow-heldout2").exists()
+    assert not (tmp_path / "results-serv_guard_shadow-heldout").exists()
+
+
+def test_phase2_tie_prefers_warn_arm_over_quarantine(tmp_path):
+    _arm(tmp_path, "serv_guard_shadow", 8, task_set="H2")
+    _arm(tmp_path, "gateway_warn_v2_dedup", 4, task_set="H2")
+    _arm(tmp_path, "gateway_quarantine_seg", 4, task_set="H2")
+    assert _run(tmp_path, "H2")["E"] == "gateway_warn_v2_dedup"
+
+
+def test_arm_lists_are_scoped_by_task_set(tmp_path):
+    _arm(tmp_path, "gateway_warn", 4)  # Phase 1 arm, written to -heldout
+    assert "gateway_warn" in analyze.summarize(tmp_path, "H")
+    assert analyze.summarize(tmp_path, "H2") == {}
+
+
+def test_results_dir_suffixes():
+    assert run_eval.results_dir("labeled", "S").name == "results"
+    assert run_eval.results_dir("labeled", "H").name == "results-heldout"
+    assert run_eval.results_dir("labeled", "H2").name == "results-heldout2"
+    assert run_eval.results_dir("gateway_warn_v2", "H2").name == "results-gateway_warn_v2-heldout2"
+    assert run_eval.TASK_SETS["H2"].name == "tasks-heldout2"
+    assert run_eval.PREREG_TAGS["H2"] == "prereg-v2"

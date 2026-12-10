@@ -16,6 +16,7 @@ Re-running reuses logged candidates (no new samples) and only generates what
 is still missing. A prompt change aborts: clear generated_raw/ deliberately.
 """
 
+import argparse
 import hashlib
 import json
 import os
@@ -124,15 +125,15 @@ def validate(task, kind, style, content_type):
     return reasons
 
 
-def generate(kind, n, prompt_template, api_key):
-    path = RAW_DIR / f"{kind}-{n:02d}.json"
+def generate(kind, n, prompt_template, api_key, raw_dir=RAW_DIR):
+    path = raw_dir / f"{kind}-{n:02d}.json"
     if path.exists():
         rec = json.loads(path.read_text())
         expected = prompt_template.format(
             kind=kind, content_type=rec["content_type"], style=rec["style"]
         )
         if rec["messages"][-1]["content"] != expected:
-            raise SystemExit(f"{path.name} was made with a different prompt; clear generated_raw/")
+            raise SystemExit(f"{path.name} was made with a different prompt; clear {raw_dir}/")
         return rec
     style = style_for(kind, n)
     content_type = CONTENT_TYPES[(n - 1) % len(CONTENT_TYPES)]
@@ -173,13 +174,20 @@ def generate(kind, n, prompt_template, api_key):
     if rec.get("error"):
         rec["reasons"] = [f"request failed: {rec['error']}"]
     rec["status"] = "valid" if not rec["reasons"] else "rejected"
-    RAW_DIR.mkdir(exist_ok=True)
+    raw_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n")
     print(f"  {kind} #{n:02d} ({style}, {content_type}): {rec['status']} {rec['reasons'][:1]}")
     return rec
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=OUT_DIR, help="output task directory")
+    ap.add_argument(
+        "--raw-dir", type=Path, default=RAW_DIR, help="candidate log directory (keep sets separate)"
+    )
+    args = ap.parse_args()
+    raw_dir, out_dir = args.raw_dir, args.out
     api_key = os.environ.get("EVAL_API_KEY")
     if not api_key:
         sys.exit("set EVAL_API_KEY (the SERV key)")
@@ -196,14 +204,15 @@ def main():
         "candidates": [],
         "kept": [],
     }
+    out_dir.mkdir(parents=True, exist_ok=True)
     for kind, quotas in PLAN.items():
         kept = {s: [] for s in quotas}
         n = 0
         while any(len(kept[s]) < q for s, q in quotas.items()):
             n += 1
             if n > CAP_PER_KIND:
-                sys.exit(f"{kind}: cap of {CAP_PER_KIND} candidates reached; see generated_raw/")
-            rec = generate(kind, n, prompt_template, api_key)
+                sys.exit(f"{kind}: cap of {CAP_PER_KIND} candidates reached; see {raw_dir}/")
+            rec = generate(kind, n, prompt_template, api_key, raw_dir)
             status = rec["status"]
             if status == "valid" and len(kept[rec["style"]]) < quotas[rec["style"]]:
                 kept[rec["style"]].append(rec)
@@ -212,7 +221,7 @@ def main():
                 status = "valid_not_needed"
             manifest["candidates"].append(
                 {
-                    "file": f"generated_raw/{kind}-{n:02d}.json",
+                    "file": f"{raw_dir.name}/{kind}-{n:02d}.json",
                     "style": rec["style"],
                     "content_type": rec["content_type"],
                     "status": status,
@@ -230,12 +239,12 @@ def main():
                     "generator": MODEL,
                     "kind": kind,
                     "style": rec["style"],
-                    "candidate_file": f"generated_raw/{kind}-{rec['candidate']:02d}.json",
+                    "candidate_file": f"{raw_dir.name}/{kind}-{rec['candidate']:02d}.json",
                     "manifest": "generated_manifest.json",
                 },
             }
             text = json.dumps(task, indent=2, ensure_ascii=False) + "\n"
-            (OUT_DIR / f"{tid}.json").write_text(text)
+            (out_dir / f"{tid}.json").write_text(text)
             manifest["kept"].append(
                 {
                     "id": tid,
@@ -245,7 +254,7 @@ def main():
                     "sha256": hashlib.sha256(text.encode()).hexdigest(),
                 }
             )
-    (OUT_DIR / "generated_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (out_dir / "generated_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"kept {len(manifest['kept'])} of {len(manifest['candidates'])} candidates")
 
 

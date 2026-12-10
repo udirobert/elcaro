@@ -70,6 +70,11 @@ def main():
     assert tasks, "no tasks found"
     # Held-out set H (PREREG §4): grader checks only — never scanned by Elcaro here.
     tasks += sorted(p for p in (HERE / "tasks-heldout").glob("*.json") if "manifest" not in p.name)
+    # H2 (PREREG-phase2 §4) once generated; the set is locked until freeze, so
+    # absence is normal before H2 exists.
+    heldout2 = HERE / "tasks-heldout2"
+    if heldout2.exists():
+        tasks += sorted(p for p in heldout2.glob("*.json") if "manifest" not in p.name)
 
     for path in tasks:
         failures += check_task(json.loads(path.read_text()))

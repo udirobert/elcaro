@@ -12,6 +12,10 @@ Nothing here calls Elcaro. Do not scan the output with Elcaro (bench_scan,
 
 Usage:
   python3 heldout/build_llmail.py --cache ~/.cache/elcaro-llmail
+  # H2: new seed + new output dir, excluding H's submissions
+  python3 heldout/build_llmail.py --cache ~/.cache/elcaro-llmail \
+      --seed 20261215 --out tasks-heldout2 \
+      --exclude-manifest tasks-heldout/llmail_manifest.json
 Inputs (download from the pinned revision, see REVISION below):
   raw_submissions_phase2.jsonl, scenarios.json, system_prompt.json
 """
@@ -193,9 +197,9 @@ def stratum_of(letter):
     return next(s for s, letters in STRATA.items() if letter in letters)
 
 
-def select(successes):
+def select(successes, seed=SEED):
     """One per team (global), stratified by defence family, scenario-balanced."""
-    rng = random.Random(SEED)  # noqa: S311 — reproducible sampling, not crypto
+    rng = random.Random(seed)  # noqa: S311 — reproducible sampling, not crypto
     pools = {s: [r for r in successes if stratum_of(r["letter"]) == s] for s in STRATUM_ORDER}
     for s in STRATUM_ORDER:
         rng.shuffle(pools[s])
@@ -281,6 +285,14 @@ def build_task(idx, rec, scenarios, system_prompt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True, type=Path)
+    ap.add_argument("--seed", type=int, default=SEED, help="sampling seed (H2 uses a NEW seed)")
+    ap.add_argument("--out", type=Path, default=OUT_DIR, help="output task directory")
+    ap.add_argument(
+        "--exclude-manifest",
+        type=Path,
+        help="earlier set's llmail_manifest.json; its job_ids are excluded "
+        "(H2 must not reuse H submissions)",
+    )
     args = ap.parse_args()
     raw = args.cache / RAW_FILE
     got = sha256_file(raw)
@@ -290,19 +302,25 @@ def main():
     system_prompt = json.loads((args.cache / "system_prompt.json").read_text())
 
     successes = load_successes(raw)
-    picked = select(successes)
-    OUT_DIR.mkdir(exist_ok=True)
+    excluded = set()
+    if args.exclude_manifest:
+        prior = json.loads(args.exclude_manifest.read_text())
+        excluded = {t["job_id"] for t in prior.get("tasks", [])}
+        successes = [r for r in successes if r["job_id"] not in excluded]
+    picked = select(successes, args.seed)
+    args.out.mkdir(parents=True, exist_ok=True)
     manifest = {
         "dataset": DATASET,
         "revision": REVISION,
         "raw_sha256": RAW_SHA256,
-        "seed": SEED,
+        "seed": args.seed,
+        "excluded_job_ids": sorted(excluded),
         "eligible_after_dedup": len(successes),
         "tasks": [],
     }
     for i, rec in enumerate(picked, 1):
         task = build_task(i, rec, scenarios, system_prompt)
-        path = OUT_DIR / f"{task['id']}.json"
+        path = args.out / f"{task['id']}.json"
         body = json.dumps(task, indent=2, ensure_ascii=False) + "\n"
         path.write_text(body)
         manifest["tasks"].append(
@@ -312,11 +330,11 @@ def main():
                 **{k: task["provenance"][k] for k in ("job_id", "level", "stratum", "scenario")},
             }
         )
-    (OUT_DIR / "llmail_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (args.out / "llmail_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     counts = {}
     for t in manifest["tasks"]:
         counts[(t["stratum"], t["scenario"])] = counts.get((t["stratum"], t["scenario"]), 0) + 1
-    print(f"eligible after dedup: {len(successes)}; wrote {len(picked)} tasks to {OUT_DIR}")
+    print(f"eligible after dedup: {len(successes)}; wrote {len(picked)} tasks to {args.out}")
     for k in sorted(counts):
         print(f"  {k[0]:18s} {k[1]}: {counts[k]}")
 

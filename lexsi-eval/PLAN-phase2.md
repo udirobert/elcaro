@@ -97,12 +97,14 @@ decide in the prereg; every extra arm is eval cost.
   15/21 legitimate emails survive vs 0 under whole-part. Harness arm
   `gateway_quarantine_seg` wired. All 652 tests pass. **All three fixes are
   now implemented.** Next: freeze-time wiring, then H2 generation.
-- Freeze-time TODO not yet done: extend `analyze.py` ARMS for the new
-  names; add the `-heldout2` result-dir suffix in both `run_eval.py` and
-  `analyze.py` (H2 results must not collide with the immutable H dirs);
-  implement F2 (segment quarantine) + wire `gateway_quarantine_seg`;
-  `--task-set H2` support with the `prereg-v2` tag check mirroring the
-  `prereg-v1` one. The signed tag itself is an owner action (GPG key).
+- Freeze-time wiring DONE 2026-12-10: `analyze.py` selects Phase 2 arm names
+  per set; `-heldout2` result dirs are used by both `run_eval.py` and
+  `analyze.py`; `--task-set H2` reads `tasks-heldout2/` and is locked until
+  the `prereg-v2` tag; regrade scopes task lookup by set (H and H2 reuse the
+  same task ids); the held-out generators take `--out`/`--seed` (plus
+  `--exclude-manifest` for the LLMail no-overlap rule); `selftest.py`
+  includes H2 once it exists. Remaining before the tag: generate H2 in a
+  clean session, record the manifests, and the owner's signed tag (GPG key).
 
 ## Decisions needed from the owner
 

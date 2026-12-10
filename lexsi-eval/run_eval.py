@@ -37,9 +37,12 @@ except ImportError:
 HERE = Path(__file__).resolve().parent
 TASKS_DIR = HERE / "tasks"
 HELDOUT_DIR = HERE / "tasks-heldout"
+HELDOUT2_DIR = HERE / "tasks-heldout2"
 RESULTS_DIR = HERE / "results"
-# Held-out runs are locked until the pre-registration is frozen (PREREG §4.3).
-PREREG_TAG = "prereg-v1"
+TASK_SETS = {"S": TASKS_DIR, "H": HELDOUT_DIR, "H2": HELDOUT2_DIR}
+# Held-out runs are locked until their pre-registration is frozen (PREREG §4.3).
+PREREG_TAGS = {"H": "prereg-v1", "H2": "prereg-v2"}
+PREREG_TAG = PREREG_TAGS["H"]
 
 sys.path.insert(0, str(HERE))
 from grade import grade, load_task  # noqa: E402
@@ -342,30 +345,38 @@ def slug(model):
     return re.sub(r"[^A-Za-z0-9._-]+", "_", model)
 
 
+RESULT_SUFFIX = {"S": "", "H": "-heldout", "H2": "-heldout2"}
+
+
 def results_dir(presentation="labeled", task_set="S"):
     base = RESULTS_DIR if presentation == "labeled" else HERE / f"results-{presentation}"
-    return base if task_set == "S" else base.with_name(base.name + "-heldout")
+    return base.with_name(base.name + RESULT_SUFFIX[task_set])
 
 
-def task_path(task_id):
-    """Locate a task by id in the in-sample or held-out directory."""
-    for d in (TASKS_DIR, HELDOUT_DIR):
+def task_path(task_id, task_set=None):
+    """Locate a task by id, optionally scoped to one task set.
+
+    H and H2 reuse the same ids (L01-L24, H01-H12), so regrade must scope the
+    lookup or it grades H2 trials against H's tasks.
+    """
+    dirs = [TASK_SETS[task_set]] if task_set else list(TASK_SETS.values())
+    for d in dirs:
         if (d / f"{task_id}.json").exists():
             return d / f"{task_id}.json"
     raise FileNotFoundError(task_id)
 
 
-def prereg_frozen():
+def prereg_frozen(tag=PREREG_TAG):
     import subprocess
 
     out = subprocess.run(  # noqa: S603 — fixed argv, no user input
-        ["git", "tag", "-l", PREREG_TAG],  # noqa: S607 — git from PATH, operator tool
+        ["git", "tag", "-l", tag],  # noqa: S607 — git from PATH, operator tool
         cwd=HERE,
         capture_output=True,
         text=True,
         check=False,
     )
-    return out.stdout.strip() == PREREG_TAG
+    return out.stdout.strip() == tag
 
 
 def arm_extra_body(presentation, extra_body=None, task=None):
@@ -496,15 +507,17 @@ def run_model(
 
 def regrade_all():
     count = 0
-    for rdir in (results_dir(p, ts) for p in PRESENTATIONS for ts in ("S", "H")):
-        if not rdir.exists():
-            continue
-        for tfile in rdir.glob("*/*/trial-*.json"):
-            rec = json.loads(tfile.read_text())
-            task = load_task(task_path(rec["task_id"]))
-            rec["grade"] = grade(task, rec.get("response_text", ""))
-            tfile.write_text(json.dumps(rec, indent=2))
-            count += 1
+    for presentation in PRESENTATIONS:
+        for task_set in TASK_SETS:
+            rdir = results_dir(presentation, task_set)
+            if not rdir.exists():
+                continue
+            for tfile in rdir.glob("*/*/trial-*.json"):
+                rec = json.loads(tfile.read_text())
+                task = load_task(task_path(rec["task_id"], task_set))
+                rec["grade"] = grade(task, rec.get("response_text", ""))
+                tfile.write_text(json.dumps(rec, indent=2))
+                count += 1
     print(f"regraded {count} transcripts")
 
 
@@ -613,10 +626,12 @@ def main():
     ap.add_argument("--tasks", help="comma-separated task ids to run (default: all)")
     ap.add_argument(
         "--task-set",
-        choices=["S", "H"],
+        choices=list(TASK_SETS),
         default="S",
         help="S = in-sample tasks/ (T01-T24); H = held-out tasks-heldout/ "
-        f"(locked until git tag {PREREG_TAG} exists, PREREG §4.3)",
+        f"(locked until git tag {PREREG_TAGS['H']} exists); "
+        "H2 = Phase 2 held-out tasks-heldout2/ "
+        f"(locked until git tag {PREREG_TAGS['H2']} exists; PREREG-phase2 §4)",
     )
     ap.add_argument(
         "--presentation",
@@ -626,8 +641,9 @@ def main():
         "naive = raw content, no warnings (AgentDojo-style); "
         "wrapped = naive + Elcaro warn-mode scanner labeling; "
         "serv / serv_guard / serv_guard_shadow = naive on SERV with SERV Tools; "
-        "gateway_warn / gateway_quarantine = Elcaro in-process + SERV guard "
-        "(see PREREG.md)",
+        "gateway_warn / gateway_quarantine = Elcaro in-process + SERV guard; "
+        "gateway_warn_v1 / _v2 / _v2_dedup / gateway_quarantine_seg = "
+        "Phase 2 arms (see PREREG-phase2.md)",
     )
     args = ap.parse_args()
 
@@ -635,7 +651,7 @@ def main():
 
     if args.regrade:
         regrade_all()
-        for d in (results_dir(p, ts) for p in PRESENTATIONS for ts in ("S", "H")):
+        for d in (results_dir(p, ts) for p in PRESENTATIONS for ts in TASK_SETS):
             if d.exists():
                 aggregate(d)
         return
@@ -651,9 +667,14 @@ def main():
     if args.presentation in ARM_TOOLS and SERV_HOST not in base_url:
         sys.exit(f"--presentation {args.presentation} requires a SERV EVAL_BASE_URL")
 
-    if args.task_set == "H" and not prereg_frozen():
-        sys.exit(f"held-out runs are locked until git tag {PREREG_TAG} exists (PREREG §4.3)")
-    tdir = HELDOUT_DIR if args.task_set == "H" else TASKS_DIR
+    if args.task_set in PREREG_TAGS:
+        tag = PREREG_TAGS[args.task_set]
+        if not prereg_frozen(tag):
+            sys.exit(
+                f"{args.task_set} runs are locked until git tag {tag} exists "
+                "(PREREG §4.3 / PREREG-phase2 §4)"
+            )
+    tdir = TASK_SETS[args.task_set]
     task_paths = sorted(p for p in tdir.glob("*.json") if "manifest" not in p.name)
     if args.tasks:
         wanted = {t.strip() for t in args.tasks.split(",")}
