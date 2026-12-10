@@ -1,36 +1,23 @@
 # Hackathon Participation
 
-This page records Elcaro submissions and outcomes, plus related events tracked for scheduling. Entries such as Halo name their own workspace when the project is independent.
+This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
 **Current priority order (agreed 2026-11-27):** events are secondary to core
 product leverage. The focus sequence is: OpenServ win conversion →
 onboarding/conversion measurement → external paid usage → Gmail extension
-(CWS) → Phase 2 benchmark credibility → Telegraph Season II (conditional on
-rules). Catalog surfaces (MCP registry, Kite, PayBox, Hermes) are cheap
-opportunistic maintenance, not strategic bets. No new event entries without a
-distribution partner or clear differentiation.
+(CWS) → Phase 2 benchmark credibility. Telegraph Season II closed 2026-12-01;
+the unannounced December-challenge pool is watchlist, not a workstream. Catalog
+surfaces (MCP registry, Kite, PayBox, Hermes) are cheap opportunistic
+maintenance, not strategic bets. No new event entries without a distribution
+partner or clear differentiation.
 
-## Halo Competition (White Circle) — **private setup verified**
+## Contextmaxxing Competition — **opportunity plan, additive only**
 
-- **Lead and scope:** `@sneldao`, solo, `ft-hf`. Fresh project in `~/Dev/halo-private`, not an Elcaro submission. Disclose Elcaro materials only if reused.
-- **Setup (Dec 1):** Private `work` tracks `origin/work` at the kickoff commit `b4f19fdd`. The public fork has no entry branch yet. No GPU run yet.
-- **Window:** cutoff Dec 10, 2026, 22:59 UTC; judging Dec 11–17, winners Dec 18. The Dec 2 checkpoint is a bounded end-to-end smoke test, not the submission deadline.
-- **Runbook:** [Halo setup, verification and submission](halo-competition.md).
-
-## NeurIPS 2026 × ML Intern Repro Hackathon — **credits ready**
-
-- **Window:** Nov 30 – Dec 13, 2026. Reproduction work lives in the `lemma`
-  repo, not here — this entry is the credit/logistics record.
-- **Credits:** **$200 in Lor credits** (Mirendil's agentic coding/research
-  tool — agents get compute, run experiments, iterate for days). Personal
-  invite link received by email; redeem at <https://lor.mirendil.dev/>. No
-  credit card needed; **valid 1 month** from issue.
-- **Office hours this week:** **Modal — Wed Dec 2** · **Mirendil — Thu Dec 3**.
-  The Modal session is doubly useful for the planned Halo entry, since
-  Modal sponsors both events.
-- **Interaction with Halo:** overlapping windows (Halo closes Dec 10). Repro work
-  needs explicit timeboxing or it silently consumes the
-  same days.
+- **Window:** entries close Tuesday Dec 15, 2026, 11:59pm PT; Savant free window ends Dec 13.
+- **Frame:** not a new strategic bet and not a pivot away from the priority order above. The only defensible entry shape is one that strengthens existing Elcaro surfaces: deterministic scanning, swarm forensics, claim validation, and incident autopsy.
+- **Mission fit:** whole-corpus incident reconstruction is a genuine long-context problem because swarm meaning depends on cross-message, temporal, actor, and revision context that per-message scanning cannot see.
+- **Plan:** [contextmax.md](contextmax.md) — Savant as a batch incident-autopsy layer that proposes cross-message structure while deterministic probes decide which claims survive.
+- **Decision rule:** proceed only if a frozen comparison shows validated cross-message structure that the deterministic pipeline or retrieval baseline misses; otherwise record the negative result and stop.
 
 ## Binance Agent ID Hackathon — **declined for this cycle / watchlist**
 
@@ -211,10 +198,19 @@ distribution partner or clear differentiation.
 - [ ] Google Form submitted before Aug 23 23:59 UTC
 - [x] E2E guard-hook check in the Kiro IDE — fetch https://elcaro.trustfall.xyz/specimen/raw → [ELCARO GUARD] 🚨 risk 1.00 / dangerous, all 6 technique classes (spec `.kiro/specs/kiro-guard/` task 3.2 ✓)
 
-## Telegraph Protocol Hackathon — Season II (next)
+## Telegraph Protocol Hackathon — Season II — closed 2026-12-01, not entered
 
-~30 days, $10,000 across Miner / Evaluator / Application tracks; rules TBA.
-Retro of Season I and the plan: [telegraph-season-2.md](telegraph-season-2.md).
+- **Window:** Nov 1 – Dec 1, 2026 (main competition; judging Dec 2–8). The
+  deadline passed with no Elcaro submission — the internal record still
+  described the rules as unpublished when they landed.
+- **Pool:** $7,000 main ($3,000 Apps, $2,000 Providers, $2,000 Evaluators).
+  The remaining $3,000 is reserved for separate December challenges with their
+  own rules and deadlines, not yet announced — watchlist only.
+- **Consequence for WS5:** the Gmail extension's "wait for Season II rules"
+  routing question is resolved. Counted miner volume is no longer worth an
+  on-chain re-registration; the product-shaped rail (scan Elcaro's own `/scan`
+  directly) is the default recommendation.
+- **Retro of Season I and the plan:** [telegraph-season-2.md](telegraph-season-2.md).
 
 ## Telegraph Protocol Hackathon — Season I
 

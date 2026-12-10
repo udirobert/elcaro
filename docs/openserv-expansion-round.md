@@ -500,7 +500,13 @@ The org id and graph id are identifiers, not bearer credentials.
 - [x] Submit <https://openserv.typeform.com/to/jPamvEJA> by Dec 14 —
       submitted 2026-12-01 with no data collection enabled and the graph-run
       screenshot uploaded.
-- [ ] Submit feedback through <https://openserv.typeform.com/to/mO59EKuG>.
+- [x] Post Dec 6 two-graph upgrade visual thread from `@trustfallxyz` tagging
+      `@openservai` and `@typesafeai`:
+      <https://x.com/trustfallxyz/status/2129698692122730743> (motion MP4) and
+      <https://x.com/trustfallxyz/status/2129698695730073904> (designed 2-graph
+      card + live links).
+- [x] Submit feedback through <https://openserv.typeform.com/to/mO59EKuG> —
+      submitted 2026-12-06 ("Thanks for helping shape what's next.").
 - [ ] Decide whether the lane stays experimental or is merged into the normal
       SERV path after golden-fixture parity.
 

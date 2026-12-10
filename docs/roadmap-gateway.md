@@ -7,6 +7,9 @@
 > Elcaro regardless of any submission (this document, Phases 0–4) and work
 > that only pays off in front of judges (Phase 6, optional).
 
+Related: [agent-ingress hardening notes](agent-ingress-hardening.md), with
+proposed strict-mode and evidence-isolation work from the DataBard pilot.
+
 ## 1. Why this, why now
 
 Elcaro has broad capability and no single adoption path. The repo carries

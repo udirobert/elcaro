@@ -87,3 +87,5 @@ demo-serv/clips/
 
 # Local Netlify folder
 .netlify
+
+.kite-passport/

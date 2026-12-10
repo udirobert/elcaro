@@ -1,9 +1,11 @@
 # Telegraph Season II — Retro and Plan
 
-Season I (H1) closed 7 Sep 2026. Elcaro placed in no track. Season II runs
-~30 days with a $10,000 pool across the same three tracks (Miner, Evaluator,
-Application/Agent). Final rules, prize split and the 15 commercial missions
-are not yet published — see [Open questions](#open-questions-resolve-when-rules-drop).
+Season I (H1) closed 7 Sep 2026. Elcaro placed in no track. Season II ran
+1 Nov – 1 Dec 2026 with a $7,000 main pool ($3,000 Apps, $2,000 Providers,
+$2,000 Evaluators); Elcaro did not submit before the deadline. A separate
+$3,000 December-challenge pool remains unannounced. The retro and plan below
+are retained as history — the WS5 routing question is now product-decided (see
+the extension README).
 
 ## Season I result
 

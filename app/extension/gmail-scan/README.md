@@ -326,4 +326,9 @@ Telegraph at all is a hackathon-shaped decision, not a product-shaped one. A
 product-shaped path is scanning via Elcaro's own API directly (the same
 `/scan` the web uses, or the x402 lane), which always returns Elcaro verdicts.
 The tradeoff: no counted miner volume — which only matters if Telegraph
-Season II happens and rules reward it. Defer until Season II rules exist.
+Season II happens and rules reward it.
+
+**Decision (2026-12-10):** Season II's main competition closed 2026-12-01 with
+no Elcaro entry, so counted miner volume no longer matters. Ship the direct
+`/scan` rail as a follow-up update after the CWS build; leave the on-chain
+intent change undone.
