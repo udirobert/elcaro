@@ -90,10 +90,8 @@ and does not sell user data.
 
 ## Privacy policy (hosted)
 
-Needs a public URL. **[owner]** — suggested path: publish at
-`elcaro.trustfall.xyz/privacy-extension` or reuse a privacy section on the
-site. Draft text is below — host it anywhere public and paste the URL into
-the listing.
+Live at <https://elcaro.trustfall.xyz/privacy-extension> (verified 2026-12-10).
+Paste that URL into the listing. The text hosted there is the draft below.
 
 ```
 Elcaro IPI Guard — Privacy Policy
@@ -130,8 +128,11 @@ Contact. github.com/udirobert/elcaro — issues welcome.
 - [ ] Test account / instructions for reviewers: "Open any email in Gmail,
       click Scan in the thread toolbar. A demo scan is possible on any
       message — no fixtures needed."
-- [x] Zip built: `app/extension/gmail-scan.zip` (2026-11-27, v1.0.0 — rebuild if any file changes)
-      (exclude *.md docs — README/CWS are repo material, not runtime)
+- [x] Zip built: `app/extension/gmail-scan.zip` (rebuilt 2026-12-10, v1.0.0).
+      Build from inside the extension directory so `manifest.json` is at the
+      archive root — the 2026-11-27 zip wrapped everything in a `gmail-scan/`
+      folder and the store would reject it:
+      `cd app/extension/gmail-scan && zip -r ../gmail-scan.zip . -x '.*' -x '*.md'`
 
 ## Known reviewer-friction risks
 
