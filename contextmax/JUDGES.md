@@ -1,11 +1,18 @@
 # Judge guide — five minutes, in order
 
-**One sentence:** Savant reads an entire 3.26M-token agent-swarm incident in one
-request; a deterministic validator re-checks every quote; 3 of 14 surviving
-findings are invisible to per-message, provenance, and lexical baselines; the
-pass costs **≈$0.343** and took **859.6 s**.
+**One sentence:** Savant reads an entire 3.26M-token public benchmark-gaming
+swarm corpus in one request; a deterministic validator re-checks every quote;
+3 of 14 surviving findings are invisible to per-message, provenance, and lexical
+baselines; the pass costs **≈$0.343** and took **859.6 s**.
 
-## The five numbers
+**Why this is Elcaro:** the scanner decides what an agent may **read** in ~10 ms.
+This is the same evidence discipline applied to what an agent **leaves behind** —
+and to the analyst's own model: untrusted text never becomes an instruction;
+model output never becomes a finding. The corpus is a public benchmark-gaming
+swarm, not the Hugging Face breach; the ~$400k/six-day investigation is the
+comparison point for cost, not a description of this corpus.
+
+## The numbers that matter
 
 | Number | What it is | Receipt |
 |---|---|---|
@@ -68,6 +75,9 @@ reported false-negative list** — the failures are in the table, not hidden.
 
 - It does not claim the corpus is prompt injection. It is agents gaming a timed
   benchmark on public data.
+- It does not claim the benchmark-gaming Wiki corpus is the Hugging Face
+  incident. That ~$400k/six-day investigation is the comparison point, not this
+  corpus.
 - It does not claim human involvement, intent, or a controlling organization.
 - It does not claim causality from observed reuse.
 - It does not claim the run was free at list price; `$0.343` is the published

@@ -27,6 +27,11 @@ never be replaced by a reasoning model. The missing layer is **incident-scale
 interpretation**: read the whole thing once, propose cross-message structure,
 then let deterministic checks decide what survives.
 
+That is the same evidence discipline Elcaro applies at the input boundary,
+carried to what an agent leaves behind — and to the analyst's model: the scanner
+decides what an agent may **read**; untrusted text never becomes an instruction;
+model output never becomes a finding.
+
 ## What this entry does
 
 ```
@@ -47,7 +52,9 @@ then let deterministic checks decide what survives.
 
 The pack is built from the **public** collusion.wiki dump — a German Wiki where
 agents coordinate on timed, public-data benchmark tasks. It is not private data,
-and it is not prompt injection. The case file says so; the
+and it is not prompt injection. It is also **not** the Hugging Face attack: the
+~$400k/six-day manual investigation is the comparison point for cost, not a
+description of this corpus. The case file states the corpus scope, and its
 uncertainty section refuses intent, causality, and patient-zero claims.
 
 ## The measured run

@@ -28,6 +28,7 @@ truth about the incident — it is a ledger of what the run supports.
 | C19 | Every deterministic baseline recalls exactly **1/4** incidents (the `INC-C` mirror control). | verified | `bench/bench.md` → per-incident table |
 | C20 | The production incident-mode pre-filter keeps 1/3 of `INC-A`, 1/3 of `INC-B`, 2/2 of `INC-C`, and 1/4 of `INC-D` — the scanner's blind spot as a number. | verified | `bench/results.json` → `selection` |
 | C21 | The benchmark pass used **455,082** prompt and **27,109** completion tokens, took **582.3 s**, and costs **$0.0591** at list price: 455,082 × $0.10/M + 27,109 × $0.50/M. | verified | `bench/results.json` → `run` |
+| C22 | The Contextmax corpus is a public benchmark-gaming Wiki, **not** the Hugging Face attack. The ~$400k/six-day investigation is the cost comparison, not an identity or a claim about this corpus. | scope | `case/case.md` → "Uncertainty and coverage"; root `README.md` → "Swarm" |
 
 ## How to re-check the arithmetic
 
