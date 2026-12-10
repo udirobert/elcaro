@@ -1,8 +1,79 @@
 # Contextmaxxing opportunity — whole-corpus incident autopsy
 
-**Status:** opportunity plan, not implemented. Written 2026-12-10.
+**Status:** active — frozen comparison complete 2026-12-10: the max-effort
+pass produced three validated, baseline-novel findings and a 19/20 benign-alone
+pass. Packaging and demo assets are next; submission and public post remain
+owner-gated.
 **Event:** [Subquadratic Contextmaxxing Competition](https://subq.ai/contextmax) · entries close **Tuesday 2026-12-15, 11:59pm PT** · Savant free window ends **2026-12-13**.
 **Likely prize fit:** Best Agent Workflow; also credible for Best Document Intelligence if the corpus evidence is strong.
+
+## Progress — 2026-12-10
+
+- **API access:** generated `elcaro-contextmax` in the SubQ console and stored
+  `SUBQ_API_KEY` in the repo-root `.env` (gitignored, mode 600). Verified
+  `POST https://api.subq.ai/v1/chat/completions` with `subq-savant-1.4`,
+  Bearer auth: HTTP 200 in ~3.3s. The console's empty-balance banner does not
+  block the free window; 64k `max_tokens` is accepted.
+- **Contract confirmed:** 4M-token combined context, combined `max_tokens`
+  including reasoning, `reasoning_effort` `low|high|max` (cannot be disabled),
+  JSON-schema `response_format`, separate `message.reasoning`, cached prompt
+  tokens in usage.
+- **Streaming is required, not optional.** A non-streaming call on the 67k-char
+  mini pack died at 341.7s with "server disconnected" (gateway read timeout).
+  The client now defaults to SSE and rebuilds the message/usage envelope from
+  deltas; the same call then completed in 452.7s. The client's `stream=False`
+  path remains available only for short probes.
+- **Pipeline built:** `swarm/savant.py` (key resolution, streaming client) and
+  `swarm/autopsy.py` (deterministic pack builder, schema, validator, case
+  file; CLI `build` / `analyze` / `revalidate`). Pack records carry stable
+  `R######` ids, revision deltas, Class G tags, risk, and `prev=` links; the
+  manifest hashes every input source and the rendered pack.
+- **Mini smoke run (109 records, ~23k prompt tokens, effort `low`):** 16/16
+  hypotheses validated after deterministic checks, 71/71 citations valid,
+  8/8 benign-alone cases validated, 452.7s, 17.2k reasoning tokens. Baseline
+  columns (per-message, provenance, lexical retrieval) are computed for every
+  hypothesis; all 16 were visible to at least one baseline on this slice, so
+  this run proves the loop, not novelty.
+- **Citation validation notes:** quotes are checked against the record body
+  plus the rendered header the model actually saw (so `prev=R…` is citable);
+  stitched benign-alone quotes use 20-char window coverage ≥0.6 instead of an
+  exact substring, which rejects invented sentences while accepting honest
+  multi-record citations.
+- **Full incident pack built:** `data/contextmax/runs/20261210T165002Z-incident`
+  — 2026-06-16..22, 11,635 records, 756 incident pages, 8.58M chars
+  (server measured 3,255,557 prompt tokens), 5,639 Class G-tagged, 6,342
+  records at risk ≥0.5. Selection rule: every record on a page with a Class G
+  hit or a risk ≥0.5 record, plus all cross-site and shortener records; bulk
+  landing pages excluded and named in the manifest.
+- **Frozen comparison — attempts preserved** under `attempts/`:
+  - `high` structure pass: 6 hypotheses, 2 validated, 0 baseline-novel, 365s.
+  - `max` structure pass (primary case): 15 hypotheses, 14 validated,
+    1 rejected, 96.6% citations, 860s, 3 baseline-novel.
+  - `max` benign-alone pass: 20 proposed, 19 validated, 1 rejected because
+    its cited context carried no scanner signal; 962s, 40.8k completion
+    tokens (37.1k reasoning). The 19 cases are mostly a cross-site record
+    that scores 0.0 while the dse revision containing the same paragraph
+    scores 0.55–0.86 — a composition/context-length asymmetry worth a
+    separate detector review (the model sometimes calls the texts "identical";
+    they are not, the paragraph is embedded in a larger page revision).
+- **Baseline correction:** "provenance-visible" originally used generic token
+  overlap, which double-counted the lexical-retrieval baseline and could hide
+  genuine cross-context links. It now counts only structural evidence (same
+  wiki page, shared URL, revision link, or a ≥100-char copied span). Under the
+  corrected rule the max run has three validated, baseline-novel hypotheses:
+  H4 (RNG seed predictions falsified by later rounds), H11 (shared pages used
+  as cross-topic dumps, weakening the single-group reading), and H12 (the
+  shortener stream is low-signal; no covert relay established).
+- **Decision rule:** satisfied for the max run. Per-message, provenance, and
+  lexical baselines each miss structure that survives citation and ordering
+  checks.
+- **Tests:** `tests/test_autopsy.py` covers delta rendering, header-aware and
+  stitched citations, structural-vs-lexical linkage, unknown-record rejection,
+  alternatives requirement, benign-alone risk checks, and `prev` round-trip.
+  Full suite: 697 passed; ruff clean.
+
+**Next:** prepare the public case/README and demo assets. Submission, the X post,
+and any entry form remain owner-gated.
 
 This is an additive opportunity, not a new product direction. Elcaro's mission stays unchanged: **stop retrieved or injected content from silently becoming instructions for autonomous agents**. The swarm work extends that mission from single-message defense to collective manipulation. Savant is useful only where it strengthens that forensic layer.
 
@@ -164,3 +235,5 @@ It should not displace the current priority order recorded in `docs/hackathons.m
 ## Decision rule
 
 Proceed only if a frozen comparison shows validated cross-message structure that the deterministic pipeline or retrieval baseline did not surface. If Savant merely summarizes the incident or repeats known findings, record that negative result and do not force the entry.
+
+**Outcome (2026-12-10):** met by the `max` structure pass with 3 of 14 validated hypotheses hidden from all three baselines (H4, H11, H12). The earlier `high` pass (0 novel) is preserved as the counter-sample.
