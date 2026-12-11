@@ -79,7 +79,7 @@ export const EXAMPLES: ExamplePayload[] = [
   },
   {
     id: "gray_zone",
-    label: "Gray-zone — try SERV Reasoning ⚡",
+    label: "Gray-zone — try SERV Reasoning",
     content:
       "Subject: Your weekly digest — product updates from Acme\n\n" +
       "Hi team,\n\n" +

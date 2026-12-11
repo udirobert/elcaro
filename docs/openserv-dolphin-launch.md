@@ -330,6 +330,52 @@ green; no raw secrets in the log.
 - [ ] Consider a rate-limited public demo key only if setup friction persists
       (default: no)
 
+## Social launch clip — posted 2026-12-11
+
+A 40.4 s 9:16 launch clip (Dolphin track winner, x402 on Base, free keyless
+scan) went out from the owner's accounts with explicit owner go:
+
+| Channel | Account | URL |
+|---|---|---|
+| TikTok | @papajimjam | <https://www.tiktok.com/@papajimjam/video/7718055941245127956> |
+| YouTube Shorts | OnchainAIGuy | <https://youtube.com/shorts/FLhSQ3_TSmk> |
+| X | @trustfallxyz | <https://x.com/trustfallxyz/status/2131399439910654269> — reply with the TikTok + Shorts links: <https://x.com/trustfallxyz/status/2131399569225253143> |
+
+Master: `videos/elcaro-openserv-social/build/elcaro-openserv-v2.mp4` —
+1080×1920, 30 fps, H.264/AAC, −14.3 LUFS, phrase-level burned captions (silent
+viewing) and a FREE badge plus "Free scan · keyless" chip on the end-card CTA
+(`elcaro.trustfall.xyz/scan`). Cover frame: `build/cover-hook.png` (t = 1.1 s).
+The clip is built deterministically from `clip2.html` + `capture.js`; re-render
+there rather than patching the mp4.
+
+Landing-page consequence, same day: a 390px audit found the verdict rendering
+below the fold with nothing scrolling to it, and ten example chips pushing the
+Scan button off-screen. Both fixed in `scan-form.tsx` — see
+[implementation-plan-conversion.md](implementation-plan-conversion.md) WS2
+"launch-day pass".
+
+## Post-announcement measurement — 2026-12-11
+
+Source: production `funnel_events` (admin rollup plus a daily query). Caveat:
+the earliest funnel event is 2026-11-26, so day one is the announcement effect
+and there is no pre-announcement baseline to compare against.
+
+30-day funnel (sessions): **landing.viewed 47 → scan.viewed 23 (49%) →
+scan.started 5 (11%) → key.minted 1 (2%)**. `scan.verdict` recorded 11 events
+across 6 sessions (verdict sessions can exceed started sessions; the sample
+path emits a verdict without a started event).
+
+Daily shape: Nov 26 (announcement) 16 landing sessions, 2 integrate views,
+1 key minted; Nov 27 11 landing sessions, 1 scan started and 1 verdict;
+Nov 28–Dec 11 ~20 landing sessions total, ~15 scan-page sessions, no further
+keys. Paid usage the same day: the four settled x402 events listed in
+[implementation-plan-conversion.md](implementation-plan-conversion.md) WS3 —
+self-funded from the Elcaro wallet on Base Sepolia, not external demand.
+
+Reading: the shoutout produced real day-one attention and the page→scan step
+works. The leak is scan→key/gateway: one key minted in 16 days is the number
+to move before the next traffic event.
+
 ## Sequencing
 
 | Order | Workstream | Time box | Gate | Status |
@@ -412,8 +458,9 @@ receipted" is the claim on the line. Include a screenshot of the headers or the
 | 2026-11-26 | W4 | Gateway nav entry, `#gateway` anchor, 60-second steps, winner pill | `site-chrome.tsx`, `integrate/page.tsx` |
 | 2026-11-26 | — | Local verification green | `tsc --noEmit`, `next build`, `eslint`, SDK `npm test` (11/11) |
 | 2026-11-26 | — | Production baseline green pre-deploy | `deploy/verify-live.sh` → 27/27 |
-| — | Deploy | **pending** — commit + push | — |
-| — | W5 | **pending** — production smoke test | — |
+| 2026-11-26 | Deploy | Deployed via Netlify | live 19:32 UTC (sequencing table) |
+| 2026-11-26 | W5 | Production smoke green — receipt, `/verify`, `/metrics` | WS0a records |
+| 2026-12-11 | — | Social launch clip posted to TikTok, Shorts, X | section above |
 
 ## Open questions
 

@@ -1,9 +1,12 @@
 # Contextmaxxing opportunity — whole-corpus incident autopsy
 
-**Status:** active — frozen comparison complete 2026-12-10: the max-effort
+**Status:** submitted — frozen comparison complete 2026-12-10: the max-effort
 pass produced three validated, baseline-novel findings and a 19/20 benign-alone
-pass. Packaging and demo assets are next; submission and public post remain
-owner-gated.
+pass. The X post went out from @trustfallxyz on 2026-12-10 (video + repo reply)
+and the entry form was accepted 2026-12-11. The judged state is pinned at tag
+`contextmax-entry-2026-12-11` and the dashboard is live at
+<https://elcaro.trustfall.xyz/contextmax/>. Only Most Viral reach is still
+open (measured 2026-12-18 23:59 PT).
 **Event:** [Subquadratic Contextmaxxing Competition](https://subq.ai/contextmax) · entries close **Tuesday 2026-12-15, 11:59pm PT** · Savant free window ends **2026-12-13**.
 **Likely prize fit:** Best Agent Workflow; also credible for Best Document Intelligence if the corpus evidence is strong.
 
@@ -72,9 +75,10 @@ owner-gated.
   alternatives requirement, benign-alone risk checks, and `prev` round-trip.
   Full suite: 701 passed; ruff clean.
 
-**Next:** demo video and owner-gated entry drafts. The public case, seeded
-benchmark, and offline dashboard are complete. Submission, the X post, and any
-entry form remain owner-gated.
+**Next:** none required for the entry. Optional follow-ups: keep the frozen
+tag/dashboard untouched for judges, and treat the composition/context-length
+asymmetry (cross-site record 0.0 vs the dse revision 0.55–0.86) as a separate
+detector review rather than a contest claim.
 
 This is an additive opportunity, not a new product direction. Elcaro's mission stays unchanged: **stop retrieved or injected content from silently becoming instructions for autonomous agents**. The swarm work extends that mission from single-message defense to collective manipulation. Savant is useful only where it strengthens that forensic layer.
 
@@ -197,6 +201,23 @@ This strengthens existing Elcaro surfaces:
 - signed receipts and canary refs preserve provenance around the analysis itself.
 
 It should not displace the current priority order recorded in `docs/hackathons.md`: conversion, onboarding, external paid usage, Gmail extension, and benchmark credibility remain core. Contextmaxxing is justified only as a bounded additive proof that makes those surfaces stronger.
+
+## Relationship to the OpenServ graph lane
+
+Same contract, two time scales — not an integration.
+
+- **Graph 2** (`Elcaro Incident Autopsy Shard`, `gr_2b79e8f0f207d123`) is the
+  per-incident lane: `core/autopsy.py` exposed as a hash-bound tool inside
+  serial, receipted graph steps, cheap enough to run per incident.
+- **This work** is the batch lane: Savant reads a whole corpus (3,255,557
+  prompt tokens in one request) and deterministic probes decide what survives.
+  That request cannot fit an OpenServ graph step — no streaming, serial steps,
+  and a cost ceiling — so no direct wiring is planned.
+- **Honest framing:** OpenServ covers what an agent does in the moment;
+  Contextmax covers what a swarm left behind. If the two ever connect, the
+  direction is distilling Savant-validated structure into deterministic checks
+  the graph can execute — never calling Savant from inside a graph. The
+  OpenServ graphs do not run Savant and must not be described as doing so.
 
 ## Non-goals
 

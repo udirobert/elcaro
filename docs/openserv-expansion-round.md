@@ -507,8 +507,18 @@ The org id and graph id are identifiers, not bearer credentials.
       card + live links).
 - [x] Submit feedback through <https://openserv.typeform.com/to/mO59EKuG> —
       submitted 2026-12-06 ("Thanks for helping shape what's next.").
-- [ ] Decide whether the lane stays experimental or is merged into the normal
-      SERV path after golden-fixture parity.
+- [x] **Decision (2026-12-11): the graph lane stays experimental; do not merge.**
+      On the five frozen smoke fixtures the graph lane's verdict bands are
+      identical to deterministic-only scanning (clean 0.0/safe, malicious
+      1.0/dangerous, borderline 0.593 vs 0.584 — both suspicious), at a measured
+      0.17–0.28¢ and 2.3–10.9 s per scan. Production already carries the chat
+      second pass (`SERV_MODEL=gpt-5.4-mini`, rate-limited), so merging would
+      add an external graph dependency and that latency to the main path for no
+      measured detection gain. The lane keeps its `graph_sharding` receipt and
+      Graph 2 autopsy value. Reopening requires a parity run over the full
+      15 `tests/fixtures/policy` set plus a held-out set, no weakened quarantine
+      on any fixture, p95 latency and cost at or below the chat lane, and a
+      concrete detection delta on cases the deterministic floor cannot see.
 
 ## Optional second graph
 

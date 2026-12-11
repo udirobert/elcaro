@@ -16,10 +16,11 @@ partner or clear differentiation.
 - **Window:** entries close Tuesday Dec 15, 2026, 11:59pm PT; Savant free window ends Dec 13.
 - **Frame:** not a new strategic bet and not a pivot away from the priority order above. The only defensible entry shape is one that strengthens existing Elcaro surfaces: deterministic scanning, swarm forensics, claim validation, and incident autopsy.
 - **Mission fit:** whole-corpus incident reconstruction is a genuine long-context problem because swarm meaning depends on cross-message, temporal, actor, and revision context that per-message scanning cannot see.
-- **Progress (2026-12-10):** SubQ key stored in the gitignored `.env`; `subq-savant-1.4` live. Streaming is required (a non-streaming call died at 342s on the gateway; SSE completed the same 67k-char pack in 453s). The deterministic pack builder, citation-required schema, and validator are built. The full June 16–22 incident pack (11,635 records, server-measured 3.26M prompt tokens) is built; the `max` structure pass validated 14 of 15 hypotheses at 96.6% citation validity and produced three baseline-novel findings (RNG-prediction falsification, cross-topic page reuse, low-signal shortener stream). A focused benign-alone pass validated 19 of 20 cases, mostly a cross-site record scoring 0.0 while the dse revision containing the same paragraph scores 0.55–0.86 (composition, not identical text). Packaging is now public: the tracked `contextmax/` folder carries the judge docs, frozen case, sanitized manifest, and reproduce commands, and the root README links it. A deterministic seeded benchmark (`contextmax/BENCHMARK.md`) scores Savant 2/4 incidents at 100% precision versus 1/4 for every deterministic baseline, including one baseline-invisible incident; the two misses are published. An offline single-file dashboard (`contextmax/dashboard.html`) renders the numbers, baseline chips, refusals, benign null, and benchmark. Decision rule satisfied; demo video and owner-gated drafts remain. All attempts are preserved under the run's `attempts/` directory.
+- **Progress (2026-12-10):** SubQ key stored in the gitignored `.env`; `subq-savant-1.4` live. Streaming is required (a non-streaming call died at 342s on the gateway; SSE completed the same 67k-char pack in 453s). The deterministic pack builder, citation-required schema, and validator are built. The full June 16–22 incident pack (11,635 records, server-measured 3.26M prompt tokens) is built; the `max` structure pass validated 14 of 15 hypotheses at 96.6% citation validity and produced three baseline-novel findings (RNG-prediction falsification, cross-topic page reuse, low-signal shortener stream). A focused benign-alone pass validated 19 of 20 cases, mostly a cross-site record scoring 0.0 while the dse revision containing the same paragraph scores 0.55–0.86 (composition, not identical text). Packaging is now public: the tracked `contextmax/` folder carries the judge docs, frozen case, sanitized manifest, and reproduce commands, and the root README links it. A deterministic seeded benchmark (`contextmax/BENCHMARK.md`) scores Savant 2/4 incidents at 100% precision versus 1/4 for every deterministic baseline, including one baseline-invisible incident; the two misses are published. An offline single-file dashboard (`contextmax/dashboard.html`) renders the numbers, baseline chips, refusals, benign null, and benchmark. Decision rule satisfied; demo video and post are published (see Status below). All attempts are preserved under the run's `attempts/` directory.
 - **Plan:** [contextmax.md](contextmax.md) — Savant as a batch incident-autopsy layer that proposes cross-message structure while deterministic probes decide which claims survive.
 - **Decision rule:** proceed only if a frozen comparison shows validated cross-message structure that the deterministic pipeline or retrieval baseline misses; otherwise record the negative result and stop.
-- **Owner gate:** the public X post and entry form are prepared but not published or submitted without the owner's go-ahead.
+- **Status (2026-12-11): submitted.** The X post went out from @trustfallxyz on 2026-12-10 with a 34.8s demo video and a repo-link reply; the entry form was accepted 2026-12-11 with repo `github.com/udirobert/elcaro`. The judged state is pinned at tag `contextmax-entry-2026-12-11`; the README points at that snapshot; the dashboard is live at <https://elcaro.trustfall.xyz/contextmax/>. Remaining: Most Viral reach, measured 2026-12-18 23:59 PT (no paid promotion, owner's account only).
+- **Owner gate:** satisfied for posting and submission. Further public changes are not needed; leave the frozen tag untouched until winners are announced.
 
 ## Binance Agent ID Hackathon — **declined for this cycle / watchlist**
 
@@ -54,6 +55,16 @@ partner or clear differentiation.
   **0.027–0.031¢** versus **0.140¢** on the borderline reasoning branch, and the
   receipted live Gateway smoke is green (`x-elcaro-engine: graph_sharding`,
   both graph ids in `x-elcaro-graphs`, Ed25519 `/verify` valid).
+- **Lane decision (2026-12-11):** the graph lane stays experimental — not
+  merged into the normal SERV path. On the five frozen smoke fixtures its
+  verdict bands are identical to deterministic-only scanning
+  (`evidence/graph-smoke.jsonl`: clean 0.0/safe, malicious 1.0/dangerous,
+  borderline 0.593 vs 0.584), at a measured 0.17–0.28¢ and 2.3–10.9 s per
+  scan. Production already runs the chat second pass, so merging would add an
+  external graph dependency and that latency for no measured detection gain.
+  The lane keeps its `graph_sharding` receipt and Graph 2 autopsy value;
+  reopening it requires full golden-fixture parity plus a detection delta the
+  deterministic floor cannot reach.
 - **Plan, implementation status, console prompt, evidence fixtures, outreach
   checklist:** [openserv-expansion-round.md](openserv-expansion-round.md).
 - **Social operating plan:** [outreach-strategy.md](outreach-strategy.md).
@@ -69,6 +80,28 @@ partner or clear differentiation.
   pre-announcement conversion work is tracked in
   [openserv-dolphin-launch.md](openserv-dolphin-launch.md) — quickstart truth,
   homepage alignment, gateway entry point, production smoke test.
+
+## Kite × SERV Builder Rewards — **deferred to January, not entered for Dec**
+
+- **Program:** monthly USDC rewards (5/month, 15 streak, 100 best improvement)
+  for repos that use both a SERV Graph and Kite infrastructure (Kite Passport
+  or x402), register in Electric Capital's `open-dev-data`, keep a meaningful
+  monthly merge into `main`, and post biweekly X updates tagging `@openservai`
+  and `@GoKiteAI`.
+- **Fit (2026-12-11):** Elcaro has two live SERV graphs and a live x402-paid
+  scan endpoint (`app/web/src/app/api/x402/scan/route.ts`, $0.01 USDC on Base
+  mainnet + Sepolia), but no Kite Passport integration and no Electric Capital
+  registration. The remaining work is registration, monthly merges, and posts —
+  not engineering. Confirm whether a generic x402 endpoint satisfies the rules'
+  "Kite Passport or x402" before registering.
+- **CLI state (2026-12-11):** the earlier blocker is gone — `kpass health`
+  reports the prod backend healthy. The CLI (6.13.10) is installed but not
+  signed in and no agent is registered. Sign-in is an owner action; once done,
+  `session execute` against `/api/x402/scan` exercises the Passport → x402 path.
+- **Decision:** defer. It sits in the cheap opportunistic-maintenance category;
+  the December priority order is conversion, then onboarding measurement, then
+  external paid usage. Revisit in January as part of the external-paid-usage
+  workstream, where the same x402 endpoint would serve both goals at once.
 
 ## Hermes Agent Plugin Hackathon (Nous Research) — Nov 5–11, 2026
 

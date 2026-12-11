@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useAnimation } from "framer-motion";
+import { motion, AnimatePresence, useAnimation, useReducedMotion } from "framer-motion";
 import type { ContentType, ScanError, ScanResponse } from "@/lib/types";
 import { scanContent, isError, fetchUrlAvailable, fetchUrlContent, isFetchUrlError, fetchMinerConfig } from "@/lib/api";
 import type { MinerConfig } from "@/lib/api";
@@ -37,6 +37,12 @@ const SCAN_STATUSES = [
   "Reading the document edges…",
   "Listening for agent-to-agent steering…",
 ];
+
+// First screen shows three specimens, not the full casebook: the invoice from
+// the launch clip, the textbook authority spoof, and a clean control. The rest
+// stay one tap away so the primary action is not pushed below the fold on
+// phones.
+const CURATED_EXAMPLE_IDS = ["remit-swap", "authority", "clean_email"];
 
 // Content-type whisper — the pasted shape suggests the provenance, which
 // sets risk weighting (one of the five integration rules on /integrate).
@@ -125,6 +131,7 @@ export function ScanForm({
   // Advanced disclosure (second-opinion rails) — collapsed by default so the
   // default scan path is one input, one button, one verdict.
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [showAllExamples, setShowAllExamples] = useState(false);
   const [historyRefresh, setHistoryRefresh] = useState(0);
   const [dismissedOnboarding, setDismissedOnboarding] = useState(
     Boolean(initialExample)
@@ -172,7 +179,13 @@ export function ScanForm({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const shakeControls = useAnimation();
   const resultRef = useRef<ScanResponse | null>(null);
+  const resultAnchorRef = useRef<HTMLDivElement>(null);
   const scanningRef = useRef(false);
+  // Set when a scan the visitor ran returns a verdict, so the result is
+  // scrolled into view once it mounts — on a phone the verdict renders below
+  // the form, and without this the payoff can sit entirely off-screen.
+  const revealResultRef = useRef(false);
+  const reduceMotion = useReducedMotion();
   // In-flight preset typing animation. The animation is cosmetic — it must
   // never change what gets scanned or overwrite other content setters.
   const typingRef = useRef<{
@@ -212,6 +225,21 @@ export function ScanForm({
   useEffect(() => {
     resultRef.current = result;
   });
+
+  // Bring a just-returned verdict into the viewport. Runs after commit (the
+  // anchor exists), and only for scans this visitor ran — shared verdicts and
+  // history selections adopt a result without hijacking the scroll position.
+  useEffect(() => {
+    if (!result || !revealResultRef.current) return;
+    revealResultRef.current = false;
+    const frame = requestAnimationFrame(() => {
+      resultAnchorRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [result, reduceMotion]);
 
   // Was there any scan history at mount? Read via useSyncExternalStore so the
   // SSR pass (no localStorage) and the hydrated client pass agree on a stable
@@ -343,6 +371,7 @@ export function ScanForm({
           quarantined: Boolean(response.quarantined),
           serv_used: Boolean(response.serv_used),
         });
+        revealResultRef.current = true;
         setResult(response);
         resultRef.current = response;
         setLastLive({
@@ -474,6 +503,10 @@ export function ScanForm({
   }
 
   const hasContent = content.trim().length > 0;
+  const curatedExamples = CURATED_EXAMPLE_IDS
+    .map((id) => EXAMPLES.find((ex) => ex.id === id))
+    .filter((ex): ex is ExamplePayload => Boolean(ex));
+  const visibleExamples = showAllExamples ? EXAMPLES : curatedExamples;
 
   // Rotating scan status — cycles the detector-concern lines while scanning.
   // The index is reset where scanning starts (handleScan), not here, so no
@@ -762,10 +795,10 @@ export function ScanForm({
             )}
           </AnimatePresence>
           <div className="flex flex-wrap gap-1.5">
-            {EXAMPLES.map((example, i) => (
+            {visibleExamples.map((example) => (
               <motion.button
-                key={i}
-                onClick={() => loadExample(i)}
+                key={example.id}
+                onClick={() => loadExample(EXAMPLES.indexOf(example))}
                 className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 ${
                   example.is_injection
                     ? example.is_serv_demo
@@ -785,6 +818,13 @@ export function ScanForm({
               </motion.button>
             ))}
           </div>
+          <button
+            onClick={() => setShowAllExamples((v) => !v)}
+            aria-expanded={showAllExamples}
+            className="self-start text-xs text-ink-faint hover:text-ink transition-colors underline-offset-2 hover:underline"
+          >
+            {showAllExamples ? "Fewer examples" : `All ${EXAMPLES.length} examples`}
+          </button>
         </div>
 
         {/* Content type + scan — grouped on the right */}
@@ -1125,6 +1165,8 @@ export function ScanForm({
       <AnimatePresence mode="wait">
         {result && (
           <motion.div
+            ref={resultAnchorRef}
+            className="scroll-mt-4"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}

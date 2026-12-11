@@ -241,6 +241,23 @@ Residual known issue outside the conversion surface: `vulnerability-analyzer.tsx
 uses the same `text-dangerous/70` pattern in its error state — same fix applies
 when that surface is next touched.
 
+**Launch-day pass (2026-12-11):** two mobile conversion defects found in the
+post-launch audit at 390×844, both fixed in `scan-form.tsx`:
+
+1. A returned verdict rendered below the form with nothing moving the
+   viewport — the payoff could sit entirely off-screen. Scans the visitor runs
+   now scroll the result into view once it mounts (`scroll-mt-4`; `auto` under
+   `prefers-reduced-motion`). Shared verdict links and history selections
+   deliberately do not hijack the scroll position.
+2. First visit showed all ten specimen chips (~5 rows on a phone), pushing the
+   Scan button below the fold. The first screen now shows three specimens (the
+   launch-clip invoice, the authority spoof, a clean control) behind an
+   "All N examples" toggle; the gray-zone label lost its duplicated ⚡.
+
+Verified in a local dev build against the production miner: chips 3 → 10 on
+expand, correct specimen per chip, score fully visible at the top of the
+viewport after scanning.
+
 **Done when:** default path shows one input, one button, one verdict; toggles
 hidden unless expanded; Lighthouse a11y ≥ 95 on `/scan`.
 
@@ -262,8 +279,13 @@ tx -> payer -> settled-row trace in Neon. -->
 **STATUS: core shipped in `2db22fe` (2025-11-26).** All six changes landed:
 migration verified on the production table (5 columns added, 99 rows
 preserved), both lanes instrumented, `/api/revenue` admin-gated rollup live.
-Remaining done-when proof: a real paid scan traceable tx → payer → settled
-row — requires an actual x402 payment, deliberately not faked.
+**Proof found (2026-12-11):** the paid trace already exists from announcement
+day — 4 settled events on 2026-11-26 21:01–21:12 UTC from the known Elcaro
+wallet `0x3aB5…868F`: 1× `/api/x402/scan` ($0.01) and 3×
+`/v1/chat/completions` ($0.005 each), total $0.025, all on Base Sepolia
+(`eip155:84532`). The tx → payer → settled-row path is real and not faked.
+What remains is external demand and mainnet settlement; a self-funded testnet
+payment proves neither.
 
 **Problem:** paid usage is weakly attributable (x402 gateway usage is encoded
 as `key_id = "x402:{payer}"` — a surrogate, not a schema). `/api/x402/scan`
