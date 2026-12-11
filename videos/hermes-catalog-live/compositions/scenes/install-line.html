@@ -1,0 +1,187 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-700.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      color: #1a1a18;
+    }
+
+    #il-ground {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(1300px 760px at 50% 48%, #ffffff 0%, #fafaf8 58%, #f2f2ee 100%);
+    }
+
+    /* mono eyebrow — the site's section-label voice */
+    #il-eyebrow {
+      position: absolute;
+      left: 50%;
+      top: 200px;
+      transform: translateX(-50%);
+      font-size: 24px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a3a3a0;
+      white-space: nowrap;
+    }
+    #il-eyebrow b {
+      color: #1a8a7a;
+      font-weight: 400;
+    }
+
+    /* white bordered card — the site's code-chip / surface treatment */
+    #il-term {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1240px;
+      margin-left: -620px;
+      margin-top: -150px;
+      box-sizing: border-box;
+      background: #ffffff;
+      border: 1px solid #e8e8e4;
+      border-radius: 12px;
+      padding: 40px 44px;
+      box-shadow: 0 24px 70px rgba(26, 26, 24, 0.1);
+      will-change: border-color, opacity;
+    }
+    #il-term-head {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .il-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e8e8e4;
+    }
+
+    #il-cmdline {
+      font-size: 44px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    #il-prompt {
+      color: #959592;
+    }
+    #il-typed-wrap {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      white-space: nowrap;
+    }
+    #il-typed {
+      color: #1a1a18;
+      font-weight: 700;
+    }
+    #il-cursor {
+      display: inline-block;
+      width: 26px;
+      height: 46px;
+      background: #1a8a7a;
+      vertical-align: bottom;
+      margin-left: 8px;
+    }
+
+    /* the site's live badge — bordered green chip */
+    #il-badge {
+      display: inline-block;
+      margin-top: 34px;
+      font-size: 30px;
+      font-weight: 700;
+      color: #1a8a7a;
+      border: 1px solid #1a8a7a;
+      border-radius: 6px;
+      padding: 6px 16px;
+      opacity: 0;
+      will-change: transform;
+    }
+    #il-done {
+      margin-top: 26px;
+      font-size: 28px;
+      color: #1a8a7a;
+      opacity: 0;
+    }
+    #il-foot {
+      margin-top: 16px;
+      font-size: 20px;
+      color: #a3a3a0;
+      opacity: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="install-line"
+    data-start="0"
+    data-duration="4.6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="il-ground" class="clip" data-start="0" data-duration="4.6" data-track-index="0" data-layout-ignore></div>
+    <div id="il-eyebrow" class="clip" data-start="0" data-duration="4.6" data-track-index="1" data-layout-ignore>
+      one command · <b>every tool result scanned</b>
+    </div>
+
+    <div id="il-term" class="clip" data-start="0" data-duration="4.6" data-track-index="2">
+      <div id="il-term-head" data-layout-ignore>
+        <span class="il-dot"></span><span class="il-dot"></span><span class="il-dot"></span>
+      </div>
+      <div id="il-cmdline">
+        <span id="il-prompt">$</span>
+        <span id="il-typed-wrap" data-layout-allow-overflow><span id="il-typed">hermes plugins install elcaro</span></span>
+        <span id="il-cursor" data-layout-ignore></span>
+      </div>
+      <div><span id="il-badge">● live in the Hermes plugin catalog</span></div>
+      <p id="il-done">✓ installed — pin a1bcb95</p>
+      <p id="il-foot" data-layout-ignore>community tier · general · windows / macos / linux</p>
+    </div>
+
+    <script>
+      (function () {
+        // measured once, before the timeline — deterministic across render workers
+        const TW = document.getElementById("il-typed").offsetWidth;
+        const tl = gsap.timeline({ paused: true });
+
+        tl.fromTo("#il-eyebrow", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.15);
+        tl.fromTo("#il-term", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.1);
+
+        // cursor idles, then the command types — mono width reveal, stepped
+        tl.fromTo("#il-typed-wrap", { width: 0 }, { width: TW, duration: 1.7, ease: "steps(30)" }, 0.55);
+        // finite cursor blinks — no infinite repeat
+        tl.to("#il-cursor", { opacity: 0, duration: 0.08 }, 2.35);
+        tl.to("#il-cursor", { opacity: 1, duration: 0.08 }, 2.47);
+        tl.to("#il-cursor", { opacity: 0, duration: 0.08 }, 2.59);
+
+        // install lands: border goes green, badge pops, receipt + foot settle
+        tl.to("#il-term", { borderColor: "#1a8a7a", duration: 0.3, ease: "power1.out" }, 2.55);
+        tl.fromTo("#il-badge", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, 2.6);
+        tl.to("#il-done", { opacity: 1, duration: 0.3 }, 2.75);
+        tl.to("#il-foot", { opacity: 1, duration: 0.3 }, 3.0);
+
+        // hold, then hand off
+        tl.to("#il-term", { opacity: 0, duration: 0.22, ease: "power1.in" }, 4.35);
+        tl.to("#il-eyebrow", { opacity: 0, duration: 0.22, ease: "power1.in" }, 4.35);
+
+        window.__timelines["install-line"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </div>
+</template>

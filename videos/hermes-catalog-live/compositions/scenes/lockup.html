@@ -1,0 +1,130 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: "Satoshi", system-ui, sans-serif;
+      color: #1a1a18;
+    }
+
+    #lk-ground {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(1200px 720px at 50% 46%, #ffffff 0%, #fafaf8 58%, #f2f2ee 100%);
+    }
+    #lk-glow {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 760px;
+      height: 560px;
+      margin-left: -380px;
+      margin-top: -280px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, rgba(124, 58, 237, 0) 65%);
+      opacity: 0;
+    }
+
+    #lk-stack {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    /* the site's wordmark: bold lowercase Satoshi, no icon */
+    #lk-word {
+      font-size: 190px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #1a1a18;
+      will-change: transform;
+    }
+    /* mono tagline — same voice as the site's section labels */
+    #lk-tag {
+      margin-top: 30px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 28px;
+      letter-spacing: 0.22em;
+      color: #6b6b68;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    #lk-tag b {
+      color: #7c3aed;
+      font-weight: 400;
+    }
+    /* the site's live badge — bordered green chip */
+    #lk-badge {
+      display: inline-block;
+      margin-top: 44px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #1a8a7a;
+      border: 1px solid #1a8a7a;
+      border-radius: 6px;
+      padding: 8px 20px;
+      opacity: 0;
+      will-change: transform;
+    }
+    #lk-small {
+      margin-top: 30px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 21px;
+      color: #a3a3a0;
+      opacity: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="lockup"
+    data-start="0"
+    data-duration="3"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="lk-ground" class="clip" data-start="0" data-duration="3" data-track-index="0" data-layout-ignore></div>
+    <div id="lk-glow" class="clip" data-start="0" data-duration="3" data-layout-ignore></div>
+
+    <div id="lk-stack" class="clip" data-start="0" data-duration="3" data-track-index="1">
+      <div id="lk-word">elcaro</div>
+      <div id="lk-tag">scanner <b>→</b> enforcement <b>→</b> flight recorder</div>
+      <div><span id="lk-badge">● live in the Hermes plugin catalog</span></div>
+      <div id="lk-small" data-layout-ignore>merged after full maintainer security review · pin a1bcb95</div>
+    </div>
+
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+
+        tl.to("#lk-glow", { opacity: 1, duration: 0.9, ease: "power1.out" }, 0.1);
+
+        // wordmark lands — settle-in, never from nothing
+        tl.fromTo("#lk-word", { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.15);
+        tl.fromTo("#lk-tag", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.55);
+        tl.fromTo("#lk-badge", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.95);
+        tl.to("#lk-small", { opacity: 1, duration: 0.45, ease: "power1.out" }, 1.25);
+
+        // hold to the last frame — the lockup is the landing state
+        window.__timelines["lockup"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </div>
+</template>

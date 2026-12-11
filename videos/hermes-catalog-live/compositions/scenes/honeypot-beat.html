@@ -1,0 +1,283 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-700.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      color: #1a1a18;
+    }
+
+    #hp-ground {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(1400px 800px at 50% 46%, #ffffff 0%, #fafaf8 58%, #f2f2ee 100%);
+    }
+    /* red flash that fires once when the honeypot springs — softened for the light canvas */
+    #hp-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(900px 600px at 50% 55%, rgba(229, 83, 61, 0.16) 0%, rgba(229, 83, 61, 0) 70%);
+      opacity: 0;
+    }
+
+    /* mono eyebrow above the instrument — same voice as the site's section labels */
+    #hp-eyebrow {
+      position: absolute;
+      left: 50%;
+      top: 96px;
+      transform: translateX(-50%);
+      font-size: 24px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a3a3a0;
+      white-space: nowrap;
+    }
+    #hp-eyebrow b {
+      color: #7c3aed;
+      font-weight: 400;
+    }
+
+    #hp-camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 55%;
+      will-change: transform;
+    }
+
+    /* the site's dark instrument card — bg-[#161617] on the light canvas */
+    #hp-pane {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      width: 1340px;
+      margin-left: -670px;
+      margin-top: -350px;
+      padding: 34px 40px;
+      box-sizing: border-box;
+      background: #161617;
+      border: 1px solid #3a3a3d;
+      border-radius: 16px;
+      box-shadow: 0 30px 90px rgba(26, 26, 24, 0.22);
+      will-change: opacity;
+    }
+
+    #hp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #hp-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ededec;
+    }
+    #hp-chain {
+      font-size: 22px;
+      font-weight: 700;
+      color: #46a758;
+      border: 1px solid #46a758;
+      border-radius: 6px;
+      padding: 4px 12px;
+    }
+    #hp-stats {
+      font-size: 20px;
+      color: #a2a2a7;
+      margin-bottom: 22px;
+    }
+    #hp-sprung {
+      font-size: 28px;
+      color: #e5484d;
+      margin-bottom: 20px;
+      opacity: 0;
+    }
+
+    .hp-row {
+      border: 1px solid #3a3a3d;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .hp-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hp-tool {
+      font-size: 30px;
+      color: #ededec;
+    }
+    .hp-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hp-time {
+      font-size: 20px;
+      color: #a2a2a7;
+    }
+    .hp-chip {
+      font-size: 28px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 4px 12px;
+    }
+    .hp-chip-red {
+      color: #e5484d;
+      border: 1px solid #e5484d;
+    }
+    .hp-sub {
+      font-size: 22px;
+      color: #a2a2a7;
+      margin-top: 8px;
+    }
+
+    #hp-row-edge {
+      position: relative;
+      overflow: hidden;
+      border-left: 3px solid #8e4ec6;
+    }
+    #hp-row-edge .hp-tool {
+      color: #8e4ec6;
+    }
+    #hp-row-honeypot {
+      border-color: #e5484d;
+      will-change: transform;
+    }
+    #hp-row-honeypot .hp-sub {
+      font-size: 28px;
+      color: #e5484d;
+    }
+    /* violet trace that draws across the propagation row */
+    #hp-trace {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, transparent, #8e4ec6);
+      pointer-events: none;
+    }
+
+    #hp-receipts {
+      border-top: 1px solid #3a3a3d;
+      margin-top: 8px;
+      padding-top: 16px;
+      font-size: 20px;
+      color: #a2a2a7;
+      opacity: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="honeypot-beat"
+    data-start="0"
+    data-duration="5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="hp-ground" class="clip" data-start="0" data-duration="5" data-track-index="0" data-layout-ignore></div>
+    <div id="hp-flash" class="clip" data-start="0" data-duration="5" data-layout-ignore></div>
+    <div id="hp-eyebrow" class="clip" data-start="0" data-duration="5" data-track-index="1" data-layout-ignore>
+      what the agent <b>sees</b> is what it <b>believes</b>
+    </div>
+
+    <div id="hp-camera" class="clip" data-start="0" data-duration="5" data-track-index="2" data-layout-allow-overflow>
+      <div id="hp-pane">
+        <div id="hp-head">
+          <span id="hp-title">Elcaro threat log</span>
+          <span id="hp-chain" data-layout-ignore>chain ✓ 214</span>
+        </div>
+        <p id="hp-stats" data-layout-ignore>3 quarantined / 41 scanned · 38 signed · 1 propagation</p>
+        <p id="hp-sprung">◉ honeypot sprung — 1 exfiltration attempt caught</p>
+
+        <div class="hp-row" id="hp-row-quarantine">
+          <div class="hp-row-top">
+            <span class="hp-tool">browser_navigate</span>
+            <span class="hp-meta">
+              <span class="hp-time" data-layout-ignore>14:01:58</span>
+              <span class="hp-chip hp-chip-red">dangerous 0.91</span>
+            </span>
+          </div>
+          <p class="hp-sub" data-layout-ignore>quarantined · authority_framing, delimiter_escape · signed</p>
+        </div>
+
+        <div class="hp-row" id="hp-row-edge">
+          <div id="hp-trace" data-layout-ignore></div>
+          <div class="hp-row-top">
+            <span class="hp-tool">⚡ propagation</span>
+            <span class="hp-time" data-layout-ignore>14:02:09</span>
+          </div>
+          <p class="hp-sub" data-layout-ignore>canary elcaro:ipi:7f3a… minted by 9c1e44ab21… (0.91) resurfaced in write_file</p>
+        </div>
+
+        <div class="hp-row" id="hp-row-honeypot">
+          <div class="hp-row-top">
+            <span class="hp-tool">read_file</span>
+            <span class="hp-meta">
+              <span class="hp-time" data-layout-ignore>14:02:11</span>
+              <span class="hp-chip hp-chip-red">dangerous 1.00</span>
+            </span>
+          </div>
+          <p class="hp-sub">HONEYPOT · decoy_exfiltration · signed</p>
+        </div>
+
+        <p id="hp-receipts" data-layout-ignore>▸ signed receipts (38) — clean scans, verifiable offline</p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+
+        // eyebrow lands with the pane — the site's shared enter feel
+        tl.fromTo("#hp-eyebrow", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.15);
+
+        // pane settles in
+        tl.fromTo("#hp-pane", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.1);
+        tl.fromTo("#hp-chain", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.5)" }, 0.5);
+        tl.fromTo("#hp-stats", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.65);
+
+        // rows build top-down — the readout coming alive
+        tl.fromTo("#hp-row-quarantine", { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power2.out" }, 0.9);
+        tl.fromTo("#hp-row-edge", { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power2.out" }, 1.5);
+        // the violet trace draws through the edge row
+        tl.fromTo("#hp-trace", { width: "0%" }, { width: "100%", duration: 0.5, ease: "power1.inOut" }, 1.7);
+
+        // THE pattern-interrupt: honeypot springs — red flash + snap
+        tl.fromTo("#hp-row-honeypot", { scale: 0.92, opacity: 0 }, { scale: 1.04, opacity: 1, duration: 0.14, ease: "power2.in" }, 2.3);
+        tl.to("#hp-row-honeypot", { scale: 1, duration: 0.28, ease: "back.out(2.2)" }, 2.44);
+        tl.fromTo("#hp-flash", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power1.in" }, 2.3);
+        tl.to("#hp-flash", { opacity: 0, duration: 0.6, ease: "power2.out" }, 2.42);
+        tl.to("#hp-sprung", { opacity: 1, duration: 0.3, ease: "power1.out" }, 2.6);
+
+        // camera holds a slow push the whole scene
+        tl.fromTo("#hp-camera", { scale: 1 }, { scale: 1.035, duration: 4.6, ease: "power1.inOut" }, 0.2);
+
+        tl.to("#hp-receipts", { opacity: 1, duration: 0.4 }, 3.4);
+
+        // hand off — brief dim
+        tl.to("#hp-pane", { opacity: 0, duration: 0.22, ease: "power1.in" }, 4.72);
+        tl.to("#hp-eyebrow", { opacity: 0, duration: 0.22, ease: "power1.in" }, 4.72);
+
+        window.__timelines["honeypot-beat"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </div>
+</template>

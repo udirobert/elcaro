@@ -48,7 +48,9 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=500]          # catch accidentally staged WASM binaries
-        exclude: ^videos/            # rendered films are deliverables, not accidents
+        # Rendered films and evidence/social media are deliverables linked from
+        # the docs, not accidents.
+        exclude: ^(videos/|evidence/social/)
 
   # ── Supply chain scanning (Ossprey) — runs on push, not commit ──────────────
   - repo: local

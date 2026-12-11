@@ -54,6 +54,56 @@ coverage.xml
 # Kiro / editor tooling
 .kimchi/
 .qoder/
+.kiro/skills/
+
+# Local agent-tool state (never part of the product)
+.adal/
+.agents/
+.aider-desk/
+.augment/
+.autohand/
+.bob/
+.claude/
+.codeartsdoer/
+.codebuddy/
+.codemaker/
+.codestudio/
+.commandcode/
+.continue/
+.cortex/
+.crush/
+.devin/
+.forge/
+.goose/
+.hermes/
+.iflow/
+.inferencesh/
+.jazz/
+.junie/
+.kode/
+.lingma/
+.mcpjam/
+.moxby/
+.mux/
+.neovate/
+.ona/
+.openhands/
+.perch/
+.pochi/
+.qwen/
+.reasonix/
+.roo/
+.rovodev/
+.tabnine/
+.terramind/
+.tinycloud/
+.trae/
+.vibe/
+.windsurf/
+.zcode/
+.zencoder/
+skills/
+skills-lock.json
 
 # Local-only docs (not for public repo)
 docs/hackathon-tracker.md
@@ -73,6 +123,16 @@ docs/ops.md
 # Rendered films are published, not versioned — the source above rebuilds them
 videos/*/renders/
 
+# Video build outputs, downloaded models, generated audio takes, and
+# third-party reference frames — the project source rebuilds all of it
+videos/*/build/
+videos/*/models/
+videos/*/audio/
+videos/*/research/ref-frames/
+videos/*/research/ref-sheet.png
+videos/*/research/*.mp4
+videos/*/research/viral-url.txt
+
 
 # Node.js (app/web)
 node_modules/
@@ -89,3 +149,16 @@ demo-serv/clips/
 .netlify
 
 .kite-passport/
+
+# Generated archives (rebuilt by their scripts)
+app/extension/gmail-scan.zip
+micro1-eval-submission.zip
+
+# Local-only writeup drafts and art
+/GEMMA4_RESOURCE_WRITEUP.md
+/SUBMISSION_TEXT.md
+/writeup-thumbnail.png
+/assets/adobe/key-art.png
+
+# Pilot transcripts stay local and are never aggregated (lexsi-eval/PREREG.md)
+lexsi-eval/results-pilot/

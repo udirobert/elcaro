@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #fafaf8;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="sc-cold-open"
+        class="scene"
+        data-track-kind="graphics"
+        data-composition-id="cold-open"
+        data-composition-src="compositions/scenes/cold-open.html"
+        data-start="0"
+        data-duration="2.4"
+        data-track-index="0"
+      ></div>
+      <div
+        id="sc-honeypot-beat"
+        class="scene"
+        data-track-kind="graphics"
+        data-composition-id="honeypot-beat"
+        data-composition-src="compositions/scenes/honeypot-beat.html"
+        data-start="2.4"
+        data-duration="5"
+        data-track-index="0"
+      ></div>
+      <div
+        id="sc-install-line"
+        class="scene"
+        data-track-kind="graphics"
+        data-composition-id="install-line"
+        data-composition-src="compositions/scenes/install-line.html"
+        data-start="7.4"
+        data-duration="4.6"
+        data-track-index="0"
+      ></div>
+      <div
+        id="sc-lockup"
+        class="scene"
+        data-track-kind="graphics"
+        data-composition-id="lockup"
+        data-composition-src="compositions/scenes/lockup.html"
+        data-start="11.8"
+        data-duration="3"
+        data-track-index="0"
+      ></div>
+
+      <!-- BGM bed — ElevenLabs-generated warm minimal score, kept under everything -->
+      <audio
+        id="au-bed"
+        src="assets/audio-gen/bed2.mp3"
+        data-start="0"
+        data-duration="14.8"
+        data-track-index="11"
+        data-volume="0.18"
+      ></audio>
+
+      <!-- SFX — ElevenLabs-generated, soft/clean to match the light canvas -->
+      <audio
+        id="au-sfx-settle"
+        src="assets/audio-gen/click.mp3"
+        data-start="1.05"
+        data-duration="0.4"
+        data-track-index="21"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="au-sfx-whoosh-pane"
+        src="assets/audio-gen/whoosh.mp3"
+        data-start="2.4"
+        data-duration="0.8"
+        data-track-index="22"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="au-sfx-honeypot-alert"
+        src="assets/audio-gen/alert.mp3"
+        data-start="4.7"
+        data-duration="1.2"
+        data-track-index="23"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="au-sfx-whoosh-term"
+        src="assets/audio-gen/whoosh.mp3"
+        data-start="7.4"
+        data-duration="0.8"
+        data-track-index="22"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="au-sfx-key-1"
+        src="assets/audio-gen/key.mp3"
+        data-start="8.0"
+        data-duration="0.4"
+        data-track-index="24"
+        data-volume="0.2"
+      ></audio>
+      <audio
+        id="au-sfx-key-2"
+        src="assets/audio-gen/key.mp3"
+        data-start="8.55"
+        data-duration="0.4"
+        data-track-index="27"
+        data-volume="0.2"
+      ></audio>
+      <audio
+        id="au-sfx-key-3"
+        src="assets/audio-gen/key.mp3"
+        data-start="9.1"
+        data-duration="0.4"
+        data-track-index="28"
+        data-volume="0.2"
+      ></audio>
+      <audio
+        id="au-sfx-chime"
+        src="assets/audio-gen/confirm.mp3"
+        data-start="10.15"
+        data-duration="1.5"
+        data-track-index="25"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="au-sfx-whoosh-lockup"
+        src="assets/audio-gen/whoosh.mp3"
+        data-start="11.8"
+        data-duration="0.8"
+        data-track-index="22"
+        data-volume="0.2"
+      ></audio>
+      <audio
+        id="au-sfx-mark"
+        src="assets/audio-gen/click.mp3"
+        data-start="11.95"
+        data-duration="0.4"
+        data-track-index="26"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

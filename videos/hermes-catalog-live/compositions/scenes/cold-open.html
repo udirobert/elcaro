@@ -1,0 +1,155 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Satoshi";
+      src: url("../../assets/fonts/satoshi-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: "Satoshi", system-ui, sans-serif;
+      color: #1a1a18;
+    }
+
+    #co-ground {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(1300px 760px at 50% 44%, #ffffff 0%, #fafaf8 60%, #f4f4f1 100%);
+    }
+    /* one soft scan sweep — the site's animate-sweep, tinted safe-green */
+    #co-sweep {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(26, 138, 122, 0.4) 30%, rgba(26, 138, 122, 0.4) 70%, transparent);
+      opacity: 0;
+      will-change: transform;
+    }
+
+    #co-stack {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 1560px;
+      will-change: opacity;
+    }
+
+    /* site eyebrow: mono, uppercase, tracked, ink-faint */
+    #co-eyebrow-wrap {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: bottom;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+    #co-eyebrow {
+      display: inline-block;
+      font-size: 27px;
+      letter-spacing: 0.3em;
+      color: #a3a3a0;
+      text-transform: uppercase;
+    }
+    #co-eyebrow b {
+      color: #1a8a7a;
+      font-weight: 400;
+    }
+
+    /* site hero headline: Satoshi 900, tight tracking, ink */
+    #co-head {
+      margin-top: 46px;
+      font-size: 150px;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: #1a1a18;
+    }
+    #co-head .co-line {
+      display: block;
+    }
+    #co-live {
+      color: #1a8a7a;
+    }
+    #co-dot {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1a8a7a;
+      margin-right: 26px;
+      vertical-align: baseline;
+      will-change: transform;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="cold-open"
+    data-start="0"
+    data-duration="2.4"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="co-ground" class="clip" data-start="0" data-duration="2.4" data-track-index="0" data-layout-ignore></div>
+    <div id="co-sweep" class="clip" data-start="0" data-duration="2.4" data-layout-ignore></div>
+
+    <div id="co-stack" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+      <div id="co-eyebrow-wrap" data-layout-allow-overflow data-layout-ignore>
+        <span id="co-eyebrow">pr #149503 · <b>merged</b> · nousresearch/hermes-agent</span>
+      </div>
+      <h1 id="co-head">
+        <span class="co-line"><span id="co-dot"></span><span id="co-live">live</span> in the</span>
+        <span class="co-line">plugin catalog</span>
+      </h1>
+    </div>
+
+    <script>
+      (function () {
+        // measured once, before the timeline — deterministic across render workers
+        const EW = document.getElementById("co-eyebrow").offsetWidth;
+        const D = 2.4;
+        const tl = gsap.timeline({ paused: true });
+
+        // headline is already on at t=0 (frame 0 is the thumbnail) — the motion
+        // is a settle: soft blur-to-sharp + a 2% exhale, not an entrance from nothing
+        tl.fromTo(
+          "#co-head",
+          { scale: 0.985, filter: "blur(3px)" },
+          { scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power2.out" },
+          0,
+        );
+
+        // eyebrow types in — monospace, so a stepped width reveal reads as typing
+        tl.fromTo("#co-eyebrow-wrap", { width: 0 }, { width: EW, duration: 0.75, ease: "steps(38)" }, 0.1);
+
+        // green dot pulse — the status accent
+        tl.fromTo("#co-dot", { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, 0.45);
+        tl.to("#co-dot", { scale: 1.4, duration: 0.12, ease: "power1.out" }, 0.95);
+        tl.to("#co-dot", { scale: 1, duration: 0.18, ease: "power2.out" }, 1.07);
+
+        // one scan sweep down the frame, once — transform, never layout props
+        tl.fromTo("#co-sweep", { y: -6, opacity: 0 }, { y: 1090, opacity: 0.8, duration: 0.9, ease: "power1.inOut" }, 0.35);
+        tl.to("#co-sweep", { opacity: 0, duration: 0.2 }, 1.3);
+
+        // land clean before handoff
+        tl.to("#co-stack", { opacity: 0, duration: 0.22, ease: "power1.in" }, D - 0.24);
+
+        window.__timelines["cold-open"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </div>
+</template>

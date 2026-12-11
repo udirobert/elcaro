@@ -1,0 +1,13 @@
+{
+  "content_type": "audio/mpeg",
+  "model_id": "eleven_v4",
+  "voice_id": "pNInz6obpgDQGcFmaJgB",
+  "character_count": 59,
+  "output_format": "mp3_44100_128",
+  "audio": {
+    "download_link": "https://sfs.monid.ai/001SUVU2UonmdExqW--sFvZL9taQqVJMasWt_z_ukEXNExB9zHg1HAaHjC5edm8yrKlEIedUcVGajqxx0BMfL3irYocPaaQMY6e1xrzAHOYzIrwy4FDYG4ItmkFCgg7VB4vulVFv6IeltmwHQRaspIrwJd5jEK1KyWjd9PIm0kBrImxkYfCfA2a3NJ_hTcD7ijSqo-rYkN_QCNPdn_Nu5dZKbHVYuY1LgVcg4UmLoYuY?e=1796997957",
+    "content_type": "audio/mpeg",
+    "link_expires_at": "2026-12-11T14:05:57.000Z",
+    "file_expires_at": "2026-12-18T13:05:55.544Z"
+  }
+}

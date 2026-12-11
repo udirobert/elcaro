@@ -1,0 +1,60 @@
+{
+  "category": "kinetic-type",
+  "duration_s": 14,
+  "fps": 30,
+  "canvas": { "w": 1920, "h": 1080, "aspect": "16:9" },
+  "style": "Dark terminal / flight-recorder instrument. The site's own pane aesthetic — hairline borders, mono type, verdict chips — given motion. Restrained, engineered, zero gloss. Motion IS the message: a scanner's readout coming alive.",
+  "palette": ["#161617", "#0e0e10", "#ededec", "#8b8b8e", "#8e4ec6", "#46a758", "#e5484d", "#3a3a3d"],
+  "font": "JetBrains Mono",
+  "export": "mp4",
+  "asset_needs": [],
+  "content": {
+    "scenes": [
+      {
+        "id": "cold-open",
+        "start": 0,
+        "end": 2.4,
+        "text": "LIVE IN THE HERMES PLUGIN CATALOG",
+        "emphasis_words": ["LIVE", "CATALOG"],
+        "emotion": "declarative, engineered",
+        "motion": "mono eyebrow types in ('PR #149503 · MERGED'), then the headline slams in two lines with a single scan-line sweep; green status dot pulses once",
+        "beats": [0.4, 1.2]
+      },
+      {
+        "id": "honeypot-beat",
+        "start": 2.4,
+        "end": 7.4,
+        "text": "threat-log pane populates: two clean verdict rows, then HONEYPOT row snaps red — 'decoy_exfiltration · dangerous 1.00' — then a violet ⚡ propagation edge row; 'chain ✓ 214' badge ticks",
+        "emphasis_words": ["HONEYPOT", "dangerous 1.00"],
+        "emotion": "caught-in-the-act",
+        "motion": "rows build top-down with a subtle stagger; the honeypot row is the pattern-interrupt (red flash + 2px scale bump); propagation edge slides in with a violet trace line",
+        "beats": [3.1, 3.6, 4.6, 5.6]
+      },
+      {
+        "id": "install-line",
+        "start": 7.4,
+        "end": 11.2,
+        "text": "hermes plugins install elcaro",
+        "emphasis_words": ["install elcaro"],
+        "emotion": "invitation",
+        "motion": "command types out in a bordered terminal strip with block cursor; on completion the border goes green and a copy-check flash lands",
+        "beats": [8.0, 10.4]
+      },
+      {
+        "id": "lockup",
+        "start": 11.2,
+        "end": 14,
+        "text": "elcaro — scanner → enforcement → flight recorder",
+        "emphasis_words": ["elcaro"],
+        "emotion": "signature",
+        "motion": "elcaro 'e' mark draws in, tagline lands under it, small print fades: 'merged after full maintainer security review — @NousResearch'",
+        "beats": [11.6, 12.6]
+      }
+    ]
+  },
+  "audio": {
+    "bed": "low dark synth/ambient pulse, restrained — instrument feel, not trailer",
+    "sfx": ["key ticks on type beats", "single alert blip on honeypot spring", "soft chime on green check"],
+    "note": "must read clean muted; sound is a layer, not a crutch"
+  }
+}

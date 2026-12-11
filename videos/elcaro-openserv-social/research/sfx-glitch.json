@@ -1,0 +1,13 @@
+{
+  "content_type": "audio/mpeg",
+  "model_id": "eleven_text_to_sound_v2",
+  "duration_seconds": 1.8,
+  "output_format": "mp3_44100_128",
+  "billed_seconds": 2,
+  "audio": {
+    "download_link": "https://sfs.monid.ai/u6q0tXBAFvws2Qfi4uaXAxslWy-1KIPnaqV17GKuN5arDZkoMI6Q3IRcT5yYo1zx4cZqD9YJeCEhecc0Mdb6qfB_9LSxKkAIh4YHex1_dmfIBzzzb2jmfb5Pr35DnRDhB_EAE-T_mEy3FZOHxLnaFyhqsAhegE7qC_vVjdP2BA_71tPwploWlL6TnWgs2S6ekTwzvX4mRIwxC5xoqd4AMFov4moyWtx8h3ZnXHwvA9lB?e=1796997992",
+    "content_type": "audio/mpeg",
+    "link_expires_at": "2026-12-11T14:06:32.000Z",
+    "file_expires_at": "2026-12-18T13:06:30.788Z"
+  }
+}

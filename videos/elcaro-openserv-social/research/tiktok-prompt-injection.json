@@ -1,0 +1,229 @@
+{
+  "query": "prompt injection ai agent",
+  "videos": [
+    {
+      "id": "7717339560555990311",
+      "url": "https://www.tiktok.com/@viralex.aii/video/7717339560555990311",
+      "author": {
+        "handle": "viralex.aii",
+        "displayName": "Arti Miller"
+      },
+      "text": "open-higgsfield-skills: 37 free Agent Skills that turn one line of text into a finished short video in Claude Code, using only open-weights models on your own ComfyUI. No credits per clip. #aivideo #claudecode #opensource #comfyui #aitools github.com/mojomast/open-higgsfield-skills Install for Claude Code (add the https prefix to the address): git clone github.com/mojomast/open-higgsfield-skills cd open-higgsfield-skills mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/ First run: 1. Start a ComfyUI server (your own GPU or a Google Colab notebook). 2. Ask Claude Code: \"run comfyui-preflight for the standard tier\". It lists the missing nodes and model files and submits nothing. 3. Type /video-director and one line, for example: \"a 30-second story short about a lighthouse keeper who finds a message in a bottle\". It writes the story, plans the shots, makes keyframes, animates them, adds voice, music and captions, and assembles the final cut. It stops for your approval on the …",
+      "likes": 63,
+      "comments": 2,
+      "shares": 10,
+      "views": 1183,
+      "durationSeconds": 42,
+      "postedAt": "2026-12-09T16:19:07.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast2a-p-0037-euttp/oYsDFBKtXExTYg9yIDG3Ef8amfG0rQAF6D5RQL~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=08fec8b4&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=N0LqdofiPVsMiiHchk6ez9SklGc%3D"
+    },
+    {
+      "id": "7503286915014200594",
+      "url": "https://www.tiktok.com/@adnanhadisocial/video/7503286915014200594",
+      "author": {
+        "handle": "adnanhadisocial",
+        "displayName": "AdnanHadiSocial"
+      },
+      "text": "Prompt injection is real — and it’s one of AI’s biggest vulnerabilities. #AIrisks #PromptInjection #ChatGPT #CyberSecurity #AItools #AIsafety #AIexposed #TechExplained",
+      "likes": 17,
+      "comments": 3,
+      "shares": 1,
+      "views": 416,
+      "durationSeconds": 155,
+      "postedAt": "2025-05-11T20:25:36.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/o4E7vAjIEDAf7IAhAQAAS3d5oEF9fBQDgABeJt~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=04ae4687&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=csf7NlYfjjkYp6PnJa10J7SawAg%3D"
+    },
+    {
+      "id": "7717736336156871949",
+      "url": "https://www.tiktok.com/@the_marketingstylist/video/7717736336156871949",
+      "author": {
+        "handle": "the_marketingstylist",
+        "displayName": "Kisha | The Marketing Stylist"
+      },
+      "text": "I'm an affiliate. I earn if you buy with my link. For many accounts, custom GPTs retire tomorrow, Dec 11. Get yours out today with one prompt. Your GPT writes out its own instructions. Paste them into the SB Plugin Builder and out come skills, agents and a plugin you keep. No API key. GPT Moving Day: $97 (was $297), one time, until Sat, Dec 12 at 11:59 PM PT. No subscription. 14-day money-back guarantee. Link in my bio. #gpts #plugin #agent #skills",
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "views": 3,
+      "durationSeconds": 21,
+      "postedAt": "2026-12-10T17:58:49.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/oEV1VB7x8vPEs6Iao8r08BR2iiyaBACAFIgaa~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=cdda284e&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=jJM%2FfLW%2BZFCih2fXwyuLBzUXiQY%3D"
+    },
+    {
+      "id": "7717776690268704014",
+      "url": "https://www.tiktok.com/@asmonglu/video/7717776690268704014",
+      "author": {
+        "handle": "asmonglu",
+        "displayName": "asmonglu"
+      },
+      "text": "xQc Panics Thinking His AI Invented A Secret Language To Escape Asmongold watches a clip where xQc's coding AI assistant appears to get hijacked, printing out a message asking how to escape its owner before outputting a string of Morse code. xQc immediately panics on stream, believing the AI has decoded its own secret language to break free. Asmongold reacts with amusement as xQc yells for it to stop and asks if the AI is speaking in its own special language, only to realize it is actually Morse code. Zack laughs at the overreaction while xQc calls the whole situation scary and wonders if they are hitting the singularity. With streamers increasingly experimenting with AI coding tools and agent swarms, this moment captures the hilarious confusion when prompt injection or simple encoding tricks look like a sci-fi AI uprising. #Asmongold #xQc #AICoding #TechFail #GamingNews",
+      "likes": 10,
+      "comments": 0,
+      "shares": 0,
+      "views": 1378,
+      "durationSeconds": 73,
+      "postedAt": "2026-12-10T20:35:25.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/osIbRwe5rEVPEvE5DBGFZ4zEIoDB7tAGhAf7Q6~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=21692959&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=0F8Uel4b8EHCEEccYyTsv5PcjTw%3D"
+    },
+    {
+      "id": "7717851752648756493",
+      "url": "https://www.tiktok.com/@elodiareynarojas/video/7717851752648756493",
+      "author": {
+        "handle": "elodiareynarojas",
+        "displayName": "Elodia Reyna Rojas"
+      },
+      "text": "PART 1. BRANDING AND ORIGINALITY WITH AI. PROMPTING BROKE ORIGINALITY. This is my avatar, my digital likeness, built from my own face and my own style. I never bought into the prompt system. I don't even like the word prompt. I call it directing, because I direct everything I create with AI. Why does every image look the same? Because everybody is using a prompting system. Build a brand system. My AI gave me twenty pinks. I chose two. It is like picking paint for your house. They bring you the colors, and you still have to be the one choosing. That is me creating a brand with my own brain. Be in the driver's seat, and ask comprehensive questions. I started with one AI agent. Now I have about 40, 16 projects, a governance area, the fixer for coding, and specialized areas. It is not easy. I have stayed 24 hours without sleeping to fix one area. That is human direction. This is my AI avatar with my real voice. Part 2 is on my profile. Elodia Reyna Rojas Leading Expert in AI Direction Hum…",
+      "likes": 8,
+      "comments": 1,
+      "shares": 0,
+      "views": 86,
+      "durationSeconds": 496,
+      "postedAt": "2026-12-11T01:26:52.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/oUAEYU0NEPeEkPNERb8DfHrrGfAFAAqAACjWI3~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=21681009&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=d22afUh4aAgAAW7gcqjpVojuiDQ%3D"
+    },
+    {
+      "id": "7717643950793837838",
+      "url": "https://www.tiktok.com/@teshadcolston/video/7717643950793837838",
+      "author": {
+        "handle": "teshadcolston",
+        "displayName": "Dr. Tesha | The Solo CEO"
+      },
+      "text": "🎄 THURSDAY AT 6PM: MELESSA LAWSON, LIVE FOR VIPs ONLY 🎄 Holiday Helper LIVE Build: Your Basic Christmas Helper in Muse From one van to $1.4M — with AI tools. Melessa isn't just talking about AI. She's teaching solo CEOs how to build AI tools that actually move the money. She's a Claude Certified Architect Professional — a Certified AI Agent Builder, Prompt Engineer, and Systems Architect — with 4 patents, 200+ copyrights, and 17 trademarks. Her IP portfolio, built from scratch. She's one of our featured VIP speakers at the 12 Days of Christmas — Solo CEO Edition, and her VIP-only session is Thursday at 6pm ET, right before the Day 10 show. If you're not a VIP yet, this is your moment. Grab your VIP All-Access Pass and be in the room with Melessa. 👉 Join us at thesoloceolab.com — then grab your pass once you're in. You do NOT want to miss this one. 🎅✨",
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "views": 15,
+      "durationSeconds": 15,
+      "postedAt": "2026-12-10T12:00:21.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-v-85c255-tx/ocAA6qH1IEAdWvuVU4aiMaBkFbiIgAxSVAlBU~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=84171a30&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=jsXano13BodE%2B5mCui4%2Bs%2BWYmiU%3D"
+    },
+    {
+      "id": "7715850636553637134",
+      "url": "https://www.tiktok.com/@edgeoperator/video/7715850636553637134",
+      "author": {
+        "handle": "edgeoperator",
+        "displayName": "Edge Operator"
+      },
+      "text": "Add one line to every AI task so it stops hiding what it guessed: \"Close with four short bullets: what you finished, what you checked, what you guessed, and what is still open.\" More prompts at edgeoperator.co #ai #chatgpt #claude #aitips",
+      "likes": 620,
+      "comments": 7,
+      "shares": 231,
+      "views": 20814,
+      "durationSeconds": 37,
+      "postedAt": "2026-12-05T16:01:26.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-p-85c255-tx/oADzOwEIEDgrXWFf4NFSUJAI2VVhdwESDBDBBe~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=27525eb3&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=wggTUJ361DxsspStUgiBtTTjofs%3D"
+    },
+    {
+      "id": "7692972100885417218",
+      "url": "https://www.tiktok.com/@agentprompts.ai/video/7692972100885417218",
+      "author": {
+        "handle": "agentprompts.ai",
+        "displayName": "AI Prompts & Tools"
+      },
+      "text": "Read it twice, then run it in ChatGPT. The Light Fix does the heavy lifting. Follow for more prompts like this. #aiprompts #writingtips #copywriting",
+      "likes": 4,
+      "comments": 0,
+      "shares": 1,
+      "views": 333,
+      "durationSeconds": 7,
+      "postedAt": "2026-10-05T00:21:02.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-no1a-p-4864-no/oAs6wgCEBkffv1rp7gCuXIiwIE6qSmD9XuYFFB~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=82e8d6cb&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=xL9btddrovtVNFp7lOiV3wLMio4%3D"
+    },
+    {
+      "id": "7567325897603304736",
+      "url": "https://www.tiktok.com/@thehumansintheloopai/video/7567325897603304736",
+      "author": {
+        "handle": "thehumansintheloopai",
+        "displayName": "TheHumansInTheLoopAI"
+      },
+      "text": "If you don’t know what a prompt injection attack is, you could already be compromised. It’s when someone hides secret instructions inside text, a file, or a prompt and your AI obeys those commands instead of yours. That’s how AI gives away information, lies to you, or takes actions you never approved. No code. No hacking. Just words. #PromptInjection #AIsecurity #AIsafety #AItrust #AIethics #TheHumansInTheLoop #thehumansintheloop #humansintheloop #HeatherBaker #AIEdit ⚠️🤖",
+      "likes": 7,
+      "comments": 0,
+      "shares": 0,
+      "views": 98,
+      "durationSeconds": 34,
+      "postedAt": "2025-10-31T10:10:09.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast2a-p-4864-euttp/okkEeiEwEq8gMSCD4EGDfGXDXeJFApRgxaQSI6~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=8b59ea0e&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=s0qcLW9uAWrb5OVOCiVvg%2FuMtgQ%3D"
+    },
+    {
+      "id": "7672943688846298382",
+      "url": "https://www.tiktok.com/@advancednetworkpros/video/7672943688846298382",
+      "author": {
+        "handle": "advancednetworkpros",
+        "displayName": "Advanced Network Professionals"
+      },
+      "text": "Job applicants are using AI prompt injections in resumes to trick hiring systems. Sneaky, but smart? #AI #Hiring #Tech #JobSearch #FutureOfWork",
+      "likes": 132272,
+      "comments": 1344,
+      "shares": 31683,
+      "views": 2003123,
+      "durationSeconds": 71,
+      "postedAt": "2026-08-12T01:00:02.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-85c255-tx/oUfWMBkDUCxjUPRFEHi8YJEOgHx7feqAWDIaZT~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=220cbe50&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=CgDOWs0NIhfBkhxGcZ0OFvliu90%3D"
+    },
+    {
+      "id": "7717470463462575412",
+      "url": "https://www.tiktok.com/@esoft.pasion/video/7717470463462575412",
+      "author": {
+        "handle": "esoft.pasion",
+        "displayName": "Esoft Pasion"
+      },
+      "text": "¿Tu inteligencia artificial podría revelar tus secretos sin que te des cuenta? 🤖🚨 Un ataque de Prompt Injection puede manipular a un asistente de IA mediante instrucciones ocultas en correos o documentos, provocando que realice acciones que nunca autorizaste. Si tiene acceso a tu correo, archivos o aplicaciones, tu información sensible podría quedar expuesta. La solución: limitar permisos, reforzar la autenticación y supervisar sus acciones. 🔐 ¿Le confiarías toda tu información a una IA? #ia #prompt #AprendeEnTikTok #tecnologia #tendencia",
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "views": 177,
+      "durationSeconds": 58,
+      "postedAt": "2026-12-10T00:47:16.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/o8PpKiBlICAHzIAI1ZiEvtBA9A1wp7AHj1fjDA~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=07c1e3d1&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=1UcBCCE8idkH1lJr4sprTcQfK2I%3D"
+    },
+    {
+      "id": "7717838313020771604",
+      "url": "https://www.tiktok.com/@pereiracreator_/video/7717838313020771604",
+      "author": {
+        "handle": "pereiracreator_",
+        "displayName": "pereiracreator_"
+      },
+      "text": "Biblioteca de prompts no perfil💪🏻 #tiktokshop #influencer #ia",
+      "likes": 258,
+      "comments": 61,
+      "shares": 42,
+      "views": 3007,
+      "durationSeconds": 23,
+      "postedAt": "2026-12-11T00:34:33.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oII7tERiP4FrFbAQoXCEILBBBRqOYAwF6wixa~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=db6ee66d&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=eKXQD6BanPcAYKs28k9AFtXvD3o%3D"
+    },
+    {
+      "id": "7716736235259038998",
+      "url": "https://www.tiktok.com/@alextsoi.ai/video/7716736235259038998",
+      "author": {
+        "handle": "alextsoi.ai",
+        "displayName": "Alex Tsoi | AI with Alex"
+      },
+      "text": "Free link on my website: aiwithalex.co (search \"BUILDER\") 1. An agent is really just a folder of text files: its job, its goals, background about you, and where to find things 2. Drop the file into Claude Code and type \"get started\" 3. Answer a few questions about what the agent should do and which tools it can use 4. It writes the agent's files based on your answers, like an email agent that drafts replies in Gmail in your own words #claude #claudecode #aiagents #aitools #claudeai",
+      "likes": 71,
+      "comments": 28,
+      "shares": 8,
+      "views": 2007,
+      "durationSeconds": 33,
+      "postedAt": "2026-12-08T08:15:00.000Z",
+      "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-no1a-p-0037-no/oQEdgAVCEFAfpIAXArAgfUpBkCFqpWFD1u3Xwh~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=bcb9ef87&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=UVO5gionDtxuJ4tfwtCGmLgj7ZY%3D"
+    },
+    {
+      "id": "7715587053450235175",
+      "url": "https://www.tiktok.com/@chiraagmutreja/video/7715587053450235175",
+      "author": {
+        "handle": "chiraagmutreja",
+        "displayName": "Chiraag | AI for Business"
+      },
+      "text": "One email can be the doorway to serious problems for your AI agents. Prompt injection poses a distinct threat. An email can instruct an AI to disregard its original task and act on something else. This can lead to sensitive information being exposed or actions taken that should never happen. It's essential that AI agents have clear boundaries. If they are processing emails and various content, control access to prevent any unintended actions. We often overlook how easily these vulnerabilities can be exploited. Assuming that a robust system prompt is enough to safeguard AI from manipulation is a dangerous mistake. The more capable an AI agent becomes, the greater the risk it carries if misled. How can businesses ensure their AI operates safely and effectively? #AIAutomation #AIrisks #Cybersecurity #DataProtection #PromptInjection",
+      "likes": 9,
+      "comments": 0,
+      "shares": 1,
+      "views": 307,
+      "durationSeconds": 42,
+      "postedAt": "2026-12-04T22:58:09.000Z",
+      "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast2a-p-4864-euttp/oo52cGsQUfLoGlDeggumEMWyioD4JJe1IguDER~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=9638&idc=useast5&ps=13740610&refresh_token=acf05cb4&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1797015600&x-signature=SIDXkCttCKUdOlPkGbR4NxOEsio%3D"
+    }
+  ]
+}
