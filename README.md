@@ -88,7 +88,8 @@ Runbook: [`docs/tangem-build-night.md`](docs/tangem-build-night.md).
 > [`contextmax/README.md`](contextmax/README.md) ·
 > [judge guide](contextmax/JUDGES.md) · [case file](contextmax/case/case.md) ·
 > [benchmark](contextmax/BENCHMARK.md) ·
-> [dashboard](https://elcaro.trustfall.xyz/contextmax/).
+> [dashboard](https://elcaro.trustfall.xyz/contextmax/) ·
+> [judged snapshot](https://github.com/udirobert/elcaro/tree/contextmax-entry-2026-12-11).
 
 ---
 
