@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { trackFunnel } from "@/lib/analytics";
+import { KEYS_STORAGE_KEY } from "@/lib/key-store";
 
 /**
  * Self-service Elcaro key management (contract C2 surface).
@@ -27,7 +28,7 @@ interface KeyStatus {
   usage_30d: { requests: number; partsScanned: number; chargeUsdc: string } | null;
 }
 
-const LS_KEY = "elcaro_keys_v1";
+const LS_KEY = KEYS_STORAGE_KEY;
 
 /**
  * The continuation a new key deserves: the same scan a first-time caller

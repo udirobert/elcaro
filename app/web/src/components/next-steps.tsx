@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import Link from "next/link";
+import { VerdictKeyCta } from "@/components/verdict-key-cta";
 import type { RiskLevel, ScanResponse } from "@/lib/types";
 import { encodeVerdict } from "@/lib/share";
 import { buildVerdictReport, type ReportLabel } from "@/lib/report";
@@ -205,14 +205,8 @@ export function NextSteps({ result, content }: NextStepsProps) {
         </ul>
       </div>
 
-      {/* The path from alarm to protection — contextual, only when it matters */}
-      <Link
-        href="/integrate"
-        className="group inline-flex items-center gap-2 text-sm font-semibold text-violet hover:text-violet/80 transition-colors"
-      >
-        Don&apos;t just detect this — block it in your agent
-        <span className="transition-transform group-hover:translate-x-0.5">→</span>
-      </Link>
+      {/* The path from alarm to protection — mint at the moment of intent */}
+      <VerdictKeyCta quarantined={quarantined} />
 
       {/* Share — the verdict travels; the content travels with it (disclosed) */}
       <div className="pt-1 border-t border-border">
