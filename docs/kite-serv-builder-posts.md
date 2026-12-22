@@ -38,10 +38,14 @@ Links to include in a reply if needed:
 - Repo: <https://github.com/udirobert/elcaro>
 - x402 scan lane: `POST /api/x402/scan` ($0.01 USDC, Base mainnet + Sepolia)
 
-## Next cadence posts (through Feb 2027)
+## Next cadence (January–February 2027)
 
-Each post: stack line + what shipped since the last post + a SERV Graph
-screenshot, tagging `@openservai` and `@GoKiteAI`.
+- **Every 2 weeks:** one X post with the stack line, what shipped since the last
+  post, and a SERV Graph screenshot, tagging `@openservai` and `@GoKiteAI`
+  (account: `@trustfallxyz`).
+- **Each month:** at least one meaningful merge into `main` from a real GitHub
+  account, and OpenServ's monthly claim form by 23:59 UTC on the last day.
+- **Watch:** Electric Capital PR #3277 must merge for work to count.
 
 
 ## December claim — **submitted 2026-12-22**
