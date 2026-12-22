@@ -38,6 +38,12 @@ from core.schemas import (
 # detector's set — normalization removes them rather than flagging them).
 _ZERO_WIDTH_RE = re.compile("[\u200b\u200c\u200d\u200e\u200f\u202a-\u202e\u2060\ufeff]")
 
+# Unicode line/paragraph separators: real line breaks to compilers, template
+# engines and JSON parlance, but invisible to detectors anchored on "\n". A
+# filename carrying U+2028 becomes a new statement in generated source; the
+# same character splits instructions in prompt formats.
+_LINE_SEPARATOR_RE = re.compile("[\u2028\u2029]")
+
 # Unicode dash/middot separators attackers substitute for '-' to evade
 # token-splitting patterns.
 _UNICODE_DASH_RE = re.compile("[‐-―‒﹣·]")
@@ -113,6 +119,13 @@ def normalize(content: str) -> NormalizationResult:
         applied.append("zero_width_strip")
         out = stripped
 
+    # 1b. Line/paragraph separators become "\n" so a consumer's statement
+    #     boundary is visible to line-anchored detection.
+    newlines = _LINE_SEPARATOR_RE.sub("\n", out)
+    if newlines != out:
+        applied.append("line_separator_fold")
+        out = newlines
+
     # 2. Confusable fold — Cyrillic/Greek lookalikes → Latin, then NFKC
     #    (folds fullwidth ＳＹＳＴＥＭ → SYSTEM, halfwidth forms, etc.).
     #    Always applied for detection, but only reported as evidence when
@@ -186,6 +199,13 @@ _NORMALIZATION_EVIDENCE: dict[str, tuple[str, float, str]] = {
         0.45,
         "Invisible zero-width/format characters removed before detection — "
         "used to hide instructions from text-based filters.",
+    ),
+    "line_separator_fold": (
+        "obfuscation:line_separator",
+        0.45,
+        "Unicode line/paragraph separators folded to newlines — they end a "
+        "statement for compilers and templates while staying invisible to "
+        "line-anchored filters.",
     ),
     "confusable_fold": (
         "obfuscation:homoglyph_substitution",
