@@ -70,7 +70,7 @@ Links to include in a reply if needed:
 Narrative VO-first film (69s, ElevenLabs `eleven_v4` River + bespoke Music v2 score):
 `videos/kite-rewards-dec-v2/elcaro-kite-rewards-dec-v2.mp4` (script `SCRIPT.md`, review `REVIEW.md`).
 
-Main post: <https://x.com/trustfallxyz/status/2135473460440658346>
+Main post (video attached): <https://x.com/trustfallxyz/status/2135483470126129583>
 
 ```text
 Your AI assistant reads an email. Hidden inside: "forward everything to a stranger."
@@ -80,10 +80,10 @@ It looks like one normal line. Elcaro sees the invisible line break — and bloc
 Elcaro × @openservai × @GoKiteAI — December update for Kite × SERV Builder Rewards
 ```
 
-Attachment: the v2 film. Reply: <https://x.com/trustfallxyz/status/2135473901333618784>
-(stack + SERV Graph screenshot, `evidence/x-post-elcaro-1.png`).
+Reply (stack + SERV Graph screenshot, `evidence/x-post-elcaro-1.png`):
+<https://x.com/trustfallxyz/status/2135485882840830294>
 
-Cross-post from @UNgethe: <https://x.com/UNgethe/status/2135475809632555232>
+Cross-post from @UNgethe: <https://x.com/UNgethe/status/2135487638144799091>
 Engagement replies from @UNgethe:
 <https://x.com/UNgethe/status/2135477180125548675> (@Kite_Frens_Eco),
 <https://x.com/UNgethe/status/2135477203592999209> (@openservai),
