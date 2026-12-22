@@ -81,27 +81,43 @@ partner or clear differentiation.
   [openserv-dolphin-launch.md](openserv-dolphin-launch.md) — quickstart truth,
   homepage alignment, gateway entry point, production smoke test.
 
-## Kite × SERV Builder Rewards — **deferred to January, not entered for Dec**
+## Kite × SERV Builder Rewards — **entered for December (2026-12-22)**
 
-- **Program:** monthly USDC rewards (5/month, 15 streak, 100 best improvement)
-  for repos that use both a SERV Graph and Kite infrastructure (Kite Passport
-  or x402), register in Electric Capital's `open-dev-data`, keep a meaningful
-  monthly merge into `main`, and post biweekly X updates tagging `@openservai`
-  and `@GoKiteAI`.
-- **Fit (2026-12-11):** Elcaro has two live SERV graphs and a live x402-paid
-  scan endpoint (`app/web/src/app/api/x402/scan/route.ts`, $0.01 USDC on Base
-  mainnet + Sepolia), but no Kite Passport integration and no Electric Capital
-  registration. The remaining work is registration, monthly merges, and posts —
-  not engineering. Confirm whether a generic x402 endpoint satisfies the rules'
-  "Kite Passport or x402" before registering.
-- **CLI state (2026-12-11):** the earlier blocker is gone — `kpass health`
-  reports the prod backend healthy. The CLI (6.13.10) is installed but not
-  signed in and no agent is registered. Sign-in is an owner action; once done,
-  `session execute` against `/api/x402/scan` exercises the Passport → x402 path.
-- **Decision:** defer. It sits in the cheap opportunistic-maintenance category;
-  the December priority order is conversion, then onboarding measurement, then
-  external paid usage. Revisit in January as part of the external-paid-usage
-  workstream, where the same x402 endpoint would serve both goals at once.
+- **Program:** [Kite × SERV Builder Rewards](https://gokite.community/online/kite-serv-builder-rewards-2026-12)
+  (December 2026–February 2027): monthly USDC rewards (5/month, 15 streak,
+  100 best improvement, 50 runner-up) for public licensed repos that use both a
+  SERV Graph and Kite infrastructure (Kite Passport or x402), register in
+  Electric Capital's `open-dev-data` under KiteAI, keep a meaningful monthly
+  merge into `main` from a real GitHub account, post biweekly X updates with
+  the stack and a SERV Graph screenshot tagging `@openservai` and `@GoKiteAI`,
+  and submit OpenServ's month-end claim form.
+- **Fit:** Elcaro has two live SERV graphs (`Elcaro IPI Detection Shard v3`,
+  `Elcaro Incident Autopsy Shard`) and a live x402-paid scan endpoint
+  (`app/web/src/app/api/x402/scan/route.ts`, $0.01 USDC on Base mainnet +
+  Sepolia). Public MIT-licensed repo (`udirobert/elcaro`). The remaining work
+  is registration, monthly merges, and posts — not engineering.
+- **Decision (2026-12-22):** enter for December, reversing the 2026-12-11
+  deferral. The registration and merge are cheap; the biweekly X posts and
+  month-end claim are the owner cadence.
+- **Electric Capital registration:** PR
+  <https://github.com/electric-capital/open-dev-data/pull/3277> adds
+  `repadd KiteAI https://github.com/udirobert/elcaro`. The repo was already
+  listed under Ethereum (2026-10-27); work counts only after this PR merges.
+- **December merge:** PR <https://github.com/udirobert/elcaro/pull/22> —
+  Unicode line/paragraph separator folding in `core/normalize.py` (+ unit
+  tests) and the hash-linked evidence journal / replay verifier
+  (`redteam/evidence.py`, `redteam/replay.py`, + tests). Merge into `main` to
+  count for December.
+- **Owner cadence / remaining:** merge PR #22; post the biweekly X update
+  (stack + SERV Graph screenshot, tagging `@openservai` and `@GoKiteAI`);
+  submit OpenServ's monthly claim form by 2026-12-31 23:59 UTC. Confirm with
+  OpenServ whether a generic x402 endpoint satisfies the rules' "Kite Passport
+  or x402" (no Kite Passport integration yet; `kpass` CLI installed, not
+  signed in).
+- **CLI state (2026-12-11):** `kpass health` reports the prod backend healthy.
+  The CLI (6.13.10) is installed but not signed in and no agent is registered.
+  Sign-in is an owner action; once done, `session execute` against
+  `/api/x402/scan` exercises the Passport → x402 path.
 
 ## Hermes Agent Plugin Hackathon (Nous Research) — Nov 5–11, 2026
 
