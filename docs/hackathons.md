@@ -102,15 +102,16 @@ partner or clear differentiation.
 - **Electric Capital registration:** PR
   <https://github.com/electric-capital/open-dev-data/pull/3277> adds
   `repadd KiteAI https://github.com/udirobert/elcaro`. The repo was already
-  listed under Ethereum (2026-10-27); work counts only after this PR merges.
+  listed under Ethereum (2026-10-27); open, awaiting maintainers (2026-12-22) —
+  work counts only after this PR merges.
 - **December merge:** PR <https://github.com/udirobert/elcaro/pull/22> —
   Unicode line/paragraph separator folding in `core/normalize.py` (+ unit
   tests) and the hash-linked evidence journal / replay verifier
-  (`redteam/evidence.py`, `redteam/replay.py`, + tests). Merge into `main` to
-  count for December.
-- **Owner cadence / remaining:** merge PR #22; post the biweekly X update
-  (stack + SERV Graph screenshot, tagging `@openservai` and `@GoKiteAI`);
-  submit OpenServ's monthly claim form by 2026-12-31 23:59 UTC. Confirm with
+  (`redteam/evidence.py`, `redteam/replay.py`, + tests). **Merged 2026-12-22**
+  (merge commit `2cec19f`).
+- **Owner cadence / remaining:** post the biweekly X update (stack + SERV
+  Graph screenshot, tagging `@openservai` and `@GoKiteAI`); submit OpenServ's
+  monthly claim form by 2026-12-31 23:59 UTC. Confirm with
   OpenServ whether a generic x402 endpoint satisfies the rules' "Kite Passport
   or x402" (no Kite Passport integration yet; `kpass` CLI installed, not
   signed in).
