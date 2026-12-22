@@ -81,7 +81,7 @@ partner or clear differentiation.
   [openserv-dolphin-launch.md](openserv-dolphin-launch.md) — quickstart truth,
   homepage alignment, gateway entry point, production smoke test.
 
-## Kite × SERV Builder Rewards — **entered for December (2026-12-22)**
+## Kite × SERV Builder Rewards — **entered; December claim submitted (2026-12-22)**
 
 - **Program:** [Kite × SERV Builder Rewards](https://gokite.community/online/kite-serv-builder-rewards-2026-12)
   (December 2026–February 2027): monthly USDC rewards (5/month, 15 streak,
@@ -109,12 +109,23 @@ partner or clear differentiation.
   tests) and the hash-linked evidence journal / replay verifier
   (`redteam/evidence.py`, `redteam/replay.py`, + tests). **Merged 2026-12-22**
   (merge commit `2cec19f`).
-- **Owner cadence / remaining:** post the biweekly X update (stack + SERV
-  Graph screenshot, tagging `@openservai` and `@GoKiteAI`); submit OpenServ's
-  monthly claim form by 2026-12-31 23:59 UTC. Confirm with
-  OpenServ whether a generic x402 endpoint satisfies the rules' "Kite Passport
-  or x402" (no Kite Passport integration yet; `kpass` CLI installed, not
-  signed in).
+- **December posts:** [main](https://x.com/trustfallxyz/status/2135416825445838947)
+  + [thread reply](https://x.com/trustfallxyz/status/2135417358118465572)
+  posted 2026-12-22 as @trustfallxyz (stack + SERV Graph screenshots, tagging
+  `@openservai` and `@GoKiteAI`). Copy, links and visual cards:
+  [kite-serv-builder-posts.md](kite-serv-builder-posts.md).
+- **December claim:** submitted 2026-12-22 via OpenServ's monthly Typeform —
+  December 2026, Kite usage "x402 payments", EC PR #3277 marked "Not yet,
+  it's still open", Best Improvement yes, payout wallet
+  `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40`. Review days 1–5 of January
+  2027; payout/winners by the 10th.
+- **Next cadence (January–February 2027):** one meaningful merge into `main`
+  per month, a progress post on X every 2 weeks (stack + SERV Graph screenshot,
+  tagging `@openservai` and `@GoKiteAI`), and the month-end claim form. Watch
+  for the Electric Capital PR to merge — December work counts only after it
+  lands. Still open: confirm with OpenServ whether a generic x402 endpoint
+  satisfies the rules' "Kite Passport or x402" (no Kite Passport integration
+  yet; `kpass` CLI installed, not signed in).
 - **CLI state (2026-12-11):** `kpass health` reports the prod backend healthy.
   The CLI (6.13.10) is installed but not signed in and no agent is registered.
   Sign-in is an owner action; once done, `session execute` against
