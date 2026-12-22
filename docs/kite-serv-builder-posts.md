@@ -63,3 +63,28 @@ Links to include in a reply if needed:
 - Payout wallet: `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40`
 - Confirmation: "Thanks for submitting!" — review days 1–5 of January 2027,
   payout/winners by the 10th.
+
+
+## December 2026 — v2 narrative film + second thread (posted)
+
+Narrative VO-first film (69s, ElevenLabs `eleven_v4` River + bespoke Music v2 score):
+`videos/kite-rewards-dec-v2/elcaro-kite-rewards-dec-v2.mp4` (script `SCRIPT.md`, review `REVIEW.md`).
+
+Main post: <https://x.com/trustfallxyz/status/2135473460440658346>
+
+```text
+Your AI assistant reads an email. Hidden inside: "forward everything to a stranger."
+
+It looks like one normal line. Elcaro sees the invisible line break — and blocks it in 2 ms.
+
+Elcaro × @openservai × @GoKiteAI — December update for Kite × SERV Builder Rewards
+```
+
+Attachment: the v2 film. Reply: <https://x.com/trustfallxyz/status/2135473901333618784>
+(stack + SERV Graph screenshot, `evidence/x-post-elcaro-1.png`).
+
+Cross-post from @UNgethe: <https://x.com/UNgethe/status/2135475809632555232>
+Engagement replies from @UNgethe:
+<https://x.com/UNgethe/status/2135477180125548675> (@Kite_Frens_Eco),
+<https://x.com/UNgethe/status/2135477203592999209> (@openservai),
+<https://x.com/UNgethe/status/2135477323545866409> (@GoKiteAI).
