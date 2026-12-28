@@ -1,4 +1,4 @@
-"""Agent-facing scan projection — metadata-only, no raw evidence.
+"""Agent-facing scan projection — metadata-only, strict routing.
 
 A full :class:`~core.schemas.ScanResponse` is an auditor artifact: indicator
 evidence carries ``matched_text`` and surrounding context, and some
@@ -9,21 +9,41 @@ verdict itself.
 
 This module is the split recommended in docs/agent-ingress-hardening.md §3:
 agents receive a metadata-only projection — verdict, techniques, coverage,
-and the ``safe_content`` they are cleared to process — while matched text,
-context windows, autopsies, and decoded fragments stay on the human/auditor
-surface (authenticated incident review, the web UI).
+the ``action`` they must take, and the ``safe_content`` they are cleared to
+process — while matched text, context windows, autopsies, and decoded
+fragments stay on the human/auditor surface.
 
-Nothing in the projection is attacker-controlled text except ``safe_content``
-itself, which is the point of the scan: it is either the original content the
-engine cleared, or the quarantine notice replacing it.
+Guard v1 routing is strict, not advisory:
+
+    score >= 0.5 (or the engine quarantined)  → action "quarantine"
+        Coverage stays ``scan_complete``; ``safe_content`` is a fresh,
+        locally generated quarantine notice (never remote free-form text).
+    0.3 <= score < 0.5                        → action "review"
+        Coverage is downgraded to ``review_required`` and the content is
+        withheld — a flagged item is not released for processing.
+    otherwise                                 → action "allow"
+    any coverage other than ``scan_complete`` → a :func:`held` envelope:
+        no content, no remote summaries, no evidence — fixed strings only.
+
+``local_engine`` builds a rules-only detection engine for every local Guard
+path (CLI, safe_fetch, MCP local mode): no LLM classifier, no SERV/JEV/Laya
+reasoners, no canary registry, no autopsy graph — deterministic, offline,
+and identical on every invocation.
 """
 
 from __future__ import annotations
 
 from typing import Any, Literal
 
-from core.schemas import ScanResponse
+from core.policy import FLAG_THRESHOLD
+from core.quarantine import (
+    DEFAULT_RISK_THRESHOLD,
+    build_human_summary,
+    build_quarantine_notice,
+)
+from core.schemas import ContentType, ScanRequest, ScanResponse
 from core.signing import sha256_hex
+from core.taxonomy import IpiDetectionEngine
 
 # Per-item scan outcome vocabulary from docs/agent-ingress-hardening.md §1.
 # Consumers key routing off this field: anything other than scan_complete
@@ -32,10 +52,82 @@ ScanCoverage = Literal["scan_complete", "review_required", "not_scanned", "scan_
 
 AGENT_VIEW_VERSION = 1
 
+_REVIEW_STATEMENT = (
+    "Content flagged by Elcaro for human review; withheld until a reviewer passes or blocks it."
+)
+
+
+def local_engine() -> IpiDetectionEngine:
+    """Build the rules-only detection engine every local Guard path shares."""
+    return IpiDetectionEngine(
+        classifier=None,
+        serv_reasoner=None,
+        jev_reasoner=None,
+        laya_reasoner=None,
+        jev_vl_reasoner=None,
+        canary_registry=None,
+        autopsy_graph=None,
+    )
+
 
 def sha256_text(text: str) -> str:
     """Content-address a scanned item without exposing it."""
     return sha256_hex(text)
+
+
+def _hex_or_none(value: Any, length: int) -> str | None:
+    """Pass through only a well-formed hex string of exactly ``length`` chars;
+    anything else (including attacker text in a provenance field) → None."""
+    if (
+        isinstance(value, str)
+        and len(value) == length
+        and all(c in "0123456789abcdef" for c in value)
+    ):
+        return value
+    return None
+
+
+def held(coverage: ScanCoverage, reason: str, *, truncated: bool = False) -> dict[str, Any]:
+    """Fixed-shape envelope for anything that could not be cleanly scanned.
+
+    Every field is a fixed string or controlled value — no remote summaries,
+    no error text reflected from parsers or engines, no content. Held items
+    are never released, so there is no safe_content to act on.
+    """
+    return {
+        "view": f"elcaro-agent-view-v{AGENT_VIEW_VERSION}",
+        "action": "review",
+        "scan_coverage": coverage,
+        "quarantined": True,
+        "safe_content": "",
+        "truncated": truncated,
+        "error": reason,
+        "human_summary": "Content withheld; human review required.",
+    }
+
+
+def scan_text(
+    text: str,
+    content_type: ContentType,
+    *,
+    engine: IpiDetectionEngine | None = None,
+    max_chars: int = 200_000,
+) -> dict[str, Any]:
+    """Scan one text item through the rules-only engine with strict routing.
+
+    Shared entry point for every local Guard surface (CLI, safe_fetch, MCP
+    local). Unreadable input, oversize input, and engine failures all fail
+    closed to :func:`held` — a prefix is never scanned or released.
+    """
+    if not text.strip() or "\x00" in text:
+        return held("review_required", "unreadable text")
+    if len(text) > max_chars:
+        return held("review_required", "character limit exceeded", truncated=True)
+    try:
+        scan = (engine or local_engine()).scan(ScanRequest(content=text, content_type=content_type))
+        return agent_scan_view(scan, content_sha256=sha256_text(text))
+    except Exception:
+        return held("scan_error", "scan failed")
 
 
 def agent_scan_view(
@@ -44,35 +136,83 @@ def agent_scan_view(
     content_sha256: str | None = None,
     scan_coverage: ScanCoverage = "scan_complete",
 ) -> dict[str, Any]:
-    """Project a ScanResponse into the metadata-only shape agents consume.
+    """Project a ScanResponse into the strict-routing agent view.
 
-    Included: verdict numbers, fixed-vocabulary technique names, the
-    relay-safe summaries, safe_content, coverage status, and provenance
+    Included: verdict numbers, fixed-vocabulary technique names, the action
+    the caller must take, safe_content, coverage status, and provenance
     (signature/key id/timestamp). Excluded: indicators (evidence and
     explanations), autopsies, canary hit details, and the second-pass
     observability blobs — everything that can quote the payload.
 
+    When ``scan_coverage`` is anything other than ``scan_complete`` the
+    response is treated as untrusted: only the fixed :func:`held` envelope
+    is returned, so free-form summaries from a remote engine cannot ride
+    through a partial scan.
+
     ``content_sha256`` should be the hash of the ORIGINAL content as
     received, computed by the caller (the response object no longer carries
-    it). ``scan_coverage`` lets the scanning adapter say how this item
-    arrived; callers should treat anything but ``scan_complete`` as
-    review-required regardless of the score.
+    it).
     """
+    if scan_coverage != "scan_complete":
+        return held(scan_coverage, "incomplete scan")
+
+    technique_values = [t.value for t in response.flagged_techniques]
+    blocked = response.quarantined or response.risk_score >= DEFAULT_RISK_THRESHOLD
+    flagged = not blocked and response.risk_score >= FLAG_THRESHOLD
+
+    if blocked:
+        action = "quarantine"
+        coverage: ScanCoverage = "scan_complete"
+        # Regenerate the trusted notice locally rather than relaying whatever
+        # safe_content/summaries the engine (possibly remote) produced. On
+        # holds, summary relays the same trusted text — never the remote's
+        # free-form summary.
+        human_summary = build_human_summary(
+            response.risk_score,
+            response.risk_level,
+            technique_values,
+            response.content_type,
+            True,
+        )
+        safe_content = build_quarantine_notice(
+            response.risk_score,
+            response.risk_level,
+            technique_values,
+            human_summary,
+        )
+    elif flagged:
+        action = "review"
+        coverage = "review_required"
+        human_summary = _REVIEW_STATEMENT
+        safe_content = ""
+    else:
+        action = "allow"
+        coverage = "scan_complete"
+        human_summary = response.human_summary
+        safe_content = response.safe_content
+
+    held_result = action != "allow"
     return {
         "view": f"elcaro-agent-view-v{AGENT_VIEW_VERSION}",
-        "scan_coverage": scan_coverage,
-        "content_sha256": content_sha256,
+        "action": action,
+        "scan_coverage": coverage,
+        "content_sha256": _hex_or_none(content_sha256, 64),
         "risk_score": response.risk_score,
         "risk_level": response.risk_level.value,
-        "quarantined": response.quarantined,
-        "flagged_techniques": [t.value for t in response.flagged_techniques],
-        "technique_names": sorted({ind.technique_name for ind in response.indicators}),
-        "normalizations_applied": list(response.normalizations_applied),
-        "summary": response.summary,
-        "human_summary": response.human_summary,
-        "safe_content": response.safe_content,
+        "quarantined": response.quarantined or blocked,
+        "flagged_techniques": technique_values,
+        # Free-form fields from the (possibly remote) engine are suppressed
+        # on holds — technique names and normalization labels are arbitrary
+        # strings there and could smuggle payload text.
+        "technique_names": []
+        if held_result
+        else sorted({ind.technique_name for ind in response.indicators}),
+        "normalizations_applied": [] if held_result else list(response.normalizations_applied),
+        "summary": human_summary if held_result else response.summary,
+        "human_summary": human_summary,
+        "safe_content": safe_content,
         "deep_analysis_used": response.deep_analysis_used,
-        "scanned_at": response.scanned_at,
-        "signature": response.signature,
-        "key_id": response.key_id,
+        "scanned_at": response.scanned_at if isinstance(response.scanned_at, int) else None,
+        "signature": _hex_or_none(response.signature, 128),
+        "key_id": _hex_or_none(response.key_id, 16),
     }

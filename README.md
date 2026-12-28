@@ -201,6 +201,23 @@ if result.is_safe():
 Three quarantine modes (`replace` / `block` / `warn`), configurable threshold.
 Self-hosting instructions are in [Development](#development) below.
 
+**Local Guard CLI** — the strictly local, opt-in path: a rules-only engine,
+a pinned-IP fetch, and a stdlib CLI. No hosted scanner, no ambient logging —
+only `elcaro fetch` uses the network, exactly as requested.
+
+```sh
+uv run elcaro status                       # engine/policy/scope
+cat mail.eml | uv run elcaro scan --eml    # scan one exported message
+uv run elcaro fetch https://example.com    # fetch → extract → scan, pinned IP
+```
+
+`scan` and `fetch` return an `elcaro-agent-view-v1` JSON with an `action`
+to route on: `allow` (process `safe_content`), `quarantine` (only the
+trusted quarantine notice), `review` (withheld — never released, never
+prefix-scanned). `scan` omits `safe_content` unless `--include-content`.
+Recording is `--record`-only to a private JSONL log. Full contract:
+[docs/guard.md](docs/guard.md).
+
 **Deep analysis (optional LLM second pass).** The rule-based engine is
 deterministic and runs in milliseconds. For borderline cases (risk score
 0.3–0.7) send `"deep_analysis": true` to blend in a semantic verdict from any

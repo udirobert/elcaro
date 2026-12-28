@@ -89,8 +89,20 @@ not a detector benchmark or a production integration.
   leave it; fetch/scan failures close with no content. Exposed as the
   `fetch_url` MCP tool and as `python -m elcaro.safe_fetch <url>`. SSRF
   guard covers scheme, credentials-in-URL, per-hop redirect revalidation,
-  and private/loopback/reserved addresses; DNS rebinding is not yet
-  addressed, so it is not a hardened egress proxy.
+  and private/loopback/reserved addresses.
+- 2026-12-28 — **Elcaro Guard v1** ([Guard guide](guard.md)): `core/agent_view.py`
+  gains strict routing — `action` is `allow` / `review` / `quarantine`, the
+  0.3 flag band withholds content, quarantine notices are regenerated
+  locally, and any non-complete coverage returns a fixed `held()` envelope
+  (no remote free-form text). `local_engine()` builds a rules-only engine
+  shared by all local paths. `safe_fetch` is hardened: requests pinned to a
+  validated address per hop, SNI + Host from the logical host, userinfo/zone/malformed-URL rejection, encoded/partial/
+  oversize-body refusal, and no URL/host/exception text in results. The
+  `elcaro` CLI (`scan`/`fetch`/`status`/`history`) and opt-in `--record`
+  JSONL history ship with it, plus `examples/devin-hooks.v1.json` (scoped
+  PreToolUse blocker for `webfetch`) and `examples/guard-page.mjs`
+  (ego-browser helper). The old truncate-and-scan-prefix behavior is gone —
+  oversized input is held whole.
 - 2026-12-28 — whitespace-fragmented base64 (a single-operator bypass of
   the contiguous-blob regex) is reassembled in `core/normalize.py`
   (`base64_defragment`); fragmentation evidence sits at the quarantine

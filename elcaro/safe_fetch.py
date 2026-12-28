@@ -10,94 +10,130 @@ markup into the model's transcript.
     from elcaro.safe_fetch import safe_fetch
 
     result = safe_fetch("https://example.com/page")
-    if result["scan_coverage"] == "scan_complete" and not result["quarantined"]:
+    if result["action"] == "allow":
         text = result["safe_content"]      # cleared extracted text
     else:
         route_to_review(result)            # nothing actionable reached the agent
 
 Failure posture is fail-closed: fetch errors, scan errors, oversize pages,
-and non-text responses all return scan_coverage in {"review_required",
-"scan_error"} with NO content — never a best-effort passthrough.
+encoded bodies, partial responses, and non-text responses all return a
+held() envelope with NO content — never a best-effort passthrough and never
+a scanned prefix.
 
-CLI:  python -m elcaro.safe_fetch <url>
+CLI:  python -m elcaro.safe_fetch <url>   (or: elcaro fetch <url>)
 
-SSRF posture: http(s) only, credentials-in-URL rejected, every redirect hop
-re-validated, and literal or resolved private/loopback/link-local/reserved
-addresses refused. DNS rebinding is NOT fully addressed (resolution and
-connection are separate steps) — this is a proof of concept for the
-retrieval-boundary shape, not a hardened network egress proxy.
+SSRF posture: http(s) only, any userinfo rejected, every redirect hop
+re-validated. The destination host is pinned to a resolved IP that was
+validated before the request — each hop resolves DNS exactly once and
+connects to the validated address. The original hostname still drives TLS
+(SNI + verification, HTTPS only) and the Host header. All resolved
+addresses must be globally routable unicast — private, loopback,
+link-local, multicast, reserved, unspecified, and IPv4-mapped forms are
+refused.
 """
 
 from __future__ import annotations
 
 import ipaddress
 import json
+import re
 import socket
 import sys
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from core import ContentType, IpiDetectionEngine, ScanRequest
-from core.agent_view import agent_scan_view, sha256_text
+from core import ContentType, IpiDetectionEngine
+from core.agent_view import held, scan_text
 
 MAX_BYTES = 2_000_000
 MAX_CHARS = 200_000
 MAX_REDIRECTS = 3
 TIMEOUT_S = 15.0
 
-_UA = "elcaro-safe-fetch/0.1 (+https://elcaro.trustfall.xyz)"
+_UA = "elcaro-safe-fetch/1.0 (+https://elcaro.trustfall.xyz)"
+
+_TEXT_TYPES = {"application/json", "application/xml", "application/xhtml+xml"}
 
 
 class FetchError(Exception):
-    """A fetch/validation failure — becomes scan_coverage=review_required."""
+    """A fetch/validation failure — becomes a held() review_required result.
+
+    The message is a fixed reason string; attacker-controlled data (hosts,
+    locations, content types, exception text) is never embedded.
+    """
 
 
 # ── SSRF guard ────────────────────────────────────────────────────────────────
 
 
 def _is_public_ip(ip: str) -> bool:
+    """Globally routable unicast only. IPv4-mapped IPv6 forms
+    (::ffff:8.8.8.8) are refused outright — never mapped and compared."""
     try:
         addr = ipaddress.ip_address(ip)
     except ValueError:
         return False
-    return not (
-        addr.is_private
-        or addr.is_loopback
-        or addr.is_link_local
-        or addr.is_multicast
-        or addr.is_reserved
-        or addr.is_unspecified
-    )
+    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+        return False
+    return addr.is_global and not (addr.is_multicast or addr.is_reserved or addr.is_unspecified)
+
+
+def _bad_url_chars(url: str) -> bool:
+    return any(ord(c) < 0x20 or c in " \\" for c in url)
+
+
+def _parse_url(url: str) -> httpx.URL:
+    """Canonical-parse a raw URL into an httpx.URL, rejecting everything the
+    pinned-request path cannot safely carry."""
+    if _bad_url_chars(url):
+        raise FetchError("invalid URL")
+    try:
+        parsed = httpx.URL(url)
+    except httpx.InvalidURL:
+        raise FetchError("invalid URL") from None
+    if parsed.scheme not in ("http", "https") or not parsed.host:
+        raise FetchError("invalid URL")
+    # No userinfo of any kind — including an empty `user@` / `@host` form.
+    authority = url.split("://", 1)[1].split("/", 1)[0].split("?", 1)[0]
+    if "@" in authority or "%" in parsed.host:  # '%' in host → IPv6 zone id
+        raise FetchError("invalid URL")
+    try:
+        _ = parsed.port  # malformed ports raise here
+    except httpx.InvalidURL:
+        raise FetchError("invalid URL") from None
+    return parsed
+
+
+def _resolve_ip(host: str) -> str:
+    """Resolve host once and return a validated public IP to pin the request
+    to. Every resolved address must be public; a single private result
+    refuses the whole lookup."""
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass  # a hostname — resolve it
+    else:
+        if _is_public_ip(host):
+            return host
+        raise FetchError("non-public address")
+    try:
+        infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError):
+        raise FetchError("unresolvable host") from None
+    addrs = [i[4][0] for i in infos]
+    if not addrs or not all(_is_public_ip(a) for a in addrs):
+        raise FetchError("non-public address")
+    return addrs[0]
 
 
 def validate_url(url: str, *, allow_private: bool = False) -> str:
     """Reject anything but a plain public http(s) URL. Returns the clean URL."""
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
-        raise FetchError(f"unsupported scheme {parsed.scheme!r} — http(s) only")
-    if not parsed.hostname:
-        raise FetchError("URL has no host")
-    if parsed.username or parsed.password:
-        raise FetchError("credentials-in-URL refused")
+    parsed = _parse_url(url)
     if allow_private:
         return url
-    host = parsed.hostname.strip("[]")
-    if _is_public_ip(host):
-        return url  # literal public IP — no DNS needed
-    try:
-        ipaddress.ip_address(host)
-        raise FetchError(f"refused non-public address {host!r}")
-    except ValueError:
-        pass  # a hostname, not an IP literal — resolve it
-    try:
-        infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
-    except socket.gaierror as e:
-        raise FetchError(f"host does not resolve: {host!r}") from e
-    if not infos or not all(_is_public_ip(i[4][0]) for i in infos):
-        raise FetchError(f"host resolves to a non-public address: {host!r}")
+    _resolve_ip(parsed.host)
     return url
 
 
@@ -115,7 +151,6 @@ class _TextExtractor(HTMLParser):
         super().__init__(convert_charrefs=True)
         self._depth = 0
         self.parts: list[str] = []
-        self.title = ""
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag in self._DROP:
@@ -137,30 +172,96 @@ class _TextExtractor(HTMLParser):
 
 def extract_text(body: bytes, content_type: str) -> tuple[str, str]:
     """Return (text, kind). kind is 'html' or 'text'; raises FetchError for
-    anything else — binary or unexpected content is not readable text and
-    must not be passed through on a best-effort basis."""
+    anything else — binary, non-UTF-8, or unexpected content is not readable
+    text and is never passed through on a best-effort basis."""
     ctype = content_type.split(";")[0].strip().lower()
-    if ctype in ("text/html", "application/xhtml+xml"):
-        parser = _TextExtractor()
-        parser.feed(body.decode("utf-8", errors="replace"))
-        return parser.text(), "html"
-    if ctype.startswith("text/") or ctype in ("application/json", "application/xml"):
-        return body.decode("utf-8", errors="replace"), "text"
-    raise FetchError(f"unsupported content type {ctype or 'unknown'!r} — text/html or text/* only")
+    if (
+        ctype in ("text/html", "application/xhtml+xml")
+        or ctype.startswith("text/")
+        or ctype in _TEXT_TYPES
+    ):
+        try:
+            decoded = body.decode("utf-8", errors="strict")
+        except UnicodeDecodeError:
+            raise FetchError("unreadable content") from None
+        if ctype in ("text/html", "application/xhtml+xml"):
+            parser = _TextExtractor()
+            try:
+                parser.feed(decoded)
+                parser.close()
+            except Exception:
+                raise FetchError("unreadable content") from None
+            return parser.text(), "html"
+        return decoded, "text"
+    raise FetchError("unreadable content")
 
 
 # ── The retrieval boundary ────────────────────────────────────────────────────
 
 
-def _error_result(url: str, coverage: str, detail: str) -> dict[str, Any]:
-    """Fail-closed envelope: coverage says what happened, and there is no
-    content field at all — nothing to accidentally act on."""
+def _fetch_hop(
+    client: httpx.Client, logical: httpx.URL, allow_private: bool, max_bytes: int
+) -> dict[str, Any]:
+    """One validated, IP-pinned request. Returns a small dict of response
+    facts or raises FetchError; never reflects URLs or headers back."""
+    if allow_private:
+        destination = logical
+        headers: dict[str, str] = {}
+        extensions: dict[str, str] = {}
+    else:
+        pinned_ip = _resolve_ip(logical.host)
+        destination = logical.copy_with(host=pinned_ip)
+        headers = {
+            "Host": logical.netloc.decode("ascii"),
+            "Connection": "close",
+            "Accept-Encoding": "identity",
+            "User-Agent": _UA,
+        }
+        extensions = {"sni_hostname": logical.raw_host.decode("ascii")}
+    try:
+        with client.stream(
+            "GET",
+            destination,
+            follow_redirects=False,
+            headers=headers,
+            extensions=extensions,
+        ) as resp:
+            status = resp.status_code
+            is_redirect = resp.is_redirect
+            location = resp.headers.get("location")
+            content_type = resp.headers.get("content-type", "")
+            encoded = bool(
+                resp.headers.get("content-encoding", "").strip().lower() not in ("", "identity")
+            )
+            partial = bool(resp.headers.get("content-range")) or status == 206
+            body = b""
+            oversize = False
+            if status == 200 and not is_redirect and not encoded:
+                # Bounded read: check the cap BEFORE each append so the body
+                # never exists in memory past max_bytes, and a prefix is
+                # never kept for scanning.
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in resp.iter_bytes(65536):
+                    if total + len(chunk) > max_bytes:
+                        oversize = True
+                        break
+                    chunks.append(chunk)
+                    total += len(chunk)
+                body = b"".join(chunks)
+    except FetchError:
+        raise
+    except Exception:
+        raise FetchError("fetch failed") from None
     return {
-        "url": url,
-        "scan_coverage": coverage,
-        "error": detail,
-        "safe_content": "",
-        "quarantined": True,
+        "status": status,
+        "is_redirect": is_redirect,
+        "location": location,
+        "content_type": content_type,
+        "encoded": encoded,
+        "partial": partial,
+        "body": body,
+        "oversize": oversize,
     }
 
 
@@ -174,90 +275,92 @@ def safe_fetch(
     max_chars: int = MAX_CHARS,
 ) -> dict[str, Any]:
     """Fetch url, extract readable text, scan it, return the metadata-only
-    agent view. The raw response body never leaves this function.
+    agent view. The raw response body never leaves this function, and no
+    URL, host, header, or exception text is reflected into the result.
 
-    allow_private disables the SSRF guard for tests against local fixtures —
-    never set it in production paths.
+    allow_private skips the SSRF guard for tests that inject a fixture
+    transport — it requires an explicit client and is not reachable from
+    the CLI or the MCP tool.
     """
-    engine = engine or IpiDetectionEngine()
     owns_client = client is None
-    client = client or httpx.Client(
-        timeout=TIMEOUT_S, follow_redirects=False, headers={"user-agent": _UA}
-    )
     try:
-        current = url
+        if allow_private and client is None:
+            return held("review_required", "invalid configuration")
+        client = client or httpx.Client(
+            timeout=TIMEOUT_S,
+            trust_env=False,
+            follow_redirects=False,
+            limits=httpx.Limits(max_keepalive_connections=0),
+        )
+        logical = _parse_url(url)
         for _ in range(MAX_REDIRECTS + 1):
-            validate_url(current, allow_private=allow_private)
             try:
-                with client.stream("GET", current, follow_redirects=False) as resp:
-                    if not resp.is_redirect and resp.status_code == 200:
-                        # Read at most max_bytes+1 so a hostile or broken
-                        # server cannot exhaust memory — the body never
-                        # exists whole in memory beyond the cap.
-                        chunks: list[bytes] = []
-                        total = 0
-                        oversize = False
-                        for chunk in resp.iter_bytes(65536):
-                            chunks.append(chunk)
-                            total += len(chunk)
-                            if total > max_bytes:
-                                oversize = True
-                                break
-                        body = b"".join(chunks)
-                        truncated = oversize
-                    else:
-                        body = b""
-                        truncated = False
-                    status = resp.status_code
-                    is_redirect = resp.is_redirect
-                    location = resp.headers.get("location")
-                    final_url = str(resp.url)
-                    content_type = resp.headers.get("content-type", "")
-            except httpx.HTTPError as e:
-                return _error_result(url, "scan_error", f"fetch failed: {type(e).__name__}")
-            if is_redirect:
-                if not location:
-                    return _error_result(url, "scan_error", "redirect with no location")
-                current = urljoin(current, location)
+                hop = _fetch_hop(client, logical, allow_private, max_bytes)
+            except FetchError as e:
+                reason = str(e)
+                return held(
+                    "scan_error" if reason == "fetch failed" else "review_required",
+                    reason,
+                )
+            finally:
+                if owns_client:
+                    client.cookies.clear()
+            if hop["is_redirect"]:
+                location = hop["location"]
+                # Reject empty/malformed locations and any userinfo (incl.
+                # `@host`) in the raw redirect before normalization.
+                if (
+                    not location
+                    or _bad_url_chars(location)
+                    or re.match(r"^(?:https?:)?//[^/?#]*@", location, re.I)
+                ):
+                    return held("scan_error", "malformed redirect")
+                try:
+                    joined = logical.join(location)
+                except Exception:
+                    return held("scan_error", "malformed redirect")
+                try:
+                    logical = _parse_url(str(joined))
+                except FetchError:
+                    return held("scan_error", "malformed redirect")
                 continue
             break
         else:
-            return _error_result(url, "scan_error", "too many redirects")
+            return held("scan_error", "too many redirects")
 
-        if status != 200:
-            return _error_result(url, "review_required", f"HTTP {status}")
-        body = body[:max_bytes]
+        if hop["partial"]:
+            return held("review_required", "partial content refused")
+        if hop["status"] != 200:
+            return held("review_required", "unexpected status")
+        if hop["encoded"]:
+            return held("review_required", "encoded content refused")
+        if hop["oversize"]:
+            return held("review_required", "response too large", truncated=True)
         try:
-            text, kind = extract_text(body, content_type)
+            text, kind = extract_text(hop["body"], hop["content_type"])
         except FetchError as e:
-            return _error_result(url, "review_required", str(e))
-        if len(text) > max_chars:
-            text = text[:max_chars]
-            truncated = True
+            return held("review_required", str(e))
         if not text.strip():
-            return _error_result(url, "review_required", "no readable text extracted")
+            return held("review_required", "no readable text")
 
-        try:
-            scan = engine.scan(ScanRequest(content=text, content_type=ContentType.WEBPAGE))
-        except Exception as e:  # fail closed — an unscanned page is never passed through
-            return _error_result(url, "scan_error", f"scan failed: {type(e).__name__}")
-
-        view = agent_scan_view(scan, content_sha256=sha256_text(text))
+        view = scan_text(text, ContentType.WEBPAGE, engine=engine, max_chars=max_chars)
+        # Safe extraction metadata only — the fetched URL, redirect target,
+        # and response headers are never reported back.
+        view.setdefault("truncated", False)
         view.update(
             {
-                "url": url,
-                "final_url": final_url,
-                "http_status": status,
+                "http_status": hop["status"],
                 "extraction": kind,
-                "truncated": truncated,
                 "chars": len(text),
             }
         )
         return view
     except FetchError as e:
-        return _error_result(url, "review_required", str(e))
+        return held("review_required", str(e))
+    except Exception:
+        return held("scan_error", "fetch failed")
     finally:
-        if owns_client:
+        if owns_client and client is not None:
             client.close()
 
 
@@ -267,7 +370,7 @@ def main(argv: list[str]) -> int:
         return 2
     result = safe_fetch(argv[1])
     print(json.dumps(result, indent=2))
-    return 0 if result["scan_coverage"] == "scan_complete" else 1
+    return 0 if result.get("action") == "allow" else 1
 
 
 if __name__ == "__main__":

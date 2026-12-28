@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "elcaro"
 version = "0.1.0"
@@ -11,6 +15,9 @@ dependencies = [
     "httpx>=0.25.0",
     "cryptography>=42.0.0",
 ]
+
+[project.scripts]
+elcaro = "elcaro.cli:main"
 
 [project.optional-dependencies]
 miner = [

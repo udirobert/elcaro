@@ -92,12 +92,23 @@ def test_dangerous_verdict_blocks():
     assert result["recommended_steps"], "block decisions must say what to do instead"
 
 
-def test_suspicious_verdict_reviews():
-    assert explain_verdict_impl(0.55, "suspicious")["action"] == "review"
+def test_flag_band_verdict_reviews():
+    assert explain_verdict_impl(0.45, "suspicious")["action"] == "review"
+
+
+def test_block_threshold_wins_over_level_label():
+    # Strict routing: the score decides, not the risk_level label.
+    assert explain_verdict_impl(0.55, "suspicious")["action"] == "block"
+
+
+def test_explicit_quarantine_wins_over_score():
+    result = explain_verdict_impl(0.1, "safe", quarantined=True)
+    assert result["action"] == "block"
+    assert not any("process the" in s.lower() for s in result["recommended_steps"])
 
 
 def test_low_verdict_processes_with_log():
-    assert explain_verdict_impl(0.35, "low")["action"] == "process_with_log"
+    assert explain_verdict_impl(0.2, "low")["action"] == "process_with_log"
 
 
 def test_safe_verdict_processes():

@@ -1,0 +1,1 @@
+{"PreToolUse":[{"matcher":"^(webfetch|web_fetch)$","hooks":[{"type":"command","command":"printf '%s\\n' 'Direct fetch blocked by Elcaro Guard. Use uv run elcaro fetch with the requested public URL; respect held results.' >&2; exit 2"}]}]}
