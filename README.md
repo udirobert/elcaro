@@ -201,10 +201,11 @@ if result.is_safe():
 Three quarantine modes (`replace` / `block` / `warn`), configurable threshold.
 Self-hosting instructions are in [Development](#development) below.
 
-**Local Guard CLI** — the strictly local, opt-in path: a rules-only engine,
-a pinned-IP fetch, and a stdlib CLI. No hosted scanner, no ambient logging —
-the only commands that use the network are `elcaro fetch` and `elcaro
-gmail`.
+**[Elcaro Guard v1](docs/guard.md#guard-v1-release-status)** scans retrieved
+text locally before it reaches an agent. Only `fetch` and `gmail` make
+network requests. Installing the CLI does not intercept other tools or
+start logging. See the [rollout checklist](docs/agent-ingress-hardening.md#pilot-checklist)
+for the remaining coverage gaps.
 
 ```sh
 uv run elcaro status                       # engine/policy/scope
@@ -212,7 +213,7 @@ cat mail.eml | uv run elcaro scan --eml    # scan one exported message
 uv run elcaro fetch https://example.com    # fetch → extract → scan, pinned IP
 uv run --extra gmail elcaro gmail \
   --client /abs/client_secret.json         # interactive read-only INBOX scan
-uv run elcaro dashboard                    # private offline HTML snapshot of history
+uv run elcaro dashboard --open             # private offline HTML snapshot of history
 ```
 
 `scan`, `fetch`, and `gmail` return an `elcaro-agent-view-v1` JSON with an

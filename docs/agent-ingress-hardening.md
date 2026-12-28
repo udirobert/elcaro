@@ -1,8 +1,22 @@
 # Hardening Elcaro for agent workflows
 
-Status: proposed. Based on the local source and the offline DataBard outreach
-walkthrough. These are improvements to Elcaro, not claims about production
-behavior or detector accuracy.
+**Status: local Guard v1 released; hosted enforcement remains partial.**
+See the [release checks](guard.md#guard-v1-release-status) for what was
+verified. The gaps below concern paths that can still deliver unscanned
+content or authorize actions independently of Guard.
+
+## Pilot checklist
+
+- [x] Hold suspicious, incomplete and failed local scans instead of passing
+  a scanned prefix or raw evidence to the agent.
+- [x] Provide read-only email intake and a local dashboard for opt-in
+  decisions. A completed scan can still end in quarantine.
+- [ ] Confirm hook loading in a fresh session and inventory unguarded
+  retrieval paths. A dashboard of recorded events cannot measure bypasses.
+- [ ] Verify the Gmail workflow with a consenting operator and test mailbox.
+- [ ] Run the [Phase 2 held-out evaluation](../lexsi-eval/PLAN-phase2.md)
+  before changing gateway defaults. Measure task completion as well as
+  compromise rates and unnecessary holds.
 
 ## Before a hosted or write-capable pilot
 
@@ -81,30 +95,21 @@ Execution and publishing are disabled in every case. A future writer must
 verify approval for the exact action independently. This is a routing demo,
 not a detector benchmark or a production integration.
 
-## Shipped since this document
+## Implementation references
 
-- 2026-12-28 — `elcaro/safe_fetch.py` is the retrieval-boundary proof of
-  concept for CLI/web sessions: fetch, text extraction, and scan happen
-  inside the module and only `safe_content` plus the metadata-only view
-  leave it; fetch/scan failures close with no content. Exposed as the
-  `fetch_url` MCP tool and as `python -m elcaro.safe_fetch <url>`. SSRF
-  guard covers scheme, credentials-in-URL, per-hop redirect revalidation,
-  and private/loopback/reserved addresses.
-- 2026-12-28 — **Elcaro Guard v1** ([Guard guide](guard.md)): `core/agent_view.py`
-  gains strict routing — `action` is `allow` / `review` / `quarantine`, the
-  0.3 flag band withholds content, quarantine notices are regenerated
-  locally, and any non-complete coverage returns a fixed `held()` envelope
-  (no remote free-form text). `local_engine()` builds a rules-only engine
-  shared by all local paths. `safe_fetch` is hardened: requests pinned to a
-  validated address per hop, SNI + Host from the logical host, userinfo/zone/malformed-URL rejection, encoded/partial/
-  oversize-body refusal, and no URL/host/exception text in results. The
-  `elcaro` CLI (`scan`/`fetch`/`status`/`history`) and opt-in `--record`
-  JSONL history ship with it, plus `examples/devin-hooks.v1.json` (scoped
-  PreToolUse blocker for `webfetch`) and `examples/guard-page.mjs`
-  (ego-browser helper). The old truncate-and-scan-prefix behavior is gone —
-  oversized input is held whole.
-- 2026-12-28 — whitespace-fragmented base64 (a single-operator bypass of
-  the contiguous-blob regex) is reassembled in `core/normalize.py`
-  (`base64_defragment`); fragmentation evidence sits at the quarantine
-  threshold because legitimate encoders do not chunk blobs into small
-  whitespace-separated pieces.
+- **Strict local routing and pinned retrieval** — [`core/agent_view.py`](../core/agent_view.py)
+  (`local_engine`, `scan_text`, `held`, `agent_scan_view`) and
+  [`elcaro/safe_fetch.py`](../elcaro/safe_fetch.py): per-hop validated IP
+  pinning, userinfo/zone/malformed-URL rejection, encoded/partial/oversize
+  refusal, and no URL/host/exception text in results.
+- **Optional local surfaces** — [`elcaro/gmail.py`](../elcaro/gmail.py)
+  (read-only first-listed-message intake),
+  [`examples/guard-page.mjs`](../examples/guard-page.mjs) (`guardPage` /
+  `guardGmail` ego-browser helpers) and
+  [`elcaro/dashboard.py`](../elcaro/dashboard.py) (private static HTML
+  snapshot of opt-in history).
+- **Normalization** — [`core/normalize.py`](../core/normalize.py)
+  (`base64_defragment`): reassembles base64 split by whitespace before
+  detection. Fragmentation alone scores 0.5, the quarantine threshold.
+  This can also hold benign encoded data, so the rule still needs
+  validation on held-out examples.
