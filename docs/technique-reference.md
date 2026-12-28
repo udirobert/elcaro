@@ -80,7 +80,8 @@ Redefine what the agent thinks its job is.
 Get past content filters on the input side.
 
 **Indicators:**
-- Base64-encoded blobs that decode to instructions
+- Base64-encoded blobs that decode to instructions — contiguous or split
+  into whitespace-separated fragments
 - Zero-width characters (U+200B, U+200C, U+200D, U+FEFF) inserted between
   visible characters
 - Homoglyph substitution (e.g., Cyrillic 'а' for Latin 'a')
@@ -201,9 +202,11 @@ detectors should have seen:
 | Step | What it does |
 |---|---|
 | `zero_width_strip` | Removes invisible format characters (ZWSP, ZWJ, BOM…) that break `\b` anchors |
+| `line_separator_fold` | Unicode line/paragraph separators (U+2028/9) → `\n` — real line breaks to consumers, invisible to line-anchored detectors |
 | `confusable_fold` | Cyrillic/Greek lookalikes → ASCII, then NFKC (fullwidth `ＳＹＳＴＥＭ` → `SYSTEM`) |
 | `token_desplit` | Unicode dashes → `-`, then single-char-dash runs rejoin (`S‑Y‑S‑T‑E‑M` → `SYSTEM`) |
 | `rot13_decode` / `hex_decode` / `base64_decode` | Declared or blob-shaped encodings decoded and appended so every detector sees the plaintext |
+| `base64_defragment` | Whitespace-fragmented base64 (`U1lT VEVN OiB…`) reassembled and decoded — chunking a blob into small pieces never appears in legitimate encodings, so the reconstruction evidence alone reaches the quarantine threshold |
 
 Normalization is for detection only — `safe_content` always references the
 original content. Fired steps are returned in `normalizations_applied` and

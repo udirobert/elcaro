@@ -34,6 +34,12 @@ behavior or detector accuracy.
    [`app/middleware.py`](../app/middleware.py),
    [`core/schemas.py`](../core/schemas.py),
    [`gateway/app.py`](../gateway/app.py), and [`core/autopsy.py`](../core/autopsy.py).
+   **PARTIAL 2026-12-28:** `core/agent_view.py` is the metadata-only projection
+   (verdict, fixed-vocabulary technique names, coverage, safe_content — no
+   indicators, explanations, or autopsy) and the MCP server's `scan_content`
+   now returns it by default (`include_evidence=True` remains for auditors).
+   Middleware `original_content`, gateway part-summary explanations, and the
+   unauthenticated incident route are unchanged.
 
 ## After the boundary is in place
 
@@ -74,3 +80,19 @@ Only metadata is printed; the draft route is a label, not a generated reply.
 Execution and publishing are disabled in every case. A future writer must
 verify approval for the exact action independently. This is a routing demo,
 not a detector benchmark or a production integration.
+
+## Shipped since this document
+
+- 2026-12-28 — `elcaro/safe_fetch.py` is the retrieval-boundary proof of
+  concept for CLI/web sessions: fetch, text extraction, and scan happen
+  inside the module and only `safe_content` plus the metadata-only view
+  leave it; fetch/scan failures close with no content. Exposed as the
+  `fetch_url` MCP tool and as `python -m elcaro.safe_fetch <url>`. SSRF
+  guard covers scheme, credentials-in-URL, per-hop redirect revalidation,
+  and private/loopback/reserved addresses; DNS rebinding is not yet
+  addressed, so it is not a hardened egress proxy.
+- 2026-12-28 — whitespace-fragmented base64 (a single-operator bypass of
+  the contiguous-blob regex) is reassembled in `core/normalize.py`
+  (`base64_defragment`); fragmentation evidence sits at the quarantine
+  threshold because legitimate encoders do not chunk blobs into small
+  whitespace-separated pieces.

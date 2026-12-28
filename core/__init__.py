@@ -6,6 +6,7 @@ Public API:
     result = engine.scan(ScanRequest(content="...", content_type="email"))
 """
 
+from core.agent_view import agent_scan_view
 from core.policy import Mode, PartVerdict, PolicyResult, Provider, apply_policy
 from core.schemas import (
     ContentType,
@@ -20,6 +21,7 @@ from core.taxonomy import IpiDetectionEngine
 
 __all__ = [
     "IpiDetectionEngine",
+    "agent_scan_view",
     "ScanRequest",
     "ScanResponse",
     "ContentType",

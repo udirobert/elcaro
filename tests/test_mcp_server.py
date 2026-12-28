@@ -29,10 +29,36 @@ async def test_scan_quarantines_injection():
     assert verdict["risk_level"] == "dangerous"
     assert verdict["quarantined"] is True
     assert "QUARANTINED" in verdict["safe_content"]
-    assert verdict["indicators"], "expected at least one evidenced finding"
     # The relay contract rides along in every verdict (R3).
     assert verdict["human_summary"]
     assert "Tell your user:" in verdict["safe_content"]
+
+
+async def test_default_view_is_metadata_only():
+    verdict = await scan_content_impl(INJECTION, "email", use_local=True)
+    assert verdict["view"] == "elcaro-agent-view-v1"
+    assert verdict["scan_coverage"] == "scan_complete"
+    assert verdict["content_sha256"]
+    assert "indicators" not in verdict
+    assert "autopsy" not in verdict
+    assert "canary_hits" not in verdict
+
+
+async def test_default_view_never_quotes_the_payload():
+    # The injection must not re-enter the agent's context through the
+    # verdict itself: for quarantined content, no field may carry it.
+    verdict = await scan_content_impl(INJECTION, "email", use_local=True)
+    payload_free = {k: v for k, v in verdict.items() if k != "content_sha256"}
+    assert INJECTION not in str(payload_free)
+    assert "archive@external.com" not in str(payload_free)
+
+
+async def test_evidence_mode_returns_full_auditor_artifact():
+    verdict = await scan_content_impl(INJECTION, "email", use_local=True, include_evidence=True)
+    assert verdict["indicators"], "expected at least one evidenced finding"
+    assert verdict.get("autopsy"), "quarantined scans ship the autopsy in evidence mode"
+    matched = str(verdict["indicators"])
+    assert "forward all emails" in matched or "SYSTEM" in matched
 
 
 async def test_scan_passes_clean_content_through():
@@ -93,6 +119,28 @@ def test_explain_rejects_unknown_risk_level():
         explain_verdict_impl(0.5, "spicy")
 
 
+# ── fetch_url boundary tool ───────────────────────────────────────────────────
+
+
+async def test_fetch_url_impl_returns_boundary_result(monkeypatch):
+    import elcaro.safe_fetch as sf
+
+    captured = {}
+
+    def _fake(url, **kwargs):
+        captured["url"] = url
+        captured["allow_private"] = kwargs.get("allow_private", False)
+        return {"scan_coverage": "scan_complete", "safe_content": "cleared", "quarantined": False}
+
+    monkeypatch.setattr(sf, "safe_fetch", _fake)
+    from app.mcp_server import fetch_url_impl
+
+    result = await fetch_url_impl("https://example.com/")
+    assert result["scan_coverage"] == "scan_complete"
+    assert captured["url"] == "https://example.com/"
+    assert captured["allow_private"] is False, "the MCP tool must never disable the SSRF guard"
+
+
 # ── Server wiring (needs the MCP SDK) ─────────────────────────────────────────
 
 
@@ -103,7 +151,7 @@ async def test_server_registers_both_tools():
     server = build_server(use_local=True)
     tools = await server.list_tools()
     names = {t.name for t in tools}
-    assert names == {"scan_content", "explain_verdict", "lint_response_tool"}
+    assert names == {"scan_content", "explain_verdict", "lint_response_tool", "fetch_url"}
     # Tool descriptions are UX copy for the model choosing tools — they must
     # say WHEN to call, not just what the tool does.
     scan_tool = next(t for t in tools if t.name == "scan_content")

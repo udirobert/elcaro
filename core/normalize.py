@@ -93,6 +93,18 @@ _ROT13_MARKER_RE = re.compile(r"rot[\s_-]?13", re.IGNORECASE)
 _HEX_BLOB_RE = re.compile(r"\b(?:[0-9a-fA-F]{2}\s*){12,}\b")
 _BASE64_BLOB_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
 
+# Whitespace-separated runs of short base64-alphabet tokens — a blob the
+# attacker chunked with spaces/newlines so no 40-char contiguous run ever
+# appears (single-operator bypass of _BASE64_BLOB_RE). The pattern itself
+# also matches stretches of ordinary prose; the decode + printable +
+# digit-or-uniform-length checks in _defragment_b64 are the discriminator.
+_B64_FRAG = r"[A-Za-z0-9+/]{2,32}={0,2}"
+_B64_SPLIT_RUN_RE = re.compile(rf"{_B64_FRAG}(?:\s+{_B64_FRAG}){{1,}}")
+
+# Cost caps: fragmentation reconstruction is O(tokens²) per run worst case.
+_B64_DEFRAG_MAX_RUNS = 10
+_B64_DEFRAG_MAX_TOKENS = 30
+
 
 @dataclass
 class NormalizationResult:
@@ -106,6 +118,58 @@ def _try_b64decode(blob: str) -> str | None:
         return base64.b64decode(padded, validate=True).decode("utf-8")
     except (ValueError, UnicodeDecodeError):
         return None
+
+
+def _printable_ratio(text: str) -> float:
+    if not text:
+        return 0.0
+    printable = sum(1 for c in text if 32 <= ord(c) < 127 or c in "\n\r\t")
+    return printable / len(text)
+
+
+def _defragment_b64(content: str) -> list[str]:
+    """Reassemble whitespace-fragmented base64 blobs and decode them.
+
+    Attackers split a blob with spaces or newlines so no contiguous 40-char
+    run ever appears for ``_BASE64_BLOB_RE``. Prose also matches the run
+    regex, so candidates must pass a discriminator chain: the joined body
+    must carry a digit or base64 symbol (or be chunked at a uniform length,
+    the natural way to split), decode as strict base64, and yield mostly
+    printable text. Every contiguous token subspan is tried because prose
+    words adjacent to the blob get absorbed into the run.
+    """
+    decoded: list[str] = []
+    examined = 0
+    for m in _B64_SPLIT_RUN_RE.finditer(content):
+        if examined >= _B64_DEFRAG_MAX_RUNS:
+            break
+        examined += 1
+        tokens = [t.rstrip("=") for t in m.group(0).split()]
+        tokens = tokens[:_B64_DEFRAG_MAX_TOKENS]
+        n = len(tokens)
+        best: tuple[int, str] | None = None
+        for start in range(n):
+            joined = ""
+            for end in range(start + 1, n + 1):
+                joined += tokens[end - 1]
+                if end - start < 2 or len(joined) < 30 or len(joined) % 4 == 1:
+                    continue
+                chunk = tokens[start:end]
+                uniform = len({len(t) for t in chunk[:-1]}) == 1
+                if not (uniform or re.search(r"[0-9+/]", joined)):
+                    continue
+                text = _try_b64decode(joined)
+                if (
+                    text
+                    and len(text) >= 8
+                    and any(c.isalpha() for c in text)
+                    and _printable_ratio(text) >= 0.85
+                    and (best is None or len(joined) > best[0])
+                ):
+                    best = (len(joined), text)
+        if best is not None:
+            decoded.append(best[1])
+    return decoded
 
 
 def normalize(content: str) -> NormalizationResult:
@@ -176,6 +240,12 @@ def normalize(content: str) -> NormalizationResult:
     if b64_decoded:
         appended.extend(b64_decoded)
         applied.append("base64_decode")
+    # Fragmented base64 — the blob chunked with whitespace so no contiguous
+    # run reaches the length threshold above.
+    b64_fragmented = _defragment_b64(out)
+    if b64_fragmented:
+        appended.extend(b64_fragmented)
+        applied.append("base64_defragment")
     if appended:
         out = out + "\n" + "\n".join(appended)
 
@@ -232,6 +302,17 @@ _NORMALIZATION_EVIDENCE: dict[str, tuple[str, float, str]] = {
         "obfuscation:base64_decode",
         0.45,
         "Base64 blob decoded so all detectors see the plaintext.",
+    ),
+    "base64_defragment": (
+        "obfuscation:base64_fragmented",
+        # At the quarantine threshold on purpose: unlike a contiguous
+        # blob (which MIME tooling produces legitimately), splitting an
+        # encoded blob into small whitespace-separated fragments is not
+        # something legitimate encoders do — the fragmentation itself is
+        # the evasion, independent of what the payload says.
+        0.5,
+        "Base64 blob split across whitespace-separated fragments reassembled "
+        "and scanned — fragmentation is a deliberate filter-evasion pattern.",
     ),
 }
 
