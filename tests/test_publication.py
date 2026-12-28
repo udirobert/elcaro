@@ -20,9 +20,9 @@ def repo(tmp_path):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=tmp_path, env=env)
 
-    def check(**extra):
+    def check(*args, **extra):
         return subprocess.run(
-            [sys.executable, str(ROOT / "scripts/check_publication.py")],
+            [sys.executable, str(ROOT / "scripts/check_publication.py"), *args],
             cwd=tmp_path,
             env={**env, **extra},
             capture_output=True,
@@ -86,3 +86,71 @@ def test_force_add_and_outgoing_history(repo, tmp_path):
     assert check().returncode == 0
     pushed = check(PRE_COMMIT_FROM_REF="HEAD~2", PRE_COMMIT_TO_REF="HEAD")
     assert pushed.returncode == 1 and b"Blocked outgoing commit" in pushed.stderr
+
+
+@pytest.mark.parametrize(
+    ("content", "label"),
+    [
+        ("Contact: person@corp.invalid.com", "non-example email"),
+        ("/Users/fixture/work/", "local home path"),
+        (r"C:\Users\fixture\work", "local home path"),
+        ("Organization ID: `abcd-9876`", "operational ID"),
+        ("[details](../docs/notes.private.md)", "private document reference"),
+        ("[later](../submission/proof.zip)", "private document reference"),
+        ("[DO NOT PUBLISH] pending review", "private marker"),
+    ],
+)
+def test_staged_doc_not_worktree(repo, tmp_path, content, label):
+    git, check = repo
+    doc = tmp_path / "Team Notes.MD"
+    doc.write_text(content + "\n")
+    git("add", "--", doc.name)
+    doc.write_text("contact: person@example.invalid\n")
+    result = check()
+    assert result.returncode == 1 and label.encode() in result.stderr
+    assert content.encode() not in result.stderr and doc.name.encode() not in result.stderr
+    git("add", "--", doc.name)
+    doc.write_text(content)
+    assert check().returncode == 0
+
+
+def test_private_term_in_intermediate_commit(repo, tmp_path):
+    git, check = repo
+    (tmp_path / ".git/info/elcaro-private-terms").write_text("\nInternal.Project\n")
+    doc = tmp_path / "release.txt"
+    doc.write_text("INTERNAL.project\n")
+    git("add", doc.name)
+    git("commit", "-qm", "private line")
+    result = check("--head")
+    assert result.returncode == 1 and b"checkout-only term" in result.stderr
+    assert b"internal.project" not in result.stderr.lower()
+    doc.write_text("internalXproject: contact help@example.com\n")
+    git("commit", "-qam", "clean tip")
+    assert check("--head").returncode == 0
+    assert check(PRE_COMMIT_FROM_REF="HEAD~2", PRE_COMMIT_TO_REF="HEAD").returncode == 1
+
+
+def test_no_retroactive_block_and_rename_into_docs(repo, tmp_path):
+    git, check = repo
+    for name in ("legacy.md", "draft.bin"):
+        (tmp_path / name).write_text("owner@corp.invalid.com\n")
+    git("add", "-A")
+    git("commit", "-qm", "historical")
+    (tmp_path / "legacy.md").write_text("owner@corp.invalid.com\nnew text\n")
+    git("add", "legacy.md")
+    assert check().returncode == 0
+    git("mv", "draft.bin", "published.rst")
+    assert check().returncode == 1
+
+
+def test_documented_glob_not_concrete_private_reference(repo, tmp_path):
+    git, check = repo
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    note = docs / "guide.md"
+    note.write_text("Keep local notes in `docs/*.private.md`.\n")
+    git("add", "docs/guide.md")
+    assert check().returncode == 0
+    note.write_text("See docs/plan.private.md\n")
+    git("add", "docs/guide.md")
+    assert check().returncode == 1

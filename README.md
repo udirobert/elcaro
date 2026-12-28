@@ -428,6 +428,18 @@ ignore rules. CI checks the checked-out snapshot, not local exclusions, and
 cannot prevent disclosure after a push. These hooks can be bypassed; they
 are not server-side access controls.
 
+The hooks also inspect **added lines** in Markdown (`.md`, `.mdx`), plain
+text, reStructuredText, AsciiDoc (`.adoc`) and HTML throughout the repo.
+They flag non-example email addresses, local home paths, labeled account,
+organization, tenant or workspace IDs, private document references and
+bracketed privacy markers. Use `example.invalid` for demo addresses. Put
+additional sensitive names in the file printed by
+`git rev-parse --git-path info/elcaro-private-terms` (one literal per line,
+case-insensitive, local only). Diagnostics name categories, not the matched
+text. Inspect `git diff --cached` privately; do not paste its output in CI.
+CI checks the tip against its first parent. This does not scan unchanged
+history, non-document formats or arbitrary confidential prose.
+
 If blocked, inspect `git diff --cached --name-status`. Unstage unintended
 paths with `git restore --staged -- <path>`; this leaves local files alone.
 For an intentional source reorganization, update the required paths and the

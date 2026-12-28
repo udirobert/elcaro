@@ -12,14 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # Compare newly published documentation with the first parent.
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Check published paths
-        run: python scripts/check_publication.py
+      - name: Check published paths and documentation
+        run: python scripts/check_publication.py --head
 
       - name: Install dependencies
         run: pip install -e ".[all]"
