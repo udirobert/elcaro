@@ -53,12 +53,20 @@ dev = [
     "pre-commit>=3.7.0",
     "detect-secrets>=1.5.0",
 ]
+gmail = [
+    # Optional read-only Gmail sign-in for `elcaro gmail` — lazy-imported by
+    # elcaro/gmail.py only on that command; kept out of base and 'all'.
+    "google-auth-oauthlib>=1.2,<2",
+]
 all = [
     "elcaro[miner,app,mcp,gateway,dev]",
 ]
 
 [tool.setuptools]
 packages = ["core", "core.detectors", "redteam", "metering", "gateway", "elcaro"]
+
+[tool.setuptools.package-data]
+elcaro = ["dashboard.html"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

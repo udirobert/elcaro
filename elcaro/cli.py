@@ -2,9 +2,14 @@
 
     elcaro scan [FILE|-] [--type TYPE] [--eml] [--include-content] [--record]
     elcaro fetch URL [--record]
+    elcaro gmail --client FILE [--include-content] [--record]
+    elcaro dashboard [--open]
     elcaro status
     elcaro history [--limit N]
 
+`scan` is fully local; `gmail` and `fetch` are the only commands that
+touch the network (Google's OAuth/Gmail endpoints and the requested URL
+respectively). `dashboard` always writes a fresh static snapshot.
 Everything here is local and explicit: the rules-only engine
 (core.agent_view.local_engine) does all scanning, nothing is sent to a
 hosted scanner, and nothing is written unless --record is passed. Output is
@@ -28,6 +33,8 @@ from typing import Any, BinaryIO
 
 from core.agent_view import held, scan_text
 from core.schemas import ContentType
+from elcaro import dashboard as guard_dashboard
+from elcaro import gmail as guard_gmail
 from elcaro import history as guard_history
 from elcaro.safe_fetch import MAX_BYTES, extract_text, safe_fetch
 
@@ -192,6 +199,34 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
     return _exit_for(result)
 
 
+def _cmd_gmail(args: argparse.Namespace) -> int:
+    """Interactive, read-only: first listed INBOX message through the
+    same .eml strictness + scan pipeline. No tokens/credentials persist."""
+    source = ContentType.EMAIL
+    try:
+        text = _eml_text(guard_gmail.fetch_latest(args.client))
+    except (guard_gmail.GmailError, InputError) as e:
+        result = held("review_required", str(e), truncated=getattr(e, "truncated", False))
+    else:
+        result = scan_text(text, source)
+    _record(args.record, source, result)
+    _emit(result, include_content=args.include_content)
+    return _exit_for(result)
+
+
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    """Write a fresh static HTML snapshot of the opt-in history; prints
+    the generated file's path as JSON. No server, no live view."""
+    try:
+        path = guard_dashboard.write_snapshot(open_page=args.open)
+    except guard_history.HistoryError as e:
+        print(f"elcaro: dashboard failed: {e}", file=sys.stderr)
+        _emit(held("scan_error", "dashboard failed"), include_content=False)
+        return 3
+    print(json.dumps({"dashboard": str(path)}))
+    return 0
+
+
 def _cmd_status(_args: argparse.Namespace) -> int:
     try:
         counts = guard_history.counts_by_action()
@@ -272,6 +307,39 @@ def build_parser() -> argparse.ArgumentParser:
         help="Append this event to the opt-in local history log.",
     )
     fetch.set_defaults(func=_cmd_fetch)
+
+    gmail = sub.add_parser(
+        "gmail",
+        help="Scan the first listed INBOX message via read-only Gmail "
+        "sign-in (interactive; requires the 'gmail' extra).",
+    )
+    gmail.add_argument(
+        "--client",
+        required=True,
+        help="Path to your Google Desktop OAuth client JSON (read only).",
+    )
+    gmail.add_argument(
+        "--include-content",
+        action="store_true",
+        help="Include safe_content in the output (withheld for held items).",
+    )
+    gmail.add_argument(
+        "--record",
+        action="store_true",
+        help="Append this event to the opt-in local history log.",
+    )
+    gmail.set_defaults(func=_cmd_gmail)
+
+    dash = sub.add_parser(
+        "dashboard",
+        help="Write a static, offline HTML snapshot of opt-in history.",
+    )
+    dash.add_argument(
+        "--open",
+        action="store_true",
+        help="Open the snapshot in the system browser after writing it.",
+    )
+    dash.set_defaults(func=_cmd_dashboard)
 
     status = sub.add_parser("status", help="Show engine and recorded-event status.")
     status.set_defaults(func=_cmd_status)

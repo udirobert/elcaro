@@ -4,8 +4,11 @@ The Guard is the strictly local edition of the retrieval boundary: a
 rules-only engine, a hardened fetch path, a CLI, and two integration shims
 (a Devin `PreToolUse` hook and an ego-browser helper). Everything runs
 in-process — **no hosted scanner, no ambient logging, no automatic
-protection of anything outside the commands you explicitly run.** `elcaro
-fetch` alone uses the network, exactly once per redirected hop.
+protection of anything outside the commands you explicitly run.** Only
+`elcaro fetch` and `elcaro gmail` use the network — `fetch` exactly once
+per redirected hop, `gmail` only against Google's OAuth and Gmail API
+endpoints. `scan`, `fetch`, and `gmail` all share the same strict
+routing.
 
 ## Quick start
 
@@ -73,8 +76,9 @@ never release text either way.
 ## `elcaro fetch`
 
 `elcaro fetch URL` retrieves one public http(s) page through
-`elcaro/safe_fetch.py` — this is the only Guard command that uses the
-network — extracts readable text, scans it, and prints the view with
+`elcaro/safe_fetch.py` — one of only two Guard commands that use the
+network (`gmail` is the other) — extracts readable text, scans it, and
+prints the view with
 `safe_content` included. Hardening:
 
 - the destination of each request is **pinned to an IP that was validated
@@ -97,6 +101,65 @@ Results carry **no URL, host, redirect target, header, or exception text** —
 the `url` / `final_url` fields of the earlier proof of concept are gone by
 design. Only fixed reason strings, the verdict, and safe extraction
 metadata (`http_status`, `extraction`, `chars`, `truncated`) remain.
+
+## `elcaro gmail` — read-only, interactive
+
+```
+uv run --extra gmail elcaro gmail --client /absolute/path/client_secret.json
+```
+
+Scans the **first listed INBOX message** through the same `.eml`
+strictness and rules engine as `elcaro scan --eml`. (The list call
+requests one INBOX message — the API documents no ordering guarantee, so
+"first listed" is the accurate claim, not "newest".) Boundaries:
+
+- **Interactive operator use only** — a human runs it; agents never receive
+  or reuse access tokens.
+- Requires the optional `gmail` extra (`google-auth-oauthlib`) — kept out of
+  the base and `all` extras.
+- You create a Google Cloud **Desktop-app OAuth client** and enable the
+  Gmail API yourself; the file is read once and never stored.
+- Only Google's OAuth endpoints are used — `auth_uri` must be one of the
+  two known Google authorization URLs and `token_uri` must be exactly
+  `https://oauth2.googleapis.com/token` or the config is refused before any
+  sign-in. The effective config is rebuilt from `client_id`,
+  `client_secret`, and those pinned endpoints only.
+- Loopback callback on `127.0.0.1` with automatic PKCE, `access_type=
+  online`, `include_granted_scopes=false`, and a 180-second timeout. The
+  credential lives in memory for one request and is **never written to
+  disk** — no cached grants. If Google grants anything beyond
+  `gmail.readonly`, the result is refused.
+- `gmail.readonly` is a mailbox-wide read grant — the CLI nevertheless
+  retrieves exactly one message: two pinned GETs (list one INBOX id,
+  then `format=raw`). Nothing is sent, modified, or marked read. Google
+  may remember your consent in your account; the Guard itself never
+  persists tokens.
+- No message ids, addresses, or snippets appear in default output;
+  failures surface as fixed held reasons.
+- `--include-content` releases the message text only on `allow` — sender
+  addresses can appear in that released text, never by default.
+  `--record` logs the usual metadata event. This command makes network
+  requests to Google — the only other command that touches the network
+  is `fetch`.
+
+## `elcaro dashboard` — offline static snapshot
+
+```
+elcaro dashboard          # writes a fresh private HTML file, prints its path
+elcaro dashboard --open   # also opens it in the system browser
+```
+
+Generates a **static, self-contained** HTML file (no server, no live view,
+no third-party assets; CSP `default-src 'none'`) into the same private
+history directory — an unguessable `mkstemp` name at mode `0600`, never
+overwriting or following symlinks. The file stays until you remove it —
+no automatic cleanup. It renders recorded-event metadata only:
+a seven-day stacked daily chart of allow/review/quarantine, totals, a
+per-source "Scan coverage" panel (complete vs recorded — explicitly **not**
+platform coverage), and the newest 50 events with keyboard-focusable
+action filters. Empty history shows the honest empty state with
+`elcaro scan --record FILE`. Recording stays opt-in — the dashboard reads
+history but never creates it.
 
 ## `elcaro status` / `elcaro history`
 
@@ -135,6 +198,29 @@ and reopen the session; verify with `/hooks`. Scope notes (Devin CLI
 not cover arbitrary `exec`, `search`, `read_page_content`, MCP tools,
 screenshots, or files — those remain unguarded.
 
+To scope the same block to every project under `~/Dev` while reusing this
+checkout's installed CLI, a user-level hook can resolve the checkout
+explicitly (documented example only — apply it yourself in your own hooks
+config; nested repos under `~/Dev` resolve to this same absolute path, so
+keep the checkout stable or adjust the case arm):
+
+```sh
+case "$DEVIN_PROJECT_DIR" in
+  "$HOME/Dev"|"$HOME/Dev/"*|"$HOME/dev"|"$HOME/dev/"*)
+    printf '%s\n' 'Direct fetch blocked. Use "$HOME/Dev/research/elcaro/.venv/bin/elcaro" fetch URL instead; respect holds.' >&2
+    exit 2;;
+esac
+```
+
+with matcher `^(webfetch|web_fetch)$`. Removal: delete the hook entry
+(or the `case` arm) from your hooks config and reopen the session.
+
+An optional Devin **SessionStart `additionalContext` reminder** can also be
+installed for projects in `~/Dev`, recommending `guardPage`, `guardGmail`,
+`scan`, `fetch`, and respecting holds. It is guidance only — it cannot
+enforce anything — and can be removed independently of the PreToolUse
+block.
+
 ### ego-browser
 
 `examples/guard-page.mjs` exports `guardPage(page, executable)` for the
@@ -155,6 +241,17 @@ const verdict = await guardPage(
 if (verdict.action !== 'allow') { /* respect the hold; report human_summary */ }
 ```
 
+`guardGmail(page, executable, { record, includeContent } = {})` covers one
+additional surface: a **single currently rendered message** open on
+`https://mail.google.com`. It evaluates the visible `[role="main"]` view —
+exactly one rendered `.a3s` body plus the `h2.hP` subject — and fails
+closed off-origin, on an ambiguous thread (zero or multiple bodies), or on
+empty/oversize text. The text is scanned as `email`; `safe_content` is
+dropped unless `includeContent: true`. This is **limited rendered text
+only** — it is not mailbox coverage, not MIME/attachment analysis, and it
+never clicks or navigates. `guardPage(page, executable, { record })` also
+accepts `{ record: true }` to append history events.
+
 ### MCP
 
 `app/mcp_server.py` with `ELCARO_MCP_LOCAL=1` (or `--local`) routes
@@ -168,15 +265,17 @@ recommends processing withheld content.
 
 ### Adjacent surfaces (not this Guard)
 
-- The Gmail extension is user-triggered and hosted — unrelated to this
-  local path; local `.eml`/stdin scanning is read-only and offline.
+- The hosted Gmail extension is unrelated; the local `gmail` command is a
+  separate read-only API path (above) and `.eml`/stdin scanning stays
+  fully offline.
 - Kiro hooks observe after the fact (post-hoc, partial coverage).
 - Hermes `transform_tool_result` is a separate pre-context integration.
 
 ## Scope and limitations
 
-- Local adoption only: nothing is deployed, configured globally, or run
-  automatically. The Guard acts on explicit invocations.
+- Local adoption only: installing the Guard by itself doesn't enable any
+  hook, monitoring, or automatic protection — it acts on explicit
+  invocations.
 - Rules engine only — no LLM second pass, SERV, Jev, Laya, canary, or
   autopsy on the local path, even when env-configured.
 - No automatic action approval and no claim of complete coverage: the Devin
@@ -184,7 +283,14 @@ recommends processing withheld content.
   screenshots, MCP, files) are out of scope.
 - `fetch` makes one validated, IP-pinned request per hop (TLS verification
   applies to `https` only); it makes no broader DNS or egress claims.
-- Exit codes: `0` allow / status / history, `1` held, `2` usage, `3`
-  scan_error.
+- `gmail` contacts only Google's OAuth and Gmail API endpoints and reads a
+  single message — no sends, writes, polling, or persisted tokens. The
+  `guardGmail` browser helper covers rendered text of one open message
+  only, not the mailbox.
+- `dashboard` is a static snapshot of opt-in history — no server, no
+  retention changes, no new telemetry; the file is retained until manually
+  removed.
+- Exit codes: `0` allow / status / history / dashboard, `1` held, `2`
+  usage, `3` scan_error.
 - The CLI trusts its caller for `--type` provenance; held results always
   fail closed regardless.

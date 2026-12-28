@@ -127,7 +127,7 @@ def _reject_constant(value: str) -> None:
     raise ValueError(f"non-finite constant {value!r}")
 
 
-def _events() -> Iterator[dict[str, Any]]:
+def iter_events() -> Iterator[dict[str, Any]]:
     """Yield validated events oldest→newest. Missing file = empty; an
     existing but unsafe file is an explicit failure, not a silent zero."""
     path = history_path()
@@ -154,9 +154,9 @@ def _events() -> Iterator[dict[str, Any]]:
 
 def read_events(limit: int = 20) -> list[dict[str, Any]]:
     """Return the last ``limit`` recorded events, newest first."""
-    return list(reversed(deque(_events(), maxlen=limit)))
+    return list(reversed(deque(iter_events(), maxlen=limit)))
 
 
 def counts_by_action() -> dict[str, int]:
     """Counts by action over every recorded event."""
-    return dict(Counter(event["action"] for event in _events()))
+    return dict(Counter(event["action"] for event in iter_events()))

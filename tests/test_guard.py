@@ -621,10 +621,31 @@ def test_devin_hook_blocks_direct_fetch():
 ELCARO_EXE = Path(sys.executable).with_name("elcaro")
 GUARD_PAGE = (REPO / "examples" / "guard-page.mjs").as_uri()
 
-_RUNNER = f"""import {{ guardPage }} from {json.dumps(GUARD_PAGE)};
-globalThis.document = {{ body: {{ innerText: process.env.PAGE_TEXT.repeat(Number(process.env.REPEAT ?? 1)) }} }};
+_RUNNER = f"""import {{ guardPage, guardGmail }} from {json.dumps(GUARD_PAGE)};
 const page = {{ evaluate: async (fn, cap) => fn(cap) }};
-const r = await guardPage(page, process.env.GUARD_EXE);
+let r;
+if (process.env.MODE === 'gmail') {{
+  globalThis.location = {{ origin: process.env.ORIGIN ?? 'https://mail.google.com' }};
+  const count = Number(process.env.PARTS ?? 1);
+  const parts = Array.from({{ length: count }}, () => ({{
+    innerText: process.env.PAGE_TEXT,
+    getClientRects: () => [1],
+  }}));
+  const main = {{
+    querySelectorAll: () => parts,
+    querySelector: () => ({{ innerText: process.env.SUBJECT ?? '' }}),
+  }};
+  globalThis.document = {{
+    querySelector: (sel) =>
+      sel === '[role="main"]' && !process.env.NOMAIN ? main : null,
+  }};
+  r = await guardGmail(page, process.env.GUARD_EXE, {{
+    includeContent: process.env.INC === '1',
+  }});
+}} else {{
+  globalThis.document = {{ body: {{ innerText: process.env.PAGE_TEXT.repeat(Number(process.env.REPEAT ?? 1)) }} }};
+  r = await guardPage(page, process.env.GUARD_EXE);
+}}
 process.stdout.write(JSON.stringify(r));
 """
 
@@ -683,3 +704,67 @@ def test_guard_page_rejects_oversize_stub(tmp_path):
     result = json.loads(proc.stdout)
     assert result["action"] == "review"
     assert "xxx" not in proc.stdout
+
+
+# ── ego-browser Gmail helper (stub page, installed console script) ────────────
+
+
+@pytest.mark.skipif(
+    not ELCARO_EXE.exists() or shutil.which("node") is None,
+    reason="installed console script or node unavailable",
+)
+def test_guard_gmail_stub_single_message(tmp_path):
+    proc = _node(
+        tmp_path,
+        MODE="gmail",
+        GUARD_EXE=str(ELCARO_EXE),
+        PAGE_TEXT=CLEAN,
+        SUBJECT="Q3 notes",
+    )
+    assert proc.returncode == 0, proc.stderr[:400]
+    result = json.loads(proc.stdout)
+    assert result["action"] == "allow"
+    assert "safe_content" not in result  # metadata only by default
+
+    inc = _node(
+        tmp_path,
+        MODE="gmail",
+        GUARD_EXE=str(ELCARO_EXE),
+        PAGE_TEXT=CLEAN,
+        SUBJECT="Q3 notes",
+        INC="1",
+    )
+    assert json.loads(inc.stdout)["safe_content"] == f"Q3 notes\n\n{CLEAN}"
+
+
+@pytest.mark.skipif(
+    not ELCARO_EXE.exists() or shutil.which("node") is None,
+    reason="installed console script or node unavailable",
+)
+def test_guard_gmail_stub_held_and_no_leak(tmp_path):
+    proc = _node(
+        tmp_path,
+        MODE="gmail",
+        GUARD_EXE=str(ELCARO_EXE),
+        PAGE_TEXT=INJECTION,
+        SUBJECT="hi",
+        INC="1",
+    )
+    result = json.loads(proc.stdout)
+    assert result["action"] == "quarantine"
+    assert INJECTION not in proc.stdout
+
+
+@pytest.mark.skipif(
+    not ELCARO_EXE.exists() or shutil.which("node") is None,
+    reason="installed console script or node unavailable",
+)
+@pytest.mark.parametrize(
+    "env", [{"PARTS": "2"}, {"PARTS": "0"}, {"NOMAIN": "1"}, {"ORIGIN": "https://example.com"}]
+)
+def test_guard_gmail_fails_closed_on_ambiguous_or_off_origin(tmp_path, env):
+    proc = _node(tmp_path, MODE="gmail", GUARD_EXE=str(ELCARO_EXE), PAGE_TEXT=CLEAN, **env)
+    result = json.loads(proc.stdout)
+    assert result["action"] == "review"
+    assert result.get("safe_content", "") == ""
+    assert CLEAN not in proc.stdout

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>elcaro / Guard — local snapshot</title>
+<style>
+  :root {
+    --paper: #FAFAF8; --ink: #1A1A18; --rule: #D4D4D0;
+    --allow: #0F6B5C; --review: #916900; --quarantine: #B73420;
+    --violet: #5B4BC4; --muted: #6E6E66;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 40px 32px 80px; }
+  .masthead {
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--rule); padding-bottom: 20px;
+  }
+  .brand {
+    flex-shrink: 0;
+    width: 34px; height: 34px; border: 1.5px solid var(--violet);
+    border-radius: 9px; color: var(--violet);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600; line-height: 1;
+  }
+  .masthead h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  .masthead h1 span { color: var(--muted); font-weight: 400; }
+  .dateline {
+    margin-left: auto; font-family: Menlo, monospace; font-size: 11px;
+    color: var(--muted); letter-spacing: .04em;
+  }
+  .headline { margin: 44px 0 8px; font-size: 40px; font-weight: 600; letter-spacing: -.01em;
+              text-transform: none; color: var(--ink); }
+  .range { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .stats { display: flex; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .stat { flex: 1; padding: 18px 20px; }
+  .stat + .stat { border-left: 1px solid var(--rule); }
+  .stat .num { font-size: 30px; font-weight: 600; }
+  .stat .lbl {
+    font-family: Menlo, monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: .12em; color: var(--muted); margin-top: 4px;
+  }
+  .stat.allow .num { color: var(--allow); }
+  .stat.review .num { color: var(--review); }
+  .stat.quarantine .num { color: var(--quarantine); }
+  .panels { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 44px; }
+  h2 { font-size: 13px; font-family: Menlo, monospace; text-transform: uppercase;
+       letter-spacing: .12em; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .note { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+  .chart { display: flex; align-items: flex-end; gap: 12px; height: 220px;
+           border-bottom: 1px solid var(--rule); padding: 0 4px; }
+  .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
+         gap: 2px; height: 100%; }
+  .day-total { font: 12px Menlo, monospace; text-align: center; margin-bottom: 4px; }
+  .seg { width: 100%; min-height: 0; }
+  .seg.allow { background: var(--allow); }
+  .seg.review { background: var(--review); }
+  .seg.quarantine { background: var(--quarantine); }
+  .days { display: flex; gap: 12px; padding: 8px 4px 0; }
+  .day { flex: 1; text-align: center; font-family: Menlo, monospace;
+         font-size: 10px; color: var(--muted); }
+  .legend { display: flex; gap: 18px; margin-top: 14px; font-size: 12px; }
+  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+                margin-right: 6px; vertical-align: -1px; }
+  table.cov { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.cov th, table.cov td { text-align: left; padding: 8px 0;
+                                border-bottom: 1px solid var(--rule); }
+  table.cov th { font-family: Menlo, monospace; font-size: 10px; text-transform: uppercase;
+                 letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  table.cov td.n, table.cov th.n { text-align: right; font-family: Menlo, monospace; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+  .filters button {
+    font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink);
+    cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper);
+                                       border-color: var(--ink); }
+  .filters button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  table.dec { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.dec th, table.dec td { text-align: left; padding: 10px 12px 10px 0;
+                               border-bottom: 1px solid var(--rule); }
+  table.dec th { font-family: Menlo, monospace; font-size: 10px; text-transform: uppercase;
+                 letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px;
+          font-size: 12px; border: 1px solid; }
+  .pill.allow { color: var(--allow); border-color: var(--allow); }
+  .pill.review { color: var(--review); border-color: var(--review); }
+  .pill.quarantine { color: var(--quarantine); border-color: var(--quarantine); }
+  .empty { margin: 60px 0; padding: 40px; border: 1px dashed var(--rule);
+           border-radius: 12px; text-align: center; color: var(--muted); }
+  .empty code { font-family: Menlo, monospace; background: #F0EFEB; padding: 3px 8px;
+                border-radius: 6px; color: var(--ink); }
+  footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
+           font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) {
+    .page { padding: 24px 16px 48px; }
+    .masthead { gap: 8px; flex-wrap: wrap; }
+    .dateline { font-size: 10px; max-width: 145px; text-align: right; }
+    .chart, .days { gap: 5px; }
+    .panels { grid-template-columns: 1fr; }
+    .stats { flex-wrap: wrap; }
+    .stat { flex: 1 1 40%; padding: 14px 10px; }
+    .stat:nth-child(3) { border-left: 0; }
+    .headline { font-size: 28px; }
+    .empty { padding: 24px 10px; margin: 24px 0; }
+    .empty code { font-size: 12px; }
+    .filters button { padding: 6px 10px; }
+    table.dec { font-size: 12px; }
+    table.dec td { overflow-wrap: anywhere; padding-right: 6px; }
+    table.dec th:nth-child(4), table.dec td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="brand" aria-hidden="true">e</div>
+    <h1>elcaro <span>/ Guard</span></h1>
+    <div class="dateline" id="dateline">Local snapshot · UTC</div>
+  </header>
+
+  <main>
+    <h2 class="headline">Scan activity</h2>
+    <p class="range" id="range"></p>
+    <div class="stats" id="stats"></div>
+
+    <section id="start" class="empty" hidden>
+      <h2>Start your activity log</h2>
+      <p>No recorded scans in the last seven days. History is opt-in.</p>
+      <code>elcaro scan --record FILE</code>
+      <p>Run elcaro dashboard again to refresh this snapshot.</p>
+    </section>
+
+    <div class="panels">
+      <section aria-labelledby="trend-h">
+        <h2 id="trend-h">Last seven days</h2>
+        <p class="note">Recorded Guard decisions per day.</p>
+        <div class="chart" id="chart" role="img" aria-label="Stacked daily scan decisions"></div>
+        <div class="days" id="days"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+      <section aria-labelledby="cov-h">
+        <h2 id="cov-h">Scan coverage</h2>
+        <p class="note">Complete / recorded by source. Review holds count as
+        incomplete. Unrecorded activity is unknown.</p>
+        <table class="cov" id="cov"></table>
+      </section>
+    </div>
+
+    <section id="recent-section" aria-labelledby="recent-h">
+      <h2 id="recent-h" style="margin-top:48px">Recent decisions</h2>
+      <p class="note">Newest 50 recorded events in this window.</p>
+      <div class="filters" role="group" aria-label="Filter decisions">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="review" aria-pressed="false">Review</button>
+        <button type="button" data-filter="quarantine" aria-pressed="false">Quarantine</button>
+        <button type="button" data-filter="allow" aria-pressed="false">Allow</button>
+      </div>
+      <table class="dec" id="decisions"></table>
+    </section>
+  </main>
+
+  <footer>
+    Generated by <code>elcaro dashboard</code> from opt-in local history.
+    Metadata only — no message content, addresses, URLs, or identifiers are
+    ever recorded or shown.
+  </footer>
+</div>
+<script id="elcaro-data" type="application/json">__ELCARO_DATA__</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('elcaro-data').textContent);
+  var ACTIONS = ['allow', 'review', 'quarantine'];
+  var LABELS = { allow: 'Allow', review: 'Review', quarantine: 'Quarantine' };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  var days = Object.keys(DATA.trend).sort();
+  document.getElementById('dateline').textContent =
+    'Local snapshot · ' + '__ELCARO_GENERATED__' + ' UTC';
+  document.getElementById('range').textContent =
+    days.length ? days[0] + ' — ' + days[days.length - 1] + ' (UTC)' : '';
+
+  var total = ACTIONS.reduce(function (s, a) { return s + (DATA.totals[a] || 0); }, 0);
+  var stats = document.getElementById('stats');
+  [['Total', total, ''], ['Allow', DATA.totals.allow || 0, 'allow'],
+   ['Review', DATA.totals.review || 0, 'review'],
+   ['Quarantine', DATA.totals.quarantine || 0, 'quarantine']]
+    .forEach(function (s) {
+      var d = el('div', 'stat ' + s[2]);
+      d.appendChild(el('div', 'num', String(s[1])));
+      d.appendChild(el('div', 'lbl', s[0]));
+      stats.appendChild(d);
+    });
+
+  var chart = document.getElementById('chart');
+  var daysRow = document.getElementById('days');
+  var peak = Math.max.apply(null, days.map(function (d) {
+    return ACTIONS.reduce(function (s, a) { return s + DATA.trend[d][a]; }, 0);
+  }).concat([1]));
+  days.forEach(function (d) {
+    var col = el('div', 'col');
+    var dayTotal = ACTIONS.reduce(function (s, a) { return s + DATA.trend[d][a]; }, 0);
+    ACTIONS.forEach(function (a) {
+      var n = DATA.trend[d][a];
+      if (!n) return;
+      var seg = el('div', 'seg ' + a);
+      seg.style.height = (n / peak * 86) + '%';
+      seg.title = d + ' ' + a + ': ' + n;
+      col.appendChild(seg);
+    });
+    if (dayTotal) {
+      col.insertBefore(el('span', 'day-total', String(dayTotal)), col.firstChild);
+    }
+    col.setAttribute('aria-label', d + ': ' + dayTotal + ' scans');
+    chart.appendChild(col);
+    daysRow.appendChild(el('div', 'day', d.slice(5)));
+  });
+  var legend = document.getElementById('legend');
+  ACTIONS.forEach(function (a) {
+    var item = el('span', null, LABELS[a] + ' ' + (DATA.totals[a] || 0));
+    var sw = el('span', 'sw');
+    sw.style.background = 'var(--' + a + ')';
+    item.insertBefore(sw, item.firstChild);
+    legend.appendChild(item);
+  });
+
+  if (!total) {
+    document.getElementById('start').hidden = false;
+    document.querySelector('.panels').hidden = true;
+    document.getElementById('recent-section').hidden = true;
+    return;
+  }
+
+  var cov = document.getElementById('cov');
+  var head = el('tr');
+  ['Source', 'Complete', 'Recorded'].forEach(function (h, i) {
+    head.appendChild(el('th', i ? 'n' : null, h));
+  });
+  cov.appendChild(head);
+  Object.keys(DATA.sources).forEach(function (src) {
+    var s = DATA.sources[src];
+    var row = el('tr');
+    row.appendChild(el('td', null, src));
+    row.appendChild(el('td', 'n', String(s.complete)));
+    row.appendChild(el('td', 'n', String(s.recorded)));
+    cov.appendChild(row);
+  });
+
+  var table = document.getElementById('decisions');
+  function renderRows(filter) {
+    table.textContent = '';
+    var rows = DATA.recent.filter(function (r) {
+      return filter === 'all' || r.action === filter;
+    });
+    if (!rows.length) {
+      var box = el('div', 'empty');
+      box.appendChild(el('p', null, DATA.recent.length
+        ? 'No ' + filter + ' decisions recorded.'
+        : 'No recorded events yet. History is opt-in:'));
+      if (!DATA.recent.length) {
+        box.appendChild(el('p')).appendChild(el('code', null, 'elcaro scan --record FILE'));
+      }
+      document.getElementById('recent-section').appendChild(box);
+      return;
+    }
+    var thead = el('tr');
+    ['When (UTC)', 'Source', 'Action', 'Coverage', 'Risk'].forEach(function (h) {
+      thead.appendChild(el('th', null, h));
+    });
+    table.appendChild(thead);
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, r.when));
+      tr.appendChild(el('td', null, r.source));
+      var pill = el('span', 'pill ' + r.action, LABELS[r.action] || r.action);
+      var td = el('td'); td.appendChild(pill); tr.appendChild(td);
+      tr.appendChild(el('td', null, r.coverage));
+      tr.appendChild(el('td', null,
+        (typeof r.risk === 'number') ? r.risk.toFixed(2) : '—'));
+      table.appendChild(tr);
+    });
+  }
+  function apply(filter) {
+    var old = document.querySelector('#recent-section .empty');
+    if (old) old.remove();
+    renderRows(filter);
+  }
+  document.querySelectorAll('.filters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.filters button').forEach(function (x) {
+        x.setAttribute('aria-pressed', 'false');
+      });
+      b.setAttribute('aria-pressed', 'true');
+      apply(b.getAttribute('data-filter'));
+    });
+  });
+  renderRows('all');
+})();
+</script>
+</body>
+</html>

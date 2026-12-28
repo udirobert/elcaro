@@ -203,19 +203,26 @@ Self-hosting instructions are in [Development](#development) below.
 
 **Local Guard CLI** — the strictly local, opt-in path: a rules-only engine,
 a pinned-IP fetch, and a stdlib CLI. No hosted scanner, no ambient logging —
-only `elcaro fetch` uses the network, exactly as requested.
+the only commands that use the network are `elcaro fetch` and `elcaro
+gmail`.
 
 ```sh
 uv run elcaro status                       # engine/policy/scope
 cat mail.eml | uv run elcaro scan --eml    # scan one exported message
 uv run elcaro fetch https://example.com    # fetch → extract → scan, pinned IP
+uv run --extra gmail elcaro gmail \
+  --client /abs/client_secret.json         # interactive read-only INBOX scan
+uv run elcaro dashboard                    # private offline HTML snapshot of history
 ```
 
-`scan` and `fetch` return an `elcaro-agent-view-v1` JSON with an `action`
-to route on: `allow` (process `safe_content`), `quarantine` (only the
-trusted quarantine notice), `review` (withheld — never released, never
-prefix-scanned). `scan` omits `safe_content` unless `--include-content`.
-Recording is `--record`-only to a private JSONL log. Full contract:
+`scan`, `fetch`, and `gmail` return an `elcaro-agent-view-v1` JSON with an
+`action` to route on: `allow` (process `safe_content`), `quarantine` (only
+the trusted quarantine notice), `review` (withheld — never released, never
+prefix-scanned). `scan` and `gmail` omit `safe_content` unless
+`--include-content`. `gmail` is interactive, read-only, and stores no
+credentials — it needs a Google Desktop OAuth client file. `dashboard`
+writes a static `0600` HTML snapshot next to the history log. Recording is
+`--record`-only to a private JSONL log. Full contract:
 [docs/guard.md](docs/guard.md).
 
 **Deep analysis (optional LLM second pass).** The rule-based engine is
