@@ -412,6 +412,29 @@ pre-commit install --hook-type pre-push
 
 ---
 
+### Publishing files safely
+
+Install both hooks above in each clone. New projects and loose files under
+`videos/` are ignored by default. Keep unreviewed projects there, private
+notes in `docs/*.private.md`, and submission packages under `submission/`. Use
+`.git/info/exclude` for additional checkout-only paths. Never store secrets
+in a tracked document: path checks cannot redact text or erase Git history.
+
+`python3 scripts/check_publication.py` checks the **index**, not the working
+copy. The commit hook rejects ignored files (even forced additions) and
+requires the ten OpenServ source files and assets. For a normal push the
+second hook checks each outgoing commit against the checkout's current
+ignore rules. CI checks the checked-out snapshot, not local exclusions, and
+cannot prevent disclosure after a push. These hooks can be bypassed; they
+are not server-side access controls.
+
+If blocked, inspect `git diff --cached --name-status`. Unstage unintended
+paths with `git restore --staged -- <path>`; this leaves local files alone.
+For an intentional source reorganization, update the required paths and the
+[rebuild notes](docs/openserv-dolphin-launch.md) together. Review asset
+rights before adding a project to the `.gitignore` exceptions. The OpenServ
+research exports are not render inputs and remain local.
+
 ## Notes
 
 - **Built with [Kiro](https://kiro.dev)** — spec-driven development throughout:

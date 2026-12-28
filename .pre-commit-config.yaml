@@ -1,4 +1,14 @@
 repos:
+  - repo: local
+    hooks:
+      - id: check-publication
+        name: Protect creative sources and private files
+        entry: python3 scripts/check_publication.py
+        language: system
+        stages: [pre-commit, pre-push]
+        pass_filenames: false
+        always_run: true
+
   # ── Secrets detection ────────────────────────────────────────────────────────
   - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0

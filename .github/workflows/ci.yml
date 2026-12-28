@@ -18,6 +18,9 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
+      - name: Check published paths
+        run: python scripts/check_publication.py
+
       - name: Install dependencies
         run: pip install -e ".[all]"
 
