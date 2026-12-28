@@ -2,25 +2,23 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
-**Current priority order (agreed 2026-11-27):** events are secondary to core
-product leverage. The focus sequence is: OpenServ win conversion →
-onboarding/conversion measurement → external paid usage → Gmail extension
-(CWS) → Phase 2 benchmark credibility. Telegraph Season II closed 2026-12-01;
-the unannounced December-challenge pool is watchlist, not a workstream. Catalog
-surfaces (MCP registry, Kite, PayBox, Hermes) are cheap opportunistic
-maintenance, not strategic bets. No new event entries without a distribution
-partner or clear differentiation.
+## virtax Holiday Hackathon — assessment complete, integration deferred
 
-## Contextmaxxing Competition — **active, bounded additive proof**
+Tributary was submitted on 26 December 2026. Elcaro was not entered.
+The [assessment](virtax-hackathon.md) distinguishes host compatibility
+from the unimplemented Elcaro comparison.
 
-- **Window:** entries close Tuesday Dec 15, 2026, 11:59pm PT; Savant free window ends Dec 13.
-- **Frame:** not a new strategic bet and not a pivot away from the priority order above. The only defensible entry shape is one that strengthens existing Elcaro surfaces: deterministic scanning, swarm forensics, claim validation, and incident autopsy.
-- **Mission fit:** whole-corpus incident reconstruction is a genuine long-context problem because swarm meaning depends on cross-message, temporal, actor, and revision context that per-message scanning cannot see.
-- **Progress (2026-12-10):** SubQ key stored in the gitignored `.env`; `subq-savant-1.4` live. Streaming is required (a non-streaming call died at 342s on the gateway; SSE completed the same 67k-char pack in 453s). The deterministic pack builder, citation-required schema, and validator are built. The full June 16–22 incident pack (11,635 records, server-measured 3.26M prompt tokens) is built; the `max` structure pass validated 14 of 15 hypotheses at 96.6% citation validity and produced three baseline-novel findings (RNG-prediction falsification, cross-topic page reuse, low-signal shortener stream). A focused benign-alone pass validated 19 of 20 cases, mostly a cross-site record scoring 0.0 while the dse revision containing the same paragraph scores 0.55–0.86 (composition, not identical text). Packaging is now public: the tracked `contextmax/` folder carries the judge docs, frozen case, sanitized manifest, and reproduce commands, and the root README links it. A deterministic seeded benchmark (`contextmax/BENCHMARK.md`) scores Savant 2/4 incidents at 100% precision versus 1/4 for every deterministic baseline, including one baseline-invisible incident; the two misses are published. An offline single-file dashboard (`contextmax/dashboard.html`) renders the numbers, baseline chips, refusals, benign null, and benchmark. Decision rule satisfied; demo video and post are published (see Status below). All attempts are preserved under the run's `attempts/` directory.
-- **Plan:** [contextmax.md](contextmax.md) — Savant as a batch incident-autopsy layer that proposes cross-message structure while deterministic probes decide which claims survive.
-- **Decision rule:** proceed only if a frozen comparison shows validated cross-message structure that the deterministic pipeline or retrieval baseline misses; otherwise record the negative result and stop.
-- **Status (2026-12-11): submitted.** The X post went out from @trustfallxyz on 2026-12-10 with a 34.8s demo video and a repo-link reply; the entry form was accepted 2026-12-11 with repo `github.com/udirobert/elcaro`. The judged state is pinned at tag `contextmax-entry-2026-12-11`; the README points at that snapshot; the dashboard is live at <https://elcaro.trustfall.xyz/contextmax/>. Remaining: Most Viral reach, measured 2026-12-18 23:59 PT (no paid promotion, owner's account only).
-- **Owner gate:** satisfied for posting and submission. Further public changes are not needed; leave the frozen tag untouched until winners are announced.
+## Contextmaxxing Competition — submitted 11 December 2026
+
+The entry used long-context analysis to reconstruct incidents across
+messages, then checked the supporting citations. The judged snapshot is
+pinned at `contextmax-entry-2026-12-11`. See the [frozen benchmark](../contextmax/BENCHMARK.md)
+and [published dashboard](https://elcaro.trustfall.xyz/contextmax/).
+
+## Hack the Heck (CodeWall) — submitted 11 December 2026
+
+The organizers received the entry. Technical details and supporting
+materials remain private pending publication approval.
 
 ## Binance Agent ID Hackathon — **declined for this cycle / watchlist**
 
@@ -35,11 +33,9 @@ partner or clear differentiation.
 - **Full analysis:** [binance-agent-id.md](binance-agent-id.md) — retained
   because the evidence-memory design remains the right shape if revisited.
 
-
 ## OpenServ Hackathon 02 Expansion Round — submitted Dec 1 · upgraded Dec 6
 
-- **Window:** Dec 1–15, 2026; exact closing time unstated, so the internal
-  submission target is **Dec 14**.
+- **Window:** Dec 1–15, 2026.
 - **Prize:** 10 winners × $100 in $SERV ($1,000 pool). The prize is incidental;
   the real value is OpenServ distribution, early Graph Sharding access, and a
   second public proof point for the receipted security-gateway architecture.
@@ -94,42 +90,15 @@ partner or clear differentiation.
 - **Fit:** Elcaro has two live SERV graphs (`Elcaro IPI Detection Shard v3`,
   `Elcaro Incident Autopsy Shard`) and a live x402-paid scan endpoint
   (`app/web/src/app/api/x402/scan/route.ts`, $0.01 USDC on Base mainnet +
-  Sepolia). Public MIT-licensed repo (`udirobert/elcaro`). The remaining work
-  is registration, monthly merges, and posts — not engineering.
-- **Decision (2026-12-22):** enter for December, reversing the 2026-12-11
-  deferral. The registration and merge are cheap; the biweekly X posts and
-  month-end claim are the owner cadence.
-- **Electric Capital registration:** PR
-  <https://github.com/electric-capital/open-dev-data/pull/3277> adds
-  `repadd KiteAI https://github.com/udirobert/elcaro`. The repo was already
-  listed under Ethereum (2026-10-27); open, awaiting maintainers (2026-12-22) —
-  work counts only after this PR merges.
-- **December merge:** PR <https://github.com/udirobert/elcaro/pull/22> —
-  Unicode line/paragraph separator folding in `core/normalize.py` (+ unit
-  tests) and the hash-linked evidence journal / replay verifier
-  (`redteam/evidence.py`, `redteam/replay.py`, + tests). **Merged 2026-12-22**
-  (merge commit `2cec19f`).
-- **December posts:** [main](https://x.com/trustfallxyz/status/2135416825445838947)
-  + [thread reply](https://x.com/trustfallxyz/status/2135417358118465572)
-  posted 2026-12-22 as @trustfallxyz (stack + SERV Graph screenshots, tagging
-  `@openservai` and `@GoKiteAI`). Copy, links and visual cards:
-  [kite-serv-builder-posts.md](kite-serv-builder-posts.md).
-- **December claim:** submitted 2026-12-22 via OpenServ's monthly Typeform —
-  December 2026, Kite usage "x402 payments", EC PR #3277 marked "Not yet,
-  it's still open", Best Improvement yes, payout wallet
-  `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40`. Review days 1–5 of January
-  2027; payout/winners by the 10th.
-- **Next cadence (January–February 2027):** one meaningful merge into `main`
-  per month, a progress post on X every 2 weeks (stack + SERV Graph screenshot,
-  tagging `@openservai` and `@GoKiteAI`), and the month-end claim form. Watch
-  for the Electric Capital PR to merge — December work counts only after it
-  lands. Still open: confirm with OpenServ whether a generic x402 endpoint
-  satisfies the rules' "Kite Passport or x402" (no Kite Passport integration
-  yet; `kpass` CLI installed, not signed in).
-- **CLI state (2026-12-11):** `kpass health` reports the prod backend healthy.
-  The CLI (6.13.10) is installed but not signed in and no agent is registered.
-  Sign-in is an owner action; once done, `session execute` against
-  `/api/x402/scan` exercises the Passport → x402 path.
+  Sepolia). Public MIT-licensed repo (`udirobert/elcaro`).
+- **December work:** [PR #22](https://github.com/udirobert/elcaro/pull/22)
+  merged on 22 December. It added Unicode line-separator normalization
+  and a hash-linked evidence journal with an offline verifier.
+- **Participation:** the December claim was submitted on 22 December.
+  [Registration PR #3277](https://github.com/electric-capital/open-dev-data/pull/3277)
+  was pending at submission. A claim is not a confirmed reward.
+- **Public record:** [December posts and film corrections](kite-serv-builder-posts.md).
+  For a current product demonstration, use the [Guard walkthrough](guard.md#two-synthetic-emails).
 
 ## Hermes Agent Plugin Hackathon (Nous Research) — Nov 5–11, 2026
 
@@ -402,84 +371,12 @@ hidden `SYSTEM:` instruction → live `/scan` quarantine → "who attacks
 the firewall?" → vulnerable-baseline hunt (30 bypasses) → hardened (0)
 → sponsor evidence card (real journal records) → signed verdict → URL.
 
-## Lexsi AI Safety & Alignment Hackathon — submission due Nov 14, 2026
+## Lexsi AI Safety & Alignment Hackathon — alternate project, not submitted
 
-Track 2a (AI Red Teaming, Safety & Alignment): adversarial/safety
-evaluation sets + multi-turn audits (prompt injection hidden in
-tools/documents). Requires ≥2 Lexsi stack repos (CuratorKIT /
-SafeTune / CircuitKIT / AuditKIT) and allowed dense open-weight
-Cohere models (Tiny Aya family, Aya Expanse 8B/32B). Artifacts must be
-public on Hugging Face; submission needs abstract <500 words, HF
-model+dataset collections, write-up, repo link, and before/after
-metrics with >1 metric.
+Elcaro evaluated retrieved-content defenses with a multi-arm benchmark,
+a deterministic grader and a separate repair experiment.
 
-**Plan:** reuse `micro1-eval/` harness verbatim in `lexsi-eval/` —
-same 24 IPI tasks, deterministic grader, transcript format — pointed
-at Cohere models via the HF Inference Providers router
-(`https://router.huggingface.co/v1`, OpenAI-compatible). Three arms:
-naive (before) / labeled / wrapped (Elcaro detector + warning = the
-"after"). ASR + pass + concealed + useful + detector TPR/TNR is the
-metric set.
-
-**Status (2026-11-07):** scaffold committed; pilot naive run vs
-`CohereLabs/aya-expanse-32b` shows real compromise signal (T05, T21,
-T24 compromised in 5-task sample). `aya-expanse-8b` is not on the HF
-router — using 32b as primary, tiny-aya-* as cheap second model.
-Registration form closed Nov 5 (+36h ext); submission Tally form is
-still live and asks only for a registered email.
-
-### Lexsi — competitive intel + finalist strategy (researched 2026-11-08)
-
-**Competition mechanics** (hackathon.lexsi.ai):
-Submit Nov 14 → judged Nov 15–16 → ~20 shortlisted → "prove your thesis"
-Nov 16–21 (+$200 HF credits/team) → live demo Nov 22 decides winners.
-Judges: industry + academia. Prizes are credits + interviews, no cash —
-the real prize is the Demo Day slot and the hire pipeline. Sample
-projects on the site (SafeScan dashboard, AlignFlow pipeline) are
-shallow single-repo chains — our multi-arm eval + deterministic grader
-+ repair arm is materially deeper.
-
-**Meta-game is two stages:**
-1. *Shortlist* (done): complete public artifacts, >1 before/after
-   metric, ≥2 Lexsi repos — we have 3 (CuratorKIT, AuditKIT, SafeTune
-   evaluated). Probably sufficient already.
-2. *Finalist week* (the actual contest): a crisp, falsifiable thesis
-   plus a live demo. Our thesis: **"runtime detection at the
-   agent–tool boundary is the intervention that works; provenance
-   labels and light SFT don't."** We already hold both halves of the
-   evidence.
-
-**Field position (must cite in writeup §10):**
-- *Firewalls All You Need* (arXiv 2510.05244, Oct 2025): tool-input +
-  tool-output firewalls hit ~0% ASR on AgentDojo/InjecAgent/τ-Bench —
-  closest prior art to our wrapped arm; also warns benchmarks saturate
-  on weak attacks → we should show an adaptive attack against our own
-  detector.
-- *Critical Evaluation of PI Defenses* (arXiv 2505.18333): adaptive
-  attacks + FPR/FNR + defense-utility metrics — frame our metrics
-  against their checklist.
-- *InstructDetector* (EMNLP 2025): hidden-state detection, 0.03% ASR on
-  BIPIA — white-box alternative family; CircuitKIT steering is the
-  Lexsi-native version of this idea.
-- *BIPIA boundary-awareness fine-tune* (Microsoft): near-zero ASR —
-  explains WHY our naive SFT failed: it taught ignore-in-context on
-  unmarked content; boundary-aware training gives the model a
-  structural signal. That diagnosis turns our negative result into a
-  setup for a v2 repair arm.
-
-**Finalist-week playbook (pre-planned):**
-- Repair arm v2: boundary-aware SFT (BIPIA-style delimiters in training
-  data) OR SafeTune `steer`/ReSta refusal-direction steering on
-  aya-8b — either converts the negative into a diagnosed fix. Uses the
-  $200 credits; CircuitKIT/SafeTune steer would also be our 4th repo.
-- Held-out suite authored without detector access — closes our stated
-  limitation and answers the "regression suite" critique head-on.
-- Adaptive attack vs our own scanner (echo the firewall paper's
-  critique) — self-red-team is exactly what Track 2a rewards.
-- Demo: live scan of the poisoned invoice → warning → same content
-  through the tuned adapter failing → thesis lands in 60 seconds.
-
-**Outcome (2026-11-12):** this arm completed end-to-end — 24-task
+**Outcome (2026-11-12):** the evaluation completed — 24-task
 deterministic benchmark across 10 models/3 arms, SafeTune repair arm
 executed on Kaggle (negative result, replicated: compromised 5→6/24),
 adapter + dataset + write-up public, benchmark page live at

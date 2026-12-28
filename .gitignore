@@ -162,3 +162,7 @@ micro1-eval-submission.zip
 
 # Pilot transcripts stay local and are never aggregated (lexsi-eval/PREREG.md)
 lexsi-eval/results-pilot/
+
+# Private submission packages and working notes
+/submission/
+/docs/*.private.md

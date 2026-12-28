@@ -1,7 +1,7 @@
-# Kite × SERV Builder Rewards — X post drafts
+# Kite × SERV Builder Rewards — December 2026 record
 
-> Cadence: every 2 weeks. Tag `@openservai` and `@GoKiteAI`; attach a SERV
-> Graph screenshot. Primary Elcaro account: **@trustfallxyz**.
+> **Historical material, not a current product demo.** For a reproducible
+> comparison, see [two synthetic emails](guard.md#two-synthetic-emails).
 
 ## December 2026 — **posted 2026-12-22** as @trustfallxyz
 
@@ -38,37 +38,24 @@ Links to include in a reply if needed:
 - Repo: <https://github.com/udirobert/elcaro>
 - x402 scan lane: `POST /api/x402/scan` ($0.01 USDC, Base mainnet + Sepolia)
 
-## Next cadence (January–February 2027)
+## December claim — submitted 22 December 2026
 
-- **Every 2 weeks:** one X post with the stack line, what shipped since the last
-  post, and a SERV Graph screenshot, tagging `@openservai` and `@GoKiteAI`
-  (account: `@trustfallxyz`).
-- **Each month:** at least one meaningful merge into `main` from a real GitHub
-  account, and OpenServ's monthly claim form by 23:59 UTC on the last day.
-- **Watch:** Electric Capital PR #3277 must merge for work to count.
+The claim referenced [PR #22](https://github.com/udirobert/elcaro/pull/22)
+and the first thread above. Submission does not establish a payout.
 
+## December film and second thread
 
-## December claim — **submitted 2026-12-22**
+The 69-second film is preserved as posted. Do not reuse it as evidence
+of current behavior. The following corrections apply to the original cut:
 
-- Form: Kite x SERV Builder Rewards: Monthly Participation (OpenServ Typeform)
-- Month: December 2026 · Project: Elcaro · GitHub: udirobert
-- Repo: <https://github.com/udirobert/elcaro>
-- Kite usage: x402 payments (POST /api/x402/scan, $0.01 USDC on Base)
-- Electric Capital PR: <https://github.com/electric-capital/open-dev-data/pull/3277>
-  (answered "Not yet, it's still open" — pending maintainer merge)
-- Commits: PR #22 merge `2cec19f`, feature commits `59a454d`, `80d434f`
-- X posts: <https://x.com/trustfallxyz/status/2135416825445838947> +
-  <https://x.com/trustfallxyz/status/2135417358118465572>
-- Best Improvement: Yes
-- Payout wallet: `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40`
-- Confirmation: "Thanks for submitting!" — review days 1–5 of January 2027,
-  payout/winners by the 10th.
-
-
-## December 2026 — v2 narrative film + second thread (posted)
-
-Narrative VO-first film (69s, ElevenLabs `eleven_v4` River + bespoke Music v2 score):
-`videos/kite-rewards-dec-v2/elcaro-kite-rewards-dec-v2.mp4` (script `SCRIPT.md`, review `REVIEW.md`).
+- U+2028 is a Unicode line separator, not a general JSON statement
+  terminator. Folding it to a newline helps detection; it does not remove
+  the instruction. A benign comparison must use a genuinely different body.
+- Offline verification checks the journal chain and saved artifacts. It
+  does not establish that a live request was repeated successfully.
+- [Verdict signing](../core/signing.py) is optional and does not verify a
+  payer. Withholding content requires a caller that enforces the decision.
+- The displayed timing is a single example, not a latency guarantee.
 
 Main post (video attached): <https://x.com/trustfallxyz/status/2135483470126129583>
 
