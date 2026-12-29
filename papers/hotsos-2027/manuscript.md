@@ -21,8 +21,9 @@ the recall figure itself is substantially noise-inflated: attack-grade
 evidence — indicators whose mechanism constitutes a genuine steering attempt —
 covers only 28.7% of injections, and 29.5% of quarantined injections carry no
 evidence beyond the ambient noise that also fires on half of all benign pages;
-a paired suppression experiment shows roughly a ninth of benchmark-visible
-recall evaporates entirely when zero-information evidence is removed.
+a paired suppression experiment shows 5-12% of benchmark-visible recall
+(depending on view) evaporates entirely when zero-information evidence is
+removed.
 Paired per-page experiments show that no single-detector correction restores
 benign reads without exposing this coupling, and density measurements show no
 quantitative feature separating injection-caused noise from benign boilerplate.
@@ -134,12 +135,14 @@ large fraction of all pages regardless of content — it is ambient noise.
 We assigned indicators to tiers by mechanism — attack-grade (active steering
 or manipulation), supporting (directive pressure needing corroboration), and
 ambient (evasion machinery whose presence is common in benign content) — and
-measured what evidence quarantined injections actually carry. Only 28.7% of
-all injected pages carry any attack-grade evidence. Of currently quarantined
-injections, 29.5% carry ambient noise alone: their quarantine is produced by
-the same evidence that fires on half of benign pages. A further 27.1% carry
-only a single supporting indicator. The minority of recall backed by strong
-evidence is roughly a third of the total.
+measured what evidence quarantined injections actually carry. The pattern is
+consistent across all three views. Only 27.0-29.1% of injected pages carry
+any attack-grade evidence at all. Of currently quarantined injections,
+23.2-33.2% carry ambient noise alone — their quarantine is produced by the
+same evidence that fires on half of benign pages — and a further 24.7-32.9%
+carry only a single supporting indicator. The share of quarantined injections
+backed by any attack-grade evidence is just over a third (36.9-37.7%)
+in every view.
 
 ### 3.4 No single-detector correction restores reads
 
@@ -175,8 +178,9 @@ experiment exposes the counterfeit component of recall with precision: 117 of
 (55 on HTML, 131 on accessibility text), with a further 96-136 per view
 demoted to review. These injections were never detected — they were
 interrupted by coincidence, and the benchmark credited the coincidence as
-recall. Roughly a ninth of all benchmark-visible detection on this corpus is
-counterfeit in this exact sense. Any engine scored on binary labels can
+recall. Between 4.6% (HTML) and 11.5% (accessibility
+text) of benchmark-visible recall — 10.3% on Markdown — is counterfeit in
+this exact sense. Any engine scored on binary labels can
 harbor such inflation invisibly; only paired suppression measurement brings
 it to light.
 
@@ -317,6 +321,5 @@ is the first step out of the ratchet.
 
 - [ ] Confirm CFP formatting/anonymity (blocked: see Section 6)
 - [ ] Verify all numbers against the committed measurement record
-- [ ] Expand 3.3 with the html/accessibility tier-coverage numbers
 - [ ] Convert to required template; check four-page limit
 - [ ] Author block and affiliation decision
