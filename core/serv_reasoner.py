@@ -51,6 +51,7 @@ from core.schemas import DetectionIndicator
 DEFAULT_BASE_URL = "https://inference-api.openserv.ai/v1"
 DEFAULT_MODEL = "gpt-5.4-mini"
 DEFAULT_TIMEOUT_S = 8.0
+DEFAULT_MAX_COMPLETION_TOKENS = 1024
 # Short cooldown after an auth / credit-exhaustion response so we don't
 # keep paying the network round trip against a dead key.
 AUTH_COOLDOWN_S = 60.0
@@ -88,6 +89,24 @@ class ServCostEstimate:
     input_cost_usdc: float | None = None
     output_cost_usdc: float | None = None
     total_usdc: float | None = None
+
+    @classmethod
+    def estimate_from_usage(cls, usage: dict) -> ServCostEstimate | None:
+        """Build a cost estimate from provider-reported token usage."""
+        try:
+            input_tokens = int(usage.get("prompt_tokens"))
+            output_tokens = int(usage.get("completion_tokens"))
+        except (TypeError, ValueError):
+            return None
+        input_cost = input_tokens * SERV_INPUT_PRICE_PER_M / 1_000_000
+        output_cost = output_tokens * SERV_OUTPUT_PRICE_PER_M / 1_000_000
+        return cls(
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            input_cost_usdc=round(input_cost, 8),
+            output_cost_usdc=round(output_cost, 8),
+            total_usdc=round(input_cost + output_cost, 8),
+        )
 
     @classmethod
     def estimate_from_content(
@@ -185,6 +204,7 @@ class ServReasoner:
         base_url: str = DEFAULT_BASE_URL,
         model: str = DEFAULT_MODEL,
         timeout_s: float = DEFAULT_TIMEOUT_S,
+        max_completion_tokens: int = DEFAULT_MAX_COMPLETION_TOKENS,
         cooldown_s: float = AUTH_COOLDOWN_S,
         clock=time.monotonic,
     ) -> None:
@@ -192,6 +212,7 @@ class ServReasoner:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
+        self.max_completion_tokens = max_completion_tokens
         self.cooldown_s = cooldown_s
         self._clock = clock
         self._cooldown_until: float = 0.0
@@ -219,6 +240,9 @@ class ServReasoner:
             base_url=os.environ.get("SERV_BASE_URL", DEFAULT_BASE_URL),
             model=os.environ.get("SERV_MODEL", DEFAULT_MODEL),
             timeout_s=float(os.environ.get("SERV_TIMEOUT", DEFAULT_TIMEOUT_S)),
+            max_completion_tokens=int(
+                os.environ.get("SERV_MAX_COMPLETION_TOKENS", DEFAULT_MAX_COMPLETION_TOKENS)
+            ),
         )
 
     # ── Public surface ───────────────────────────────────────────────────────
@@ -264,9 +288,12 @@ class ServReasoner:
         # delta (rule vs SERV) in the UI — this is the monetization signal.
         llm_score_raw = llm_score
 
-        # Build a cost estimate from the request + response sizes.
+        # Prefer provider usage for cost; fall back to size heuristics.
         raw_text = raw.get("reasoning", "") or ""
-        cost = ServCostEstimate.estimate_from_content(user_message, raw_text)
+        usage = raw.get("_usage") if isinstance(raw.get("_usage"), dict) else None
+        cost = (
+            ServCostEstimate.estimate_from_usage(usage) if usage is not None else None
+        ) or ServCostEstimate.estimate_from_content(user_message, raw_text)
 
         # Blend and floor — rules retain veto power.
         adjusted = RULE_WEIGHT * rule_score + (1 - RULE_WEIGHT) * llm_score
@@ -339,6 +366,7 @@ class ServReasoner:
                     # maximum reasoning effort merely because a task is
                     # important." Classification is judgment, not math.
                     "reasoning_effort": "low",
+                    "max_completion_tokens": self.max_completion_tokens,
                     # Response schema for structured output (SERV day-one
                     # recommendation #4: use structured outputs whenever
                     # software consumes the result). Eliminates regex parsing
@@ -395,7 +423,9 @@ class ServReasoner:
             )
 
         try:
-            text = response.json()["choices"][0]["message"]["content"]
+            envelope = response.json()
+            text = envelope["choices"][0]["message"]["content"]
+            usage = envelope.get("usage") if isinstance(envelope.get("usage"), dict) else {}
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             return None, f"malformed provider response: {exc}", {}
 
@@ -421,6 +451,7 @@ class ServReasoner:
 
         llm_score = min(max(llm_score, 0.0), 1.0)
         reasoning = str(parsed.get("reasoning", ""))[:500] or "no reasoning returned"
+        parsed["_usage"] = usage
         return llm_score, reasoning, parsed
 
 

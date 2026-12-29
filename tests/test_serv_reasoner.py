@@ -10,6 +10,7 @@ retain veto power — SERV can only refine within the rule floor.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
 import httpx
@@ -195,6 +196,46 @@ def test_upward_adjustment_blends(monkeypatch):
     monkeypatch.setattr(reasoner, "_call_provider", lambda _: (0.9, "suspicious", {}))
     result = reasoner.classify("content", "document", [], rule_score=0.6)
     assert result.adjusted_score == pytest.approx(0.75, abs=1e-3)
+
+
+def test_chat_payload_uses_completion_cap_and_usage_cost(monkeypatch):
+    """SERV requires max_completion_tokens, not max_tokens; usage wins over heuristics."""
+    captured: dict = {}
+
+    class FakeResponse:
+        status_code = 200
+        text = ""
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps({"risk_score": 0.1, "reasoning": "routine text"})
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 100},
+            }
+
+    def fake_post(*args, **kwargs):
+        captured.update(kwargs["json"])
+        return FakeResponse()
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    reasoner = ServReasoner(api_key="k")
+    result = reasoner.classify("content", "document", [], rule_score=0.2)
+
+    assert captured["max_completion_tokens"] == 1024
+    assert "max_tokens" not in captured
+    assert result.confidence == 1.0
+    assert result.cost_estimate is not None
+    assert result.cost_estimate.input_tokens == 1000
+    assert result.cost_estimate.output_tokens == 100
+    assert result.cost_estimate.total_usdc == pytest.approx(0.0016)
 
 
 # ── Fail-safe contract: auth / credit errors, timeouts, malformed JSON ────────

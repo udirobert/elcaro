@@ -144,7 +144,7 @@ onto the verdict when present.
 | Treat system prompt as app logic | Static but versioned in `core/serv_reasoner.py` |
 | Use structured outputs | `response_format` JSON schema; fallback regex parser |
 | Default to low reasoning effort | `reasoning_effort: "low"` on every call |
-| Avoid tight output-token limits | No `max_tokens` cap |
+| Avoid tight output-token limits | `max_completion_tokens: 1024` — bounded but generous for the short schema; `max_tokens` is rejected by the current model |
 | Benchmark against your path | 3 new tests in `tests/test_serv_reasoner.py` |
 | Add production guardrails | Timeouts, auth cooldown, rule floor, fail-safe |
 
@@ -171,7 +171,8 @@ section comparing Free vs SERV Enhanced side-by-side.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `serv_available=false` after setting env vars | Miner restarted without new env vars | Restart the miner process |
-| `serv_attempted=true, serv_used=false` | Auth error (401/402/403) or timeout | Check key; 60s cooldown arms automatically |
+| `serv_attempted=true, serv_used=false` | Auth error (401/402/403), provider error, or timeout | Check key and provider error; 60s cooldown arms automatically after auth/credit errors |
+| `max_tokens is too large` / `Unsupported parameter: max_tokens` | Current SERV model requires `max_completion_tokens` and misbehaves without an explicit cap | Fixed in `core/serv_reasoner.py`; override with `SERV_MAX_COMPLETION_TOKENS` if needed |
 | Score didn't change after enabling SERV | Content was outside gray zone | This is correct — SERV only runs for scores 0.3–0.7 |
 | Malformed JSON error in logs | SERV returned non-JSON | Rare; falls back to rule score automatically |
 
