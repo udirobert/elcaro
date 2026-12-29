@@ -15,7 +15,9 @@ this entry from the local approval demo and independent evaluation plans.
 
 Tributary was submitted on 26 December 2026. Elcaro was not entered.
 The [assessment](virtax-hackathon.md) distinguishes host compatibility
-from the unimplemented Elcaro comparison.
+from the unimplemented Elcaro comparison. A concrete post-event integration
+need is now tracked in [guarded-agent-bench.md](guarded-agent-bench.md);
+it remains offline-only until live machine evidence exists.
 
 ## Contextmaxxing Competition — submitted 11 December 2026
 

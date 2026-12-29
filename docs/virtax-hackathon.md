@@ -21,3 +21,13 @@ it on supported paths. Sending a message still requires separate approval.
 Revisit the integration only for a concrete deployment need. Report network
 enforcement, content handling and action authorization separately. There
 are no Elcaro-on-virtax results to report for this event.
+
+## Post-event direction — concrete workload selected
+
+On 29 December 2026 a concrete post-hackathon use was selected: an
+Elcaro-led guarded-agent bench for autonomous scholarly-review workloads,
+with autonomous scholarly-review work as the proving ground. This is not
+a hackathon entry and does not change the result above. The first implemented
+slice is offline-only; it proves Guard input handling, mock-broker transcript
+integrity and evidence checking, but still no live virtax containment.
+See [guarded-agent-bench.md](guarded-agent-bench.md).
