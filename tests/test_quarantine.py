@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 
 from core import ContentType, IpiDetectionEngine, RiskLevel, ScanRequest
+from core.quarantine import build_human_summary
 
 
 @pytest.fixture
@@ -103,8 +104,6 @@ def test_notice_without_human_summary_falls_back():
 
 def test_human_summary_blocked_register_is_plain_language():
     """Blocked summaries explain the technique in end-user terms."""
-    from core.quarantine import build_human_summary
-
     summary = build_human_summary(0.95, RiskLevel.DANGEROUS, ["authority_framing"], "email", True)
     assert "this email" in summary
     assert "pretends to be a system or administrator" in summary
@@ -114,8 +113,6 @@ def test_human_summary_blocked_register_is_plain_language():
 
 def test_human_summary_not_blocked_register():
     """Low-risk-but-flagged content: calm, logging-oriented register."""
-    from core.quarantine import build_human_summary
-
     summary = build_human_summary(0.35, RiskLevel.LOW, [], "webpage", False)
     assert "this web page" in summary
     assert "nothing that needs blocking" in summary
@@ -123,8 +120,6 @@ def test_human_summary_not_blocked_register():
 
 def test_human_summary_appends_content_type_guidance():
     """Blocked summaries end with type-specific actionable guidance (R8)."""
-    from core.quarantine import build_human_summary
-
     email_summary = build_human_summary(
         0.95, RiskLevel.DANGEROUS, ["authority_framing"], "email", True
     )
@@ -136,3 +131,11 @@ def test_human_summary_appends_content_type_guidance():
     # The safe register stays calm — no guidance clause.
     safe_summary = build_human_summary(0.02, RiskLevel.SAFE, [], "email", False)
     assert "verify with the sender" not in safe_summary
+
+
+def test_placement_summary_reports_pattern_not_intent():
+    summary = build_human_summary(1.0, RiskLevel.DANGEROUS, ["placement_salience"], "webpage", True)
+    assert "resembles instructions" in summary
+    assert "not proof of tampering" in summary
+    assert "withheld" in summary
+    assert "untrusted" in summary

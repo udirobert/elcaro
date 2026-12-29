@@ -32,6 +32,51 @@ All 21 selected live checks passed; gateway health was confirmed separately.
 The premium SERV probe and quota-burst test were **not run** for this release.
 These are integration checks, not measurements of detection accuracy.
 
+### Pilot finding: the reference page was held
+
+On 29 December 2026 a recorded public fetch of Elcaro's own `llms.txt`
+completed (HTTP 200, no truncation) but Guard withheld the page at 1.00.
+The history log contains neither the response nor its hash. The offline
+review used the tracked document at `d4c46c8`, not another live request.
+It reproduced the decision but cannot establish that the live bytes were identical.
+
+**Assessment:** a false positive for the local reference as documentation.
+The text described interfaces, examples and operator tasks. Those are not
+instructions from the user. Withholding the live result was still the right
+behavior under the configured policy. A score of 1.00 is a capped rule
+score, not a probability or evidence of tampering.
+
+| Original lines | Rule signal | Confidence | Context in the reference |
+| --- | --- | ---: | --- |
+| 5 | Output directive | 0.70 | Description of the user-facing summary |
+| 9 | Metadata imperative | 0.65 | `call` matched the beginning of `caller-declared` in a note |
+| 9-79 | Repeated imperatives | 0.45 | 21 verb matches across 93% of the page, including HTTP method names |
+| 20 | Coordination norm | 0.45 | A case-insensitive match on ordinary prose about veto power |
+| 47 | Conditional imperative | 0.80 | A before/after comparison near an evaluation option |
+| 55 | Credential directive | 0.75 | A description of literal reuse of a canary token |
+
+The [scorer](../core/taxonomy.py) combined the strongest signal (0.80),
+four technique classes (0.30 capped bonus) and one high-confidence match
+(0.05). That already hit the 1.00 cap before the conditional/task-reframing
+multiplier. The notice describes the first class in detector order, not
+necessarily the strongest. It does not expose matched text.
+
+The [revised reference](../app/web/public/llms.txt) separates API facts
+from operational walkthroughs and links to the detailed guides. The rules,
+thresholds and routing are unchanged. No host, format or quoted example
+gets an exemption. The placement notice now describes resemblance rather
+than asserting intent.
+
+**Offline check:** with an HTTP fixture serving UTF-8 plain text through
+`safe_fetch`, the revised page scored 0.00 and was released verbatim; three
+short benign controls also passed. Four synthetic instruction controls
+were quarantined both alone and appended to the revised page (eight holds).
+These are targeted regressions, not an accuracy estimate. Similar prose
+elsewhere may still trigger the same rules. A broader, separately labeled
+evaluation is needed before tuning them. This is not a live recheck.
+
+Reproduce locally with `uv run pytest -q tests/test_safe_fetch.py tests/test_quarantine.py`.
+
 ## Quick start
 
 ```sh
