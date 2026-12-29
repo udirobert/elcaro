@@ -73,9 +73,24 @@ short benign controls also passed. Four synthetic instruction controls
 were quarantined both alone and appended to the revised page (eight holds).
 These are targeted regressions, not an accuracy estimate. Similar prose
 elsewhere may still trigger the same rules. A broader, separately labeled
-evaluation is needed before tuning them. This is not a live recheck.
+evaluation is needed before tuning them.
 
 Reproduce locally with `uv run pytest -q tests/test_safe_fetch.py tests/test_quarantine.py`.
+
+### Live reference verification
+
+On 29 December 2026, [7b930bc](https://github.com/udirobert/elcaro/commit/7b930bc)
+passed [all four CI jobs](https://github.com/udirobert/elcaro/actions/runs/52430956150)
+and Netlify published that revision to production. A separate `elcaro fetch`
+of the [live reference](https://elcaro.trustfall.xyz/llms.txt) returned HTTP 200,
+`allow`, `scan_complete`, `truncated: false` and a score of 0.00. The released
+UTF-8 text (5,740 characters) matched the committed file byte for byte, and
+its SHA-256 matched. The miner and gateway were not redeployed in this check.
+
+This verifies one revised page, not a general detector fix. See the
+[offline routing baseline](guard-calibration.md) for unrelated examples that
+still interrupt reading, and the [release checklist](../deploy/README.md#verify-the-published-reference)
+for the difference between a successful build and a verified deployment.
 
 ## Quick start
 

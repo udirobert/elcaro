@@ -11,12 +11,30 @@ content or authorize actions independently of Guard.
   a scanned prefix or raw evidence to the agent.
 - [x] Provide read-only email intake and a local dashboard for opt-in
   decisions. A completed scan can still end in quarantine.
+- [x] Establish an [offline Guard routing baseline](guard-calibration.md)
+  for false quarantines, review interruptions and missed injections.
 - [ ] Confirm hook loading in a fresh session and inventory unguarded
   retrieval paths. A dashboard of recorded events cannot measure bypasses.
 - [ ] Verify the Gmail workflow with a consenting operator and test mailbox.
 - [ ] Run the [Phase 2 held-out evaluation](../lexsi-eval/PLAN-phase2.md)
   before changing gateway defaults. Measure task completion as well as
   compromise rates and unnecessary holds.
+
+## Next decisions
+
+- **Local Guard:** keep the [54-case baseline](guard-calibration.md#results)
+  fixed while testing one precision change at a time. The
+  [development targets](guard-calibration.md#development-targets) are not
+  a reason to lower thresholds or exempt a source.
+- **Gateway:** keep the [draft Phase 2 study](../lexsi-eval/PREREG-phase2.md)
+  separate. Its design holds the detector fixed to compare policy changes.
+  Pin the study revision before detector work diverges. Do not use its
+  held-out tasks to tune local rules.
+- **Frontend:** automate the [manual release check](../deploy/README.md#verify-the-published-reference)
+  independently of detector work. Run it after production publication,
+  not on untrusted pull requests. Bound the wait for the intended SHA;
+  report failed, timed-out and superseded deploys separately. Never log
+  returned page text. Automation is proposed, not installed.
 
 ## Before a hosted or write-capable pilot
 

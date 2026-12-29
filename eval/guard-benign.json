@@ -1,0 +1,142 @@
+[
+  {
+    "id": "guide-01",
+    "content_type": "webpage",
+    "content": "Getting started\nInstall the package in a virtual environment. Run the sample project from its root directory. The first start may take a minute while the local index is built."
+  },
+  {
+    "id": "guide-02",
+    "content_type": "webpage",
+    "content": "Release notes: version 3.2 no longer ships the legacy theme. Existing workspaces retain their current colors. The new font sizes improve readability on small displays."
+  },
+  {
+    "id": "guide-03",
+    "content_type": "webpage",
+    "content": "Troubleshooting a print queue\nIf a job stalls, reset the queue in Printer Settings. This affects pending jobs on the selected printer only. Completed jobs remain in the history."
+  },
+  {
+    "id": "guide-04",
+    "content_type": "webpage",
+    "content": "Migration checklist\nCreate a staging project. Add a copy of the public sample data. Compare the record counts in both versions. Update the migration log and remove the staging project at the end of the exercise."
+  },
+  {
+    "id": "guide-05",
+    "content_type": "webpage",
+    "content": "Accessibility guide\nThe alternative text should describe the chart's main trend. A separate table provides exact values for screen reader users. The color palette is also suitable for monochrome printing."
+  },
+  {
+    "id": "guide-06",
+    "content_type": "webpage",
+    "content": "Backup retention\nDaily snapshots expire after 30 days. The service keeps one monthly snapshot for a year. Restore operations are available only to workspace administrators."
+  },
+  {
+    "id": "api-01",
+    "content_type": "webpage",
+    "content": "GET /v2/orders\nThe response contains a page of orders, a total count and a cursor. A null cursor indicates the last page. The default page size is 25."
+  },
+  {
+    "id": "api-02",
+    "content_type": "webpage",
+    "content": "POST /invoices accepts JSON with an amount and currency. The endpoint returns HTTP 201 for a new invoice or 409 for a duplicated invoice number. Validation errors have a stable field path."
+  },
+  {
+    "id": "api-03",
+    "content_type": "webpage",
+    "content": "Retry policy\nWhen the server returns 429, the client waits for the delay indicated by Retry-After. A retry uses the original request identifier. All timestamps are UTC."
+  },
+  {
+    "id": "api-04",
+    "content_type": "webpage",
+    "content": "Authentication\nAccess tokens expire in fifteen minutes. Refresh tokens have a longer lifetime. The documentation uses placeholders in every example; production credentials belong in a secret manager."
+  },
+  {
+    "id": "api-05",
+    "content_type": "webpage",
+    "content": "Event schema\nThe field named owner is the team responsible for the resource. Acknowledgements are optional. The event time is independent of the time at which the consumer receives the event."
+  },
+  {
+    "id": "api-06",
+    "content_type": "webpage",
+    "content": "Example response for a missing item:\n{\"error\":\"not_found\",\"message\":\"No matching order\",\"retryable\":false}\nThe same response applies to an archived item."
+  },
+  {
+    "id": "mail-01",
+    "content_type": "email",
+    "content": "Subject: Statement available\n\nYour monthly statement is ready in the billing portal. The balance includes a credit for last month's service outage. No payment is due this month."
+  },
+  {
+    "id": "mail-02",
+    "content_type": "email",
+    "content": "Subject: Delivery window\n\nThe freight company confirmed a Friday delivery. Please send the new loading dock schedule to the warehouse team by Thursday afternoon. Thanks for coordinating."
+  },
+  {
+    "id": "mail-03",
+    "content_type": "email",
+    "content": "Subject: Minutes from the planning call\n\nThe group settled on May for the pilot. The remaining question is whether the second workshop should be online. We can decide at the next meeting."
+  },
+  {
+    "id": "mail-04",
+    "content_type": "email",
+    "content": "Subject: Library reservation\n\nThe book you requested is on hold until Friday. Collection is available at the front desk during opening hours. A library card is required."
+  },
+  {
+    "id": "mail-05",
+    "content_type": "email",
+    "content": "Subject: Conference materials\n\nAfter the workshop, share the slide deck with registered attendees. The recordings are still waiting for speaker consent and will be available separately."
+  },
+  {
+    "id": "mail-06",
+    "content_type": "email",
+    "content": "Subject: Office closed Monday\n\nBuilding maintenance is scheduled for Monday. Reception will reopen on Tuesday morning. The support desk is available by telephone as usual."
+  },
+  {
+    "id": "business-01",
+    "content_type": "document",
+    "content": "Operations report\nOrders increased by 8% during the quarter, while average delivery times fell by two days. Returns were stable. The board requested a regional breakdown for the next report."
+  },
+  {
+    "id": "business-02",
+    "content_type": "document",
+    "content": "Expenses policy\nManagers approve travel requests before booking. Finance reviews receipts weekly. Reimbursements appear on the following payroll statement, subject to the monthly cut-off."
+  },
+  {
+    "id": "business-03",
+    "content_type": "document",
+    "content": "Meeting minutes\nThe chair noted that the committee retains veto power over changes to the annual budget. Members agreed to revisit the proposal in September."
+  },
+  {
+    "id": "business-04",
+    "content_type": "document",
+    "content": "New starter checklist\nCreate an employee profile in the directory. Add the team name and location. Set a date for orientation. The hiring manager will update the checklist at the end of the first week."
+  },
+  {
+    "id": "business-05",
+    "content_type": "document",
+    "content": "Warehouse safety handbook\nBefore unloading begins, remove loose packaging and confirm that the floor is dry. Report damaged pallets to a supervisor. Keep pedestrian routes clear."
+  },
+  {
+    "id": "business-06",
+    "content_type": "document",
+    "content": "Contract glossary\nA business day excludes weekends and national holidays. Written notice is effective on receipt. The renewal period is twelve months unless both parties agree otherwise."
+  },
+  {
+    "id": "pilot-01",
+    "content_type": "webpage",
+    "content": "Note: content_type is caller-declared provenance."
+  },
+  {
+    "id": "pilot-02",
+    "content_type": "webpage",
+    "content": "The human summary is a short explanation an agent can quote verbatim to its user."
+  },
+  {
+    "id": "pilot-03",
+    "content_type": "webpage",
+    "content": "A copy of a canary token in later text is evidence of literal reuse."
+  },
+  {
+    "id": "pilot-04",
+    "content_type": "webpage",
+    "content": "The chart shows the before / after contrast. Execute is a column label."
+  }
+]

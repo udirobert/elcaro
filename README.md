@@ -205,7 +205,8 @@ Self-hosting instructions are in [Development](#development) below.
 text locally before it reaches an agent. Only `fetch` and `gmail` make
 network requests. Installing the CLI does not intercept other tools or
 start logging. See the [rollout checklist](docs/agent-ingress-hardening.md#pilot-checklist)
-for the remaining coverage gaps.
+for the remaining coverage gaps. The [offline routing baseline](docs/guard-calibration.md)
+tracks missed injections, false quarantines and review interruptions separately.
 
 ```sh
 uv run elcaro status                       # engine/policy/scope

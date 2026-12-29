@@ -50,6 +50,30 @@ via `@netlify/plugin-nextjs`.
 provisioned Let's Encrypt certificate. Full suite `deploy/verify-live.sh`
 passes 21/21 including the frontend proxy checks.
 
+### Verify the published reference
+
+Use this manual check for frontend releases. [CI](../.github/workflows/ci.yml)
+builds the frontend; [uptime monitoring](../.github/workflows/uptime.yml)
+checks reachability. Neither proves that production serves the intended
+revision. A stale page can still return HTTP 200.
+
+1. Record the intended commit SHA and its CI result. In Netlify, confirm
+   that the **published production deploy** is ready for that exact SHA,
+   not a preview or an earlier successful build.
+2. From a trusted checkout of that commit, retrieve the fixed public URL
+   through `elcaro fetch https://elcaro.trustfall.xyz/llms.txt` without
+   `--record`. Capture stdout privately: it can contain the full page.
+3. Require exit 0, HTTP 200, `action: allow`, `scan_coverage: scan_complete`
+   and `truncated: false`. On a hold, stop and report the verdict. Never
+   retrieve the body another way or rely on a numerical score alone.
+4. Compare the UTF-8 bytes of the released `safe_content` to the Git blob
+   at `<release-sha>:app/web/public/llms.txt` without trimming whitespace.
+   Record the SHA, deployment state, verdict metadata and match result,
+   not the body. A mismatch leaves the release unverified.
+
+[Example verification](../docs/guard.md#live-reference-verification).
+This check covers the reference asset, not the entire site or the VPS.
+
 ## Miner API (VPS)
 
 > ⚠️ **This is a shared host.** It runs many unrelated projects (dozens of
@@ -368,9 +392,9 @@ pm2 show elcaro-miner
 | `pin-config.py` | Pins `miner/config.yaml` to IPFS via Pinata, returns the CID — not used for `miner/telegraph.yaml`, which is self-hosted instead (see `SUBMISSIONS.md`) |
 | `nginx.conf` | Legacy CDN-proxy model — **not used on this host** |
 
-Uptime monitoring: `.github/workflows/uptime.yml` polls the miner `/health` and
-the frontend every 15 minutes and fails the workflow on 2 consecutive misses
-(GitHub emails workflow-failure notifications to repo watchers).
+[Uptime monitoring](../.github/workflows/uptime.yml) runs every 15 minutes.
+It tries the miner health endpoint up to twice, then checks the frontend once
+if the miner check succeeds. This is not a deployment identity check.
 
 Frontend build config lives at the repo root: `netlify.toml`.
 
