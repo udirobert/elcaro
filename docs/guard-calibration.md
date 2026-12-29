@@ -113,3 +113,7 @@ again on fresh material.
 
 These fixtures cannot estimate real-world prevalence or probability of
 harm. Meeting the development targets alone is not a release decision.
+
+[Precision study v1](guard-precision-v1.md) fixes the reference revision,
+independent sampling plan and decision rule. The protocol is frozen;
+independent data collection and validation are still pending.

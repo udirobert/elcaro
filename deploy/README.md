@@ -60,6 +60,13 @@ revision. A stale page can still return HTTP 200.
 1. Record the intended commit SHA and its CI result. In Netlify, confirm
    that the **published production deploy** is ready for that exact SHA,
    not a preview or an earlier successful build.
+   For a non-frontend commit, Netlify may report `error` with the specific
+   reason `Canceled build due to no content change`. Classify this as a
+   **skip**, not a new deployment, only after confirming the published SHA
+   and checking that no frontend build inputs changed (including `app/web`
+   and `netlify.toml`). Use that published SHA for the asset check below
+   and record both revisions. An unexplained error or a skipped build with
+   changed inputs is not verified.
 2. From a trusted checkout of that commit, retrieve the fixed public URL
    through `elcaro fetch https://elcaro.trustfall.xyz/llms.txt` without
    `--record`. Capture stdout privately: it can contain the full page.
@@ -72,7 +79,10 @@ revision. A stale page can still return HTTP 200.
    not the body. A mismatch leaves the release unverified.
 
 [Example verification](../docs/guard.md#live-reference-verification).
-This check covers the reference asset, not the entire site or the VPS.
+For example, the baseline commit `51dd741` had no frontend changes. Netlify
+skipped the build and production stayed at `7b930bc`; the Guard-cleared
+reference matched both revisions. This check covers one asset, not the
+entire site or the VPS.
 
 ## Miner API (VPS)
 

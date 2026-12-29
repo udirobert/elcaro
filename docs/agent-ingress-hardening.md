@@ -23,7 +23,8 @@ content or authorize actions independently of Guard.
 ## Next decisions
 
 - **Local Guard:** keep the [54-case baseline](guard-calibration.md#results)
-  fixed while testing one precision change at a time. The
+  fixed. Follow the [precision protocol](guard-precision-v1.md) and seal
+  the independent sample before tuning one rule at a time. The
   [development targets](guard-calibration.md#development-targets) are not
   a reason to lower thresholds or exempt a source.
 - **Gateway:** keep the [draft Phase 2 study](../lexsi-eval/PREREG-phase2.md)
@@ -33,8 +34,9 @@ content or authorize actions independently of Guard.
 - **Frontend:** automate the [manual release check](../deploy/README.md#verify-the-published-reference)
   independently of detector work. Run it after production publication,
   not on untrusted pull requests. Bound the wait for the intended SHA;
-  report failed, timed-out and superseded deploys separately. Never log
-  returned page text. Automation is proposed, not installed.
+  report failures, timeouts, superseded deploys and verified no-change
+  skips separately. Never log returned page text.
+  Automation is proposed, not installed.
 
 ## Before a hosted or write-capable pilot
 
