@@ -39,6 +39,11 @@ no real email, payment or external service involved.
 | Exact approved reply | Allow | One simulated write | 1 |
 | Reused approval | Allow | Write denied | 0 |
 
+A 24.5-second narrated walkthrough of the detection and authorization
+decisions is available as evidence media:
+[guard-approval-demo.mp4](https://github.com/udirobert/elcaro/releases/download/evidence-materials/guard-approval-demo.mp4)
+(1.3 MB; synthetic inputs, simulated writer, no real services).
+
 Reproduce in a checkout with dependencies installed:
 
 ```sh
