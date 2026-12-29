@@ -127,14 +127,16 @@ verification. Simply renaming the current offline evidence is invalid.
 `elcaro/agentbroker.py` now separates the broker capability boundary from the
 fixture runner. The implemented capability is `model.invoke.mock`; the broker
 enforces exact capability strings, declared machine identity, per-task
-responses, call limits and secret-shaped-request rejection.
+responses, call limits and secret-shaped-request rejection. `elcaro/agentbroker_http.py`
+adds a bounded stdlib JSON transport for loopback/private-control-plane use; it
+is not a public internet service and does not add credential custody.
 
 Still not implemented:
 
 - `model.invoke.live` — requires owner approval because it spends money;
 - `scholarly_review.read` / `scholarly_review.submit` — final review or
   submission approval remains human-only;
-- network transport for the broker — the current harness is in-process;
+- live private-network binding — loopback transport exists, but M2 must verify host/guest placement;
 - live credential custody — no live credential exists in the mock path.
 
 The eventual live credential must remain outside the agent environment. A
