@@ -1,9 +1,11 @@
 # External validation for Guard
 
-Status as of 29 December 2026: Drawerrr submitted; BrowseSafe++ train
-baseline measured and scoring recalibration in design; no judging result,
-test-split submission or external benchmark score yet. Keep drafts, private
-contact details and third-party data out of the public repository.
+Status as of 29 December 2026: Drawerrr revised entry final; BrowseSafe++
+measurement series complete (baseline, tier coverage, density, suppression);
+HotSoS manuscript compiled and submission-ready, pending OpenReview profile
+activation. No judging result, test-split submission or external benchmark
+score yet. Keep drafts, private contact details and third-party data out of
+the public repository.
 
 ## First three opportunities
 
@@ -11,14 +13,18 @@ contact details and third-party data out of the public repository.
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
 | [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline measured (below); precision recalibration in design before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
-| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Prepare a non-archival workshop paper (up to four pages excluding references and supplements). Check anonymity and formatting first. | Review of the methodology and negative results, not a security audit. |
+| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. Blocked only on OpenReview profile activation (manual review requested 29 Dec). Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
-**Drawerrr entry:** the [submitted link](https://github.com/udirobert/elcaro/blob/main/docs/guard.md#two-synthetic-emails)
-points to the public two-email walkthrough. The seven-case [approval replay](#replay-the-invoice-demo)
-and film are separate local materials, not attachments to that entry. The
+**Drawerrr entry:** the final record (resubmitted 29 Dec) links the
+[evidence summary](guard-evidence.md), which presents the three-decision
+architecture, the seven-case [approval replay](#replay-the-invoice-demo),
+the published authorization-demonstration film and the honest measurement
+results in one place. Because the entry links the document rather than
+specific artifacts, improvements to the document reach judges without
+further resubmission. The
 [challenge FAQ](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
-allows a new submission before the deadline, not an in-place edit. Use the
-latest record for the final link and details.
+allows a new submission before the 4 Jan 2027 deadline, not an in-place
+edit.
 
 **Drawerrr evidence checklist:** include the exact revision, environment,
 command, observed routing and simulated write counts, and limitations. Show
@@ -36,11 +42,18 @@ attack recall but 70-80% benign interruption, so a test run now would only
 publish a poor precision result. The scoring-recalibration design must first
 improve train-measured precision without releasing injections.
 
-**HotSoS outline:** lead with the [reference-page incident](guard.md#pilot-finding-the-reference-page-was-held),
-separate benign interruptions from missed injections in the [development
-baseline](guard-calibration.md#results), then distinguish text release from
-simulated authorization. Describe independent testing as planned until
-completed. Do not reuse held-out material to meet a deadline.
+**HotSoS manuscript:** the paper presents the evidence-tier
+decomposition of the measured baseline, the noise-coupling ratchet, the
+suppression experiment quantifying counterfeit recall, and the negative
+results on single-detector repair and density separation. Compiled in the
+official review template at exactly four pages main matter; fully
+anonymized (no repository links, generalized CFP anecdote, clean PDF
+metadata). The title, source and any text-exact phrasing are deliberately
+kept out of this repository during the double-blind review period — a
+title match through ordinary search would de-anonymize the submission —
+and will be published here after notification (26 Feb 2027); see the note
+in the repository `.gitignore`. Do not reuse held-out material to meet a
+deadline.
 
 ## Replay the invoice demo
 
