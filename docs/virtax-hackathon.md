@@ -27,7 +27,11 @@ are no Elcaro-on-virtax results to report for this event.
 On 29 December 2026 a concrete post-hackathon use was selected: an
 Elcaro-led guarded-agent bench for autonomous scholarly-review workloads,
 with autonomous scholarly-review work as the proving ground. This is not
-a hackathon entry and does not change the result above. The first implemented
-slice is offline-only; it proves Guard input handling, mock-broker transcript
-integrity and evidence checking, but still no live virtax containment.
+a hackathon entry and does not change the result above. The first synthetic
+virtax slice now exists: separate agent and broker machines ran on a private
+network with egress deny-all, the mock broker accepted exactly one exact-hash
+invocation, direct TCP 80/443 probes stayed closed/filtered, before/after
+capture points were made, a post-run fork reproduced the artifact hash, and
+all machines, disks, points and the network were cleaned up. This remains a
+mock/fixture result, not live model containment or credential custody.
 See [guarded-agent-bench.md](guarded-agent-bench.md).
