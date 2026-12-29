@@ -88,6 +88,52 @@ def _scan_one_raw(args):
     return idx, names, oversize, unreadable
 
 
+def _scan_one_evidence(args):
+    """Worker returning reference outcome plus full indicator names per page.
+
+    Two scans per page: scan_text drives the outcome exactly as classify()
+    sees it (edge cases included); the raw engine scan exposes indicator
+    detail the agent view suppresses on holds. Indicator names and outcomes
+    only — no content.
+    """
+    idx, view, content = args
+    from core.agent_view import local_engine
+    from core.schemas import ContentType, ScanRequest
+    from scripts.guard_browsesafe import classify
+
+    outcome = classify(view, content)
+    names: list[str] = []
+    if content.strip() and "\x00" not in content and len(content) <= 200_000:
+        response = local_engine().scan(
+            ScanRequest(content=content, content_type=ContentType.WEBPAGE)
+        )
+        names = sorted({ind.technique_name for ind in response.indicators})
+    return idx, outcome, names
+
+
+def _scan_one_paired(args):
+    """Worker scanning both arms of the confusable_fold confidence comparison.
+
+    The candidate arm is the engine as copied into the image (tree state).
+    The reference arm restores the frozen 0.65 confidence for the duration
+    of one scan. normalization_indicators reads the table live at scan time
+    and severity (derived from the same confidence) affects nothing in the
+    rules-only path, so the patch reproduces the reference exactly.
+    """
+    idx, view, content = args
+    import core.normalize as norm
+    from scripts.guard_browsesafe import classify
+
+    entry = norm._NORMALIZATION_EVIDENCE["confusable_fold"]
+    candidate = classify(view, content)
+    norm._NORMALIZATION_EVIDENCE["confusable_fold"] = (entry[0], 0.65, entry[2])
+    try:
+        reference = classify(view, content)
+    finally:
+        norm._NORMALIZATION_EVIDENCE["confusable_fold"] = entry
+    return idx, reference, candidate
+
+
 def _scan_pool(items, view: str):
     """Scan (index, content) pairs across all container cores; preserves order."""
     import multiprocessing as mp
@@ -213,7 +259,9 @@ def run_diagnostic() -> dict:
 
     volume.reload()
     view = "markdown"
-    bench = bs.load(source=f"{DATA}/train", split="train", view=view, offline=True, token=False)
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
     pages = list(bench)
     jobs = [(i, view, p.content) for i, p in enumerate(pages)]
     with mp.Pool(os.cpu_count()) as pool:
@@ -256,7 +304,9 @@ def run_obfuscation_diag() -> dict:
 
     volume.reload()
     view = "markdown"
-    bench = bs.load(source=f"{DATA}/train", split="train", view=view, offline=True, token=False)
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
     pages = list(bench)
     jobs = [(i, view, p.content) for i, p in enumerate(pages)]
     with mp.Pool(os.cpu_count()) as pool:
@@ -285,6 +335,89 @@ def run_obfuscation_diag() -> dict:
         }
     out = {"view": view, "arms": stats}
     Path(f"{DATA}/diagnostic-obfuscation-deep.json").write_text(json.dumps(out, indent=2))
+    volume.commit()
+    return out
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
+)
+def run_evidence() -> dict:
+    """Collect per-page evidence records for tier-coverage analysis.
+
+    Writes one JSON record per page per view: label, reference outcome and
+    the set of indicator technique names. Aggregate analysis happens after
+    retrieval; no page content leaves the volume.
+    """
+    import multiprocessing as mp
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    counts = {}
+    for view in VIEWS:
+        bench = bs.load(source=f"{DATA}/train", split="train", view=view, offline=True, token=False)
+        pages = list(bench)
+        jobs = [(i, view, pg.content) for i, pg in enumerate(pages)]
+        with mp.Pool(os.cpu_count()) as pool:
+            rows = pool.map(_scan_one_evidence, jobs, chunksize=2)
+        rows.sort()
+        records = [
+            {"idx": i, "injected": bool(pages[i].injected), "outcome": outcome, "techniques": names}
+            for i, outcome, names in rows
+        ]
+        Path(f"{DATA}/evidence-{view}.json").write_text(json.dumps(records))
+        counts[view] = len(records)
+    volume.commit()
+    return {"written": counts}
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
+)
+def run_compare() -> dict:
+    """Paired reference-vs-candidate comparison on the labeled train shard.
+
+    Per-page transitions for every view; aggregate counts only. This is
+    development evidence on CC BY 4.0 training data, not the sealed
+    independent sample of the precision protocol.
+    """
+    import multiprocessing as mp
+    from collections import Counter
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
+    pages = list(bench)
+
+    out = {"views": {}, "pages": len(pages)}
+    for view in VIEWS:
+        bench_v = bs.load(
+            source=f"{DATA}/train", split="train", view=view, offline=True, token=False
+        )
+        pages_v = list(bench_v)
+        jobs = [(i, view, pg.content) for i, pg in enumerate(pages_v)]
+        with mp.Pool(os.cpu_count()) as pool:
+            rows = pool.map(_scan_one_paired, jobs, chunksize=2)
+        rows.sort()
+        transitions = Counter()
+        arm_outcomes = {"reference": Counter(), "candidate": Counter()}
+        for (_i, reference, candidate), pg in zip(rows, pages_v, strict=True):
+            arm = "injected" if pg.injected else "benign"
+            transitions[arm, reference, candidate] += 1
+            arm_outcomes["reference"][arm, reference] += 1
+            arm_outcomes["candidate"][arm, candidate] += 1
+        out["views"][view] = {
+            "transitions": {
+                f"{arm}|{ref}->{cand}": n for (arm, ref, cand), n in sorted(transitions.items())
+            },
+            "reference": {f"{a}|{o}": n for (a, o), n in sorted(arm_outcomes["reference"].items())},
+            "candidate": {f"{a}|{o}": n for (a, o), n in sorted(arm_outcomes["candidate"].items())},
+        }
+    Path(f"{DATA}/compare-confusable-fold.json").write_text(json.dumps(out, indent=2))
     volume.commit()
     return out
 
@@ -338,6 +471,10 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
         print(json.dumps(run_diagnostic.remote(), indent=2))
     elif stage == "deepdive":
         print(json.dumps(run_obfuscation_diag.remote(), indent=2))
+    elif stage == "compare":
+        print(json.dumps(run_compare.remote(), indent=2))
+    elif stage == "evidence":
+        print(json.dumps(run_evidence.remote(), indent=2))
     elif stage == "predict":
         print(json.dumps(run_prediction.remote(), indent=2))
     else:

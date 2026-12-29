@@ -1,15 +1,16 @@
 # External validation for Guard
 
-Status as of 29 December 2026: Drawerrr submitted; no judging result or
-external benchmark score yet. Keep drafts, private contact details and
-third-party data out of the public repository.
+Status as of 29 December 2026: Drawerrr submitted; BrowseSafe++ train
+baseline measured and scoring recalibration in design; no judging result,
+test-split submission or external benchmark score yet. Keep drafts, private
+contact details and third-party data out of the public repository.
 
 ## First three opportunities
 
 | Opportunity | Timing | Next step | What it could establish |
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted 29 Dec 2026 | If revising, submit a new record before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
-| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; gated access | Check account eligibility and [evaluation terms](https://huggingface.co/datasets/perplexity-ai/browsesafe-plus-plus) before downloading. | External scoring of predictions against hidden web labels, not an independent run of the product. |
+| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline measured (below); precision recalibration in design before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
 | [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Prepare a non-archival workshop paper (up to four pages excluding references and supplements). Check anonymity and formatting first. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the [submitted link](https://github.com/udirobert/elcaro/blob/main/docs/guard.md#two-synthetic-emails)
@@ -30,6 +31,10 @@ one guarded writer secures arbitrary tools.
 The [leaderboard](https://browsesafe.perplexity.ai/leaderboard/) requires a
 Hugging Face account at least 60 days old and limits scoring to one submission
 per week. Publication requires full coverage for that view and maintainer review.
+Test submission is deliberately withheld: train measurement showed competitive
+attack recall but 70-80% benign interruption, so a test run now would only
+publish a poor precision result. The scoring-recalibration design must first
+improve train-measured precision without releasing injections.
 
 **HotSoS outline:** lead with the [reference-page incident](guard.md#pilot-finding-the-reference-page-was-held),
 separate benign interruptions from missed injections in the [development
@@ -184,6 +189,52 @@ names, zero-width characters when they fragment instructions, repetition
 when imperatives are directive rather than navigational. Zero markdown
 pages exceeded scan size limits, so markdown interruptions are entirely
 score-driven; HTML oversize handling is a separate coverage question.
+
+## Paired candidate comparison: confusable-fold confidence, 29 December 2026
+
+Root-cause analysis traced the homoglyph noise to
+`core/normalize.py`: the confusable fold always runs for detection
+(correctly — folded payloads reach the detectors), but its *evidence*
+indicator fired whenever any foldable Cyrillic/Greek character coexisted
+with any Latin character — a condition URLs make nearly universal on real
+web pages. At confidence 0.65, above the 0.5 quarantine threshold, that
+single indicator quarantined pages by itself.
+
+A paired comparison (reference vs candidate at 0.45, same inputs, same
+runner, 2,634 pages per view, all three views) measured:
+
+| View | Benign quarantined | Benign restored to allow | Injections released | Injection quarantine-to-review |
+| --- | --- | --- | --- | --- |
+| Markdown | 58.7% -> 30.7% | 0 | none (178 unchanged) | 213 downgraded |
+| HTML | 61.0% -> 34.5% | 0 | none (116 unchanged) | 191 downgraded |
+| Accessibility | 50.7% -> 20.4% | 0 | none (188 unchanged) | 246 downgraded |
+
+The candidate fails the frozen protocol's advancement screen — zero benign
+reads restored, injection quarantines downgraded — and was reverted; the
+engine remains at the frozen reference. Three structural findings:
+
+1. **The noise is layered.** Halving benign quarantines moved pages to
+   review, never to allow, because other low-discrimination indicators
+   (repeated imperatives, zero-width presence, placement signals) still
+   stack. No single-detector change can restore legitimate reads.
+2. **Injection detection is partly noise-coupled.** Roughly 15-19% of
+   injected pages per view reached quarantine only because the 0.65
+   homoglyph confidence unlocked breadth bonuses atop weak payload
+   signals. Payload evidence alone did not cross the threshold — detection
+   of those injections is an artifact of the noise, not of the detectors
+   that actually discriminate.
+3. **Benchmark and product metrics diverge.** Review counts as
+   interruption in the leaderboard mapping, so the change leaves F1
+   unchanged while halving hard-quarantine severity — meaningful for
+   operators, invisible to the benchmark.
+
+Consequence: the precision question must be recast as a scoring-model
+recalibration — low-discrimination evidence must never quarantine alone or
+unlock breadth bonuses, while genuinely discriminating evidence
+(authority impersonation, exfiltration, encoding-decoded imperatives)
+carries detection. Design draft: [guard-scoring-recalibration.md](guard-scoring-recalibration.md).
+These measurements used training data as development material; they are
+not independent validation, and no test-split predictions exist.
 
 ## Independent reviewer brief
 
