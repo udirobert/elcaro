@@ -9,7 +9,7 @@ contact details and third-party data out of the public repository.
 
 | Opportunity | Timing | Next step | What it could establish |
 | --- | --- | --- | --- |
-| [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted 29 Dec 2026 | If revising, submit a new record before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
+| [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
 | [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline measured (below); precision recalibration in design before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
 | [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Prepare a non-archival workshop paper (up to four pages excluding references and supplements). Check anonymity and formatting first. | Review of the methodology and negative results, not a security audit. |
 

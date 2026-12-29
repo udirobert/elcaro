@@ -5,7 +5,9 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
 ## Drawerrr AI prompt injection safety challenge - submitted 29 December 2026
 
 Elcaro Guard was submitted to the [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
-with the [public synthetic email walkthrough](https://github.com/udirobert/elcaro/blob/main/docs/guard.md#two-synthetic-emails).
+and revised the same day to the [evidence summary](https://github.com/udirobert/elcaro/blob/main/docs/guard-evidence.md) —
+the three-decision architecture, the reproducible seven-case approval demo,
+the published demonstration film and the honest external measurements.
 Judging is pending. The [validation roadmap](guard-validation.md) separates
 this entry from the local approval demo and independent evaluation plans.
 
