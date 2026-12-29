@@ -172,6 +172,7 @@ def run_fixture(fixture_path: Path, out_dir: Path) -> Path:
             task_responses={fixture["task_id"]: fixture["mock_model"]["response"]},
             machine_id=OFFLINE_MACHINE_ID,
             max_calls=fixture["policy"]["max_model_calls"],
+            task_request_sha256s={fixture["task_id"]: _sha256_text(request_text)},
         )
         invocation = broker.invoke_model(
             task_id=fixture["task_id"],

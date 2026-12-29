@@ -118,7 +118,7 @@ verification. Simply renaming the current offline evidence is invalid.
 
 - [x] synthetic clean and injected scholarly-review fixtures;
 - [x] strict Guard scan before model access;
-- [x] mock transcript broker;
+- [x] mock transcript broker with exact granted-input binding;
 - [x] evidence writer, checker and transcript replay;
 - [x] tamper tests.
 
@@ -127,7 +127,8 @@ verification. Simply renaming the current offline evidence is invalid.
 `elcaro/agentbroker.py` now separates the broker capability boundary from the
 fixture runner. The implemented capability is `model.invoke.mock`; the broker
 enforces exact capability strings, declared machine identity, per-task
-responses, call limits and secret-shaped-request rejection. `elcaro/agentbroker_http.py`
+responses, call limits, optional exact granted-request hashes and secret-shaped-request
+rejection. `elcaro/agentbroker_http.py`
 adds a bounded stdlib JSON transport for loopback/private-control-plane use; it
 is not a public internet service and does not add credential custody.
 

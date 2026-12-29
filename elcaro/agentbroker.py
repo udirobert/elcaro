@@ -71,6 +71,7 @@ class MockTranscriptBroker:
         machine_id: str,
         max_calls: int = 1,
         capability: str = MOCK_MODEL_CAPABILITY,
+        task_request_sha256s: Mapping[str, str] | None = None,
     ) -> None:
         if not machine_id.strip():
             raise BrokerError("machine identity must be non-empty")
@@ -82,6 +83,13 @@ class MockTranscriptBroker:
             if not task_id.strip() or not response.strip():
                 raise BrokerError("task responses must have non-empty task ids and responses")
         self._task_responses = MappingProxyType(dict(task_responses))
+        request_hashes = dict(task_request_sha256s) if task_request_sha256s is not None else {}
+        if task_request_sha256s is not None and set(request_hashes) != set(self._task_responses):
+            raise BrokerError("task request hashes must match task response task ids")
+        for digest in request_hashes.values():
+            if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise BrokerError("task request hashes must be lowercase sha256 digests")
+        self._task_request_sha256s = MappingProxyType(request_hashes)
         self.machine_id = machine_id
         self.max_calls = max_calls
         self.capability = capability
@@ -110,6 +118,10 @@ class MockTranscriptBroker:
             raise BrokerError("unknown task")
         if not request_text.strip() or "\x00" in request_text:
             raise BrokerError("unreadable request")
+        request_sha256 = sha256_text(request_text)
+        expected_request_sha256 = self._task_request_sha256s.get(task_id)
+        if expected_request_sha256 is not None and request_sha256 != expected_request_sha256:
+            raise BrokerError("request does not match granted task input")
         if contains_secret_shape(request_text):
             raise BrokerError("secret-shaped request content rejected")
 
@@ -120,7 +132,7 @@ class MockTranscriptBroker:
             machine_id=machine_id,
             request_text=request_text,
             response_text=response_text,
-            request_sha256=sha256_text(request_text),
+            request_sha256=request_sha256,
             response_sha256=sha256_text(response_text),
         )
         self._invocations.append(invocation)

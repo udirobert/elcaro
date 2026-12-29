@@ -94,3 +94,26 @@ def test_unknown_task_is_denied():
             machine_id="offline-fixture-machine",
             request_text="review this fixture",
         )
+
+
+def test_broker_enforces_granted_request_hash():
+    request_text = "granted scanned input"
+    broker = MockTranscriptBroker(
+        task_responses={"task-1": "response"},
+        machine_id="machine-1",
+        task_request_sha256s={"task-1": sha256_text(request_text)},
+    )
+
+    invocation = broker.invoke_model(
+        task_id="task-1", machine_id="machine-1", request_text=request_text
+    )
+    assert invocation.request_sha256 == sha256_text(request_text)
+
+    other = MockTranscriptBroker(
+        task_responses={"task-1": "response"},
+        machine_id="machine-1",
+        task_request_sha256s={"task-1": sha256_text(request_text)},
+    )
+    with pytest.raises(BrokerError, match="granted task input"):
+        other.invoke_model(task_id="task-1", machine_id="machine-1", request_text="modified input")
+    assert other.invocations == ()
