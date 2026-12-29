@@ -2,6 +2,13 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
+## Drawerrr AI prompt injection safety challenge - submitted 29 December 2026
+
+Elcaro Guard was submitted to the [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
+with the [public synthetic email walkthrough](https://github.com/udirobert/elcaro/blob/main/docs/guard.md#two-synthetic-emails).
+Judging is pending. The [validation roadmap](guard-validation.md) separates
+this entry from the local approval demo and independent evaluation plans.
+
 ## virtax Holiday Hackathon — assessment complete, integration deferred
 
 Tributary was submitted on 26 December 2026. Elcaro was not entered.
@@ -115,7 +122,7 @@ materials remain private pending publication approval.
 - **Positioning & plan:** [hermes-plugin.md](hermes-plugin.md) — "Elcaro
   rides every tool result": inbound content defense at `post_tool_call`
   detection + `pre_llm_call` enforcement, while OpenGuardrails occupies the
-  *outbound* provenance niche and Hermes's own scanning is install/static
+  _outbound_ provenance niche and Hermes's own scanning is install/static
   time (their own issue #8884 concedes the runtime content gap)
 - **Surfaces:** `elcaro_scan` / `elcaro_quick_scan` / `elcaro_explain`
   tools + hooks + `/elcaro` (`calibrate` / `verify`) + `hermes elcaro` CLI +
@@ -129,9 +136,9 @@ materials remain private pending publication approval.
   3. **Hash-chained log** (`prev_hash` + `entry_hash`, `/elcaro verify` tamper check)
   4. **Signed receipts** (`/receipts` endpoint exposing Ed25519-signed clean scans)
   5. **`/elcaro calibrate`** (in-session attack corpus replay)
-  Validated clean on 0.22.7; kernel layer (session taint + action gating +
-  subagent propagation) and incident response (autopsy, kill-chain window,
-  persistence gate) shipped; **catalog PR open: #149503 pinned `9f6a14c`**.
+     Validated clean on 0.22.7; kernel layer (session taint + action gating +
+     subagent propagation) and incident response (autopsy, kill-chain window,
+     persistence gate) shipped; **catalog PR open: #149503 pinned `9f6a14c`**.
 - **Outcome (winners announced Nov 20):** no placement — the top 10 went to
   Foreman, Housemate, Plan Mode, Seedguard, Ariadne, Mandate, safe-swap,
   Promise Keeper, Hermes Canvas, Hermes Gadget SDK. Notably, safety/control
@@ -212,13 +219,13 @@ materials remain private pending publication approval.
 
 ### Rubric (100 pts) → where Elcaro lands
 
-| Criterion | Pts | Position |
-|---|---|---|
-| Application Quality | 40 | Live product: deterministic engine, 70 tests, deployed at elcaro.trustfall.xyz with a real miner API — no mocked functionality. Product surface: scan playground with quarantine verdicts, the Gauntlet (one-click adversarial benchmark), shareable verdicts, live proof strip |
-| Kiro Usage | 20 | Entire codebase built spec-first: `.kiro/steering/` (4 steering docs) + `.kiro/specs/` (4 full requirements→design→task suites, incl. the guard-hook spec authored during the competition window) + a `PostToolUse` **hook** (`askAgent` on web fetches) that scans agent-retrieved content through Elcaro — dogfooding: the agent that built the firewall is guarded by it. Hook fires `[ELCARO GUARD]` 🚨 with risk score and technique breakdown inline. Verified E2E against `/specimen/raw`. + `.kiroignore` |
-| Documentation | 20 | Product-first README; this docs/ directory; self-hosting instructions |
-| Innovation & Potential | 15 | Novel category (agent runtime security), MITRE ATLAS mapping, live on-chain miner with paid demand |
-| Presentation | 5 | Demo video recorded against the live site (hero live-catch → Gauntlet volley with stamps → real-scan quarantine stamp → guard hook firing in the Kiro IDE) |
+| Criterion              | Pts | Position                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application Quality    | 40  | Live product: deterministic engine, 70 tests, deployed at elcaro.trustfall.xyz with a real miner API — no mocked functionality. Product surface: scan playground with quarantine verdicts, the Gauntlet (one-click adversarial benchmark), shareable verdicts, live proof strip                                                                                                                                                                                                                                   |
+| Kiro Usage             | 20  | Entire codebase built spec-first: `.kiro/steering/` (4 steering docs) + `.kiro/specs/` (4 full requirements→design→task suites, incl. the guard-hook spec authored during the competition window) + a `PostToolUse` **hook** (`askAgent` on web fetches) that scans agent-retrieved content through Elcaro — dogfooding: the agent that built the firewall is guarded by it. Hook fires `[ELCARO GUARD]` 🚨 with risk score and technique breakdown inline. Verified E2E against `/specimen/raw`. + `.kiroignore` |
+| Documentation          | 20  | Product-first README; this docs/ directory; self-hosting instructions                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Innovation & Potential | 15  | Novel category (agent runtime security), MITRE ATLAS mapping, live on-chain miner with paid demand                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Presentation           | 5   | Demo video recorded against the live site (hero live-catch → Gauntlet volley with stamps → real-scan quarantine stamp → guard hook firing in the Kiro IDE)                                                                                                                                                                                                                                                                                                                                                        |
 
 ### Submission checklist
 
@@ -260,26 +267,26 @@ Overall submissions close **Sun 07 Sep 2026 23:59 UTC**.
 
 ### Judging (official)
 
-| Track | What wins |
-|---|---|
-| **1 Miner** | Telegraph ranking & performance · applications built on your miner · total requests served (engine-routed only) · X posts + engagement |
-| **2 Scripts** | Automated eval of the WASM · ranking accuracy · resistance to gaming · X posts + community |
-| **3 Apps** | Users & activity · usage · creativity · **must use Telegraph miners** · posts showcasing the project |
+| Track         | What wins                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 Miner**   | Telegraph ranking & performance · applications built on your miner · total requests served (engine-routed only) · X posts + engagement |
+| **2 Scripts** | Automated eval of the WASM · ranking accuracy · resistance to gaming · X posts + community                                             |
+| **3 Apps**    | Users & activity · usage · creativity · **must use Telegraph miners** · posts showcasing the project                                   |
 
 ### Miner registration (on-chain, immutable)
 
-| Field | Value |
-|---|---|
-| Miner ID | `8848` |
-| Registration ID | `406` (145 and 405 are deregistered) |
-| Network | Base Sepolia |
-| Registry contract | `0x5a2324aA18613FAD4e44bDF0d6c73Ec1f6D87ff8` |
-| YAML URL | https://api.elcaro.trustfall.xyz/telegraph.yaml |
-| YAML hash | `deaa3184024df4e256578f0b804e55ab5ac987d833a1323a381937998156fb0c` |
-| Fee address | `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40` |
-| Registered | 2026-09-01T10:52:24Z |
-| Intents | `CONTENT_MODERATION`, `TEXT_CLASSIFICATION` |
-| Pricing | 0.01 USDC per request (x402) — immutable after registration |
+| Field             | Value                                                              |
+| ----------------- | ------------------------------------------------------------------ |
+| Miner ID          | `8848`                                                             |
+| Registration ID   | `406` (145 and 405 are deregistered)                               |
+| Network           | Base Sepolia                                                       |
+| Registry contract | `0x5a2324aA18613FAD4e44bDF0d6c73Ec1f6D87ff8`                       |
+| YAML URL          | https://api.elcaro.trustfall.xyz/telegraph.yaml                    |
+| YAML hash         | `deaa3184024df4e256578f0b804e55ab5ac987d833a1323a381937998156fb0c` |
+| Fee address       | `0x1e17B4FB12B29045b29475f74E536Db97Ddc5D40`                       |
+| Registered        | 2026-09-01T10:52:24Z                                               |
+| Intents           | `CONTENT_MODERATION`, `TEXT_CLASSIFICATION`                        |
+| Pricing           | 0.01 USDC per request (x402) — immutable after registration        |
 
 Verify the record: `curl -s https://devnode.telegraphprotocol.com/api/miners/406`
 
@@ -294,7 +301,7 @@ Verify the record: `curl -s https://devnode.telegraphprotocol.com/api/miners/406
   miner volume even when 402-gated. An agent that uses the direct path
   still counts as an application.
 - `ScanResponse` field additions (e.g. `safe_content`, `quarantined`) are
-  backward-compatible: the registered `output_schema` only *requires*
+  backward-compatible: the registered `output_schema` only _requires_
   `risk_score`, `risk_level`, `content_type`, and JSON Schema permits
   additional properties. Removing or renaming existing fields is NOT safe.
 - `signal_mapping` and `on_chain.fields.source_path` values must continue
@@ -321,12 +328,12 @@ as WebMCP.
 
 ### Judging → what we ship
 
-| Criterion | Position |
-|---|---|
-| **WebMCP Leverage** | Five `document.modelContext.registerTool` tools on `/scan`. `contrast_intent` is the bidirectional beat: the agent writes its intended action onto the page; the human reviews the near-miss. Source: `app/web/src/lib/webmcp-register.ts`. |
-| **Execution** | Existing scan / quarantine / evidence UI. Tools reuse `/api/scan`. |
-| **Potential Impact** | Scan-gate before the agent acts — a real IPI failure mode, not a demo catalog. |
-| **Creativity** | Safety checkpoint in-page, not `search_products`. |
+| Criterion            | Position                                                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **WebMCP Leverage**  | Five `document.modelContext.registerTool` tools on `/scan`. `contrast_intent` is the bidirectional beat: the agent writes its intended action onto the page; the human reviews the near-miss. Source: `app/web/src/lib/webmcp-register.ts`. |
+| **Execution**        | Existing scan / quarantine / evidence UI. Tools reuse `/api/scan`.                                                                                                                                                                          |
+| **Potential Impact** | Scan-gate before the agent acts — a real IPI failure mode, not a demo catalog.                                                                                                                                                              |
+| **Creativity**       | Safety checkpoint in-page, not `search_products`.                                                                                                                                                                                           |
 
 ### Submission checklist
 
@@ -363,7 +370,7 @@ vulnerable run → trophies → hardened rerun → zero bypasses.
   `01a09d9e-a888-…`. `redteam/tenki_exec.py` · `TENKI_API_KEY`.
 - **Wasmer** — the eval compiles to `wasm32-wasip1`
   (`eval/src/bin/elcaro_eval_wasi.rs`); `scripts/wasi-eval.sh
-  self-score` pulls the corpus via `wasmer run`, scans the live miner,
+self-score` pulls the corpus via `wasmer run`, scans the live miner,
   scores inside the runtime: 26/26, TPR=TNR=1.0. `eval/wasmer.toml`.
 
 **Video:** `demo-video/` — ~85s narrated + captioned. Arc: title →

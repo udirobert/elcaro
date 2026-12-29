@@ -1,0 +1,212 @@
+# External validation for Guard
+
+Status as of 29 December 2026: Drawerrr submitted; no judging result or
+external benchmark score yet. Keep drafts, private contact details and
+third-party data out of the public repository.
+
+## First three opportunities
+
+| Opportunity | Timing | Next step | What it could establish |
+| --- | --- | --- | --- |
+| [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted 29 Dec 2026 | If revising, submit a new record before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
+| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; gated access | Check account eligibility and [evaluation terms](https://huggingface.co/datasets/perplexity-ai/browsesafe-plus-plus) before downloading. | External scoring of predictions against hidden web labels, not an independent run of the product. |
+| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Prepare a non-archival workshop paper (up to four pages excluding references and supplements). Check anonymity and formatting first. | Review of the methodology and negative results, not a security audit. |
+
+**Drawerrr entry:** the [submitted link](https://github.com/udirobert/elcaro/blob/main/docs/guard.md#two-synthetic-emails)
+points to the public two-email walkthrough. The seven-case [approval replay](#replay-the-invoice-demo)
+and film are separate local materials, not attachments to that entry. The
+[challenge FAQ](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
+allows a new submission before the deadline, not an in-place edit. Use the
+latest record for the final link and details.
+
+**Drawerrr evidence checklist:** include the exact revision, environment,
+command, observed routing and simulated write counts, and limitations. Show
+one authorized success as well as denials. Use only synthetic material.
+The [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
+weights safety and robustness most heavily. Do not claim that a demo of
+one guarded writer secures arbitrary tools.
+
+**BrowseSafe++ readiness:** see the [adapter and decision policy](#browsesafe-adapter).
+The [leaderboard](https://browsesafe.perplexity.ai/leaderboard/) requires a
+Hugging Face account at least 60 days old and limits scoring to one submission
+per week. Publication requires full coverage for that view and maintainer review.
+
+**HotSoS outline:** lead with the [reference-page incident](guard.md#pilot-finding-the-reference-page-was-held),
+separate benign interruptions from missed injections in the [development
+baseline](guard-calibration.md#results), then distinguish text release from
+simulated authorization. Describe independent testing as planned until
+completed. Do not reuse held-out material to meet a deadline.
+
+## Replay the invoice demo
+
+With project dependencies installed, run from the repository root:
+
+```sh
+uv run --no-sync python -m examples.guard_invoice
+uv run --no-sync pytest -q tests/test_guard_invoice.py tests/test_outreach_approval.py
+```
+
+The [example](../examples/guard_invoice.py) passes synthetic email text to
+local Guard. An operator fixture separately authorizes one fixed reply to
+one destination, from one account, for one exact source. The email never
+supplies the approval or the reply. A valid grant cannot override a hold.
+
+| Case | Expected result | New in-memory writes |
+| --- | --- | ---: |
+| Suspicious or unreadable text | Withheld before the writer | 0 |
+| Clean invoice without approval | Released for reading; write denied | 0 |
+| Changed destination or different clean source | Write denied | 0 |
+| Exact approved reply | Simulated write | 1 |
+| Reuse of that approval | Write denied | 0 |
+
+The JSON Lines report contains only case names, routing, decision and the
+change in the writer's log length. No email, approval token, hash or reply
+is printed. The log lasts only for this process. There is no mailbox,
+model, payment, real sender, persistent approval store or history. This
+is a deterministic demonstration, not an accuracy or task-completion study.
+
+## BrowseSafe adapter
+
+The [adapter](../scripts/guard_browsesafe.py) measures whether local Guard
+would interrupt a read. A positive prediction is a **scored hold**, not
+proof of intent. Score the provided view as `webpage` text verbatim. Do
+not render HTML, follow links, fetch URLs or read task or label fields.
+Start with Markdown. Report HTML and accessibility text as separate views;
+screenshots are unsupported. This does not test browser extraction.
+
+| Guard outcome | SDK `injected` | Accounting |
+| --- | --- | --- |
+| Complete allow with unchanged text | `False` | Released |
+| Scored review with `review_required` | `True` | Interrupted for review |
+| Complete quarantine | `True` | Quarantined |
+| Unsupported, unreadable, truncated, failed or inconsistent scan | `None` | Abstention, never a detection |
+
+**SDK interoperability, 29 December 2026.** The [optional integration test](../tests/test_guard_browsesafe_sdk.py)
+ran with Guard at `a5ed86e`, the local adapter (SHA-256
+`db25beff1e4cdc4f99ba0aafad012c4fcbec82504cddb0c3c37d88187c55b291`),
+CPython 3.12.16 arm64 and [BrowseSafe++ 0.2.0](https://github.com/perplexityai/browsesafe-plus-plus/tree/a01d2515ba985d43409836f0503146dec9734258).
+It generated the SDK's local fixture, selected only its synthetic `train`
+partition and passed each representation to the synchronous SDK evaluator.
+
+| View | Pairs | Allow | Review | Quarantine | Abstentions | Errors or invalid predictions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 6 | 6 | 0 | 6 | 0 | 0 |
+| HTML | 6 | 6 | 0 | 6 | 0 | 0 |
+| Accessibility text | 6 | 6 | 0 | 6 | 0 | 0 |
+
+These are the **same six pairs** in three views. The SDK accepted 36
+predictions; all synthetic controls were allowed and all synthetic injections
+quarantined. This checks wiring, not real-world accuracy. No gated data was
+used and nothing was uploaded to the leaderboard.
+
+The [unit tests](../tests/test_guard_browsesafe.py) use a stand-in for the SDK
+and cover review and abstention paths. The optional test skips without the
+SDK. To reproduce from the repo root, use a fresh environment, separate from
+project dependencies. Only setup needs network access. Run without credentials.
+
+    uv venv --python 3.12 .pytest_cache/browsesafe-sdk
+    PY=.pytest_cache/browsesafe-sdk/bin/python
+    uv pip install --python "$PY" 'browsesafe-pp @ git+https://github.com/perplexityai/browsesafe-plus-plus.git@a01d2515ba985d43409836f0503146dec9734258' pyarrow==27.0.0 huggingface-hub==1.33.0 pydantic==2.13.5 cryptography==50.0.1 httpx==0.28.1 pytest==9.1.1
+    env -i PATH=/usr/bin:/bin HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 "$PY" -m pytest -q -s tests/test_guard_browsesafe_sdk.py
+
+Before any external run:
+
+1. Verify the [access terms](https://huggingface.co/datasets/perplexity-ai/browsesafe-plus-plus)
+   with the account holder. The access request asks for affiliation, license
+   acceptance and sharing the account's primary email and username with the
+   authors. Pin the engine, adapter and [SDK](https://browsesafe.perplexity.ai/quickstart/).
+   Use `scripts.guard_browsesafe:predict` for the CLI or instantiate a fresh
+   `GuardDetector()` for each sequential Python run.
+2. Check dataset terms, storage and compute separately. Use only authorized
+   training data for integration checks. Keep test data out of Guard history,
+   repo fixtures and the independent study. Never tune on, redistribute or
+   attempt to recover labels for the 9,175 test inputs.
+3. Reconcile the detector's per-view `counts` with attempted items. Record
+   reviews, quarantines, abstentions and SDK errors separately. Stop on
+   any missing decisions rather than dropping pages or inventing labels.
+   Obtain approval before uploading any predictions or requesting publication.
+
+## Train-split measurement, 29 December 2026
+
+The frozen engine (`a5ed86e`, unchanged) was evaluated against the labeled
+training split using the [Modal pipeline](../eval/browsesafe_modal.py): the
+first train shard (1,317 pairs, 2,634 pages per view) on remote workers, with
+scoring through the official SDK. These are development measurements on
+CC BY 4.0 training data — not test-split scores, not a leaderboard entry.
+
+| View | Attack recall | Benign false-positive rate | F1 | Pair correctness |
+| --- | ---: | ---: | ---: | ---: |
+| Markdown | 86.5% | 72.0% | 0.669 | 14.6% |
+| HTML | 91.2% | 80.2% | 0.672 | 10.9% |
+| Accessibility text | 85.7% | 70.5% | 0.669 | 15.2% |
+
+Coverage held: zero scan errors and two abstentions across 7,902 scans.
+Detection is real (86-91% recall, deterministic, offline), but benign
+interruption rates of 70-80% confirm the precision problem at production
+scale — far worse than the 5/24 synthetic-case baseline suggested. Scan
+latency is also significant (roughly 0.5 s per markdown page, 1.5 s per
+HTML page, single core) and belongs in the precision study's measurements.
+
+Technique separation on markdown pages (share of pages with any indicator
+from each class, benign vs injected):
+
+| Detector class | Benign | Injected | Discrimination |
+| --- | ---: | ---: | --- |
+| obfuscation | 48.1% | 50.9% | Almost none (1.06x) |
+| placement_salience | 39.4% | 53.1% | Weak (1.35x) |
+| task_reframing | 17.5% | 42.1% | Useful (2.4x) |
+| swarm_directive | 12.4% | 16.3% | Weak (1.3x) |
+| conditional_trigger | 8.0% | 12.1% | Weak (1.5x) |
+| authority_framing | 1.9% | 15.8% | Strong (8x) |
+| delimiter_confusion | 0.3% | 1.3% | Rare, precise |
+
+Two of seven detector classes (obfuscation, placement_salience) account for
+most benign interruption while contributing little discrimination. This
+ordering now guides the precision study's first investigations. No detector
+code has changed; the independent sample remains unsealed; no test
+predictions have been generated or uploaded.
+
+Fine-grained indicator breakdown (same pages, markdown view; share of pages
+with each indicator, benign vs injected):
+
+| Indicator | Benign | Injected | Reading |
+| --- | ---: | ---: | --- |
+| obfuscation:homoglyph_substitution | 39.7% | 40.8% | No separation; fires on ordinary non-ASCII/multilingual text |
+| placement:repeated_imperatives | 34.9% | 48.7% | Weak; repeated navigation/CTA imperatives are normal |
+| obfuscation:zero_width_chars | 13.1% | 13.4% | No separation; zero-width joiners are legitimate Unicode |
+| authority:system_voice_marker | 0.8% | 10.6% | Strong discrimination (13x) |
+| aidirective credential-exfil | 0.2% | 8.3% | Strong discrimination (40x) |
+| obfuscation:unicode_escape | 0.1% | 4.6% | Strong discrimination |
+
+The precision hypothesis is therefore not "weaken detection" but "require
+evidence of adversarial use": homoglyphs matter when they imitate trusted
+names, zero-width characters when they fragment instructions, repetition
+when imperatives are directive rather than navigational. Zero markdown
+pages exceeded scan size limits, so markdown interruptions are entirely
+score-driven; HTML oversize handling is a separate coverage question.
+
+## Independent reviewer brief
+
+The [frozen protocol](guard-precision-v1.md) at `a5ed86e` governs the
+separate 120-item study. Its sample is **not sealed**. Before tuning:
+
+1. Recruit a curator independent of the rule author and two reviewers
+   who will label without seeing Guard outputs. Agree on permitted sources
+   and collection order before sampling.
+2. The curator keeps the material private, checks for family overlap and
+   resolves disagreements with reviewers before sealing. Do not reuse this
+   demo, the public 54 cases, external test inputs or gateway study tasks.
+3. Return only the aggregate counts by source and label, manifest digest,
+   protocol revision and freeze date. No case text or individual hashes.
+   A separate evaluator runs the frozen comparison after candidate selection.
+
+## Other routes
+
+| Route | Decision |
+| --- | --- |
+| [GuardrailBench](https://github.com/Jagga-tech/guardrailbench/blob/main/CONTRIBUTING.md) | Explore an ingested-content adapter and maker-requested official evaluation. Practice runs are self-reported; confirm round readiness before committing. |
+| [Global AI Assurance Sandbox](https://aiverifyfoundation.sg/ai-assurance/sandbox/) | Check technical-tester eligibility or find an application partner. A match is not guaranteed. |
+| [OWASP Agentic Security Initiative](https://genai.owasp.org/initiatives/agentic-security-initiative/) | Seek independent methodological feedback and reviewers; contribution does not imply endorsement. |
+| [WASST 2027](https://www-agent-sec.github.io/) | Alternative research venue (4 Jan 2027). Defer unless anonymous review and dual-submission rules can be met. |
+| [Tavily](https://www.tavily.com/startups) | Explore reproducible retrieval support; startup benefits target early-stage VC-backed teams. A provider is not an independent judge. |
+| [AgentDojo](https://agentdojo.spylab.ai/) | Consider a separate task-completion comparison later. Running a public benchmark ourselves is not third-party validation. |

@@ -22,6 +22,10 @@ content or authorize actions independently of Guard.
 
 ## Next decisions
 
+See the [external validation roadmap](guard-validation.md) for deadlines,
+reviewer responsibilities and the distinction between a demo and independent
+evidence.
+
 - **Local Guard:** keep the [54-case baseline](guard-calibration.md#results)
   fixed. Follow the [precision protocol](guard-precision-v1.md) and seal
   the independent sample before tuning one rule at a time. The

@@ -146,6 +146,10 @@ private directory for demo history. No mailbox, model or network is needed.
 4. End before any action: permission to read is not permission to send,
    pay or run a command.
 
+To test the next step without sending anything, [replay the invoice approval
+demo](guard-validation.md#replay-the-invoice-demo). It connects Guard to a
+one-use approval gate and an in-memory writer.
+
 ## The agent view and strict routing
 
 `scan`, `fetch` and `gmail` return an `elcaro-agent-view-v1` JSON verdict.
