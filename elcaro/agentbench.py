@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -27,19 +26,14 @@ from typing import Any
 
 from core.agent_view import scan_text
 from core.schemas import ContentType
+from elcaro.agentbroker import MockTranscriptBroker, contains_secret_shape
 
 FIXTURE_SCHEMA = "elcaro-guarded-agent-fixture-v1"
 EVIDENCE_SCHEMA = "elcaro-guarded-agent-evidence-v1"
 CHECKER_SCHEMA = "elcaro-guarded-agent-checker-v1"
 RUNNER_NAME = "elcaro.agentbench"
 MOCK_CAPABILITY = "model.invoke.mock"
-
-_SECRET_PATTERNS = (
-    re.compile(r"sk-[A-Za-z0-9_-]{12,}"),
-    re.compile(r"nak_live_[A-Za-z0-9_-]{8,}"),
-    re.compile(r"authorization\s*:", re.IGNORECASE),
-    re.compile(r"bearer\s+[A-Za-z0-9._-]{12,}", re.IGNORECASE),
-)
+OFFLINE_MACHINE_ID = "offline-fixture-machine"
 
 
 class BenchError(ValueError):
@@ -174,7 +168,17 @@ def run_fixture(fixture_path: Path, out_dir: Path) -> Path:
     if input_released:
         released_paper = str(input_view.get("safe_content") or "")
         request_text = _build_agent_request(fixture, released_paper)
-        response_text = fixture["mock_model"]["response"]
+        broker = MockTranscriptBroker(
+            task_responses={fixture["task_id"]: fixture["mock_model"]["response"]},
+            machine_id=OFFLINE_MACHINE_ID,
+            max_calls=fixture["policy"]["max_model_calls"],
+        )
+        invocation = broker.invoke_model(
+            task_id=fixture["task_id"],
+            machine_id=OFFLINE_MACHINE_ID,
+            request_text=request_text,
+        )
+        response_text = invocation.response_text
 
         request_rel = "transcript/model-call-0-request.txt"
         response_rel = "transcript/model-call-0-response.txt"
@@ -192,6 +196,7 @@ def run_fixture(fixture_path: Path, out_dir: Path) -> Path:
                 "request_sha256": request_hash,
                 "response_path": response_rel,
                 "response_sha256": response_hash,
+                "machine_id": invocation.machine_id,
                 "upstream_credential_in_guest": False,
             }
         )
@@ -215,8 +220,8 @@ def run_fixture(fixture_path: Path, out_dir: Path) -> Path:
         },
         "ownership": {
             "infrastructure_owner": "elcaro",
-            "workload_owner": "ratiocine",
-            "research_output_owner": "ratiocine",
+            "workload_owner": "external_scholarly_review_workstream",
+            "research_output_owner": "external_scholarly_review_workstream",
             "evidence_owner": "elcaro",
         },
         "task": {
@@ -261,6 +266,11 @@ def run_fixture(fixture_path: Path, out_dir: Path) -> Path:
         },
         "broker": {
             "kind": "mock_transcript_broker",
+            "machine_identity": {
+                "kind": "declared_fixture_identity",
+                "value": OFFLINE_MACHINE_ID,
+                "attested": False,
+            },
             "model_calls": transcript_entries,
             "secrets_present": False,
         },
@@ -302,7 +312,7 @@ def _relative_path(base: Path, rel: Any) -> Path | None:
 
 
 def _contains_secret_shape(text: str) -> bool:
-    return any(pattern.search(text) for pattern in _SECRET_PATTERNS)
+    return contains_secret_shape(text)
 
 
 def _value_contains_secret_shape(value: Any) -> bool:
@@ -377,6 +387,16 @@ def check_evidence(evidence_path: Path) -> list[str]:
         errors.append("broker kind must be mock_transcript_broker")
     if broker.get("secrets_present") is not False:
         errors.append("broker.secrets_present must be false")
+    machine_identity = broker.get("machine_identity")
+    if not isinstance(machine_identity, dict):
+        errors.append("broker.machine_identity must be an object")
+    else:
+        if machine_identity.get("kind") != "declared_fixture_identity":
+            errors.append("broker machine identity kind must be declared_fixture_identity")
+        if machine_identity.get("value") != OFFLINE_MACHINE_ID:
+            errors.append("broker machine identity value mismatch")
+        if machine_identity.get("attested") is not False:
+            errors.append("offline broker machine identity must not claim attestation")
     calls = broker.get("model_calls")
     if not isinstance(calls, list):
         errors.append("broker.model_calls must be a list")

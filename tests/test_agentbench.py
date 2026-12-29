@@ -113,3 +113,12 @@ def test_checker_rejects_held_input_with_model_call(tmp_path):
 
     errors = check_evidence(tampered)
     assert "held input must not make model calls" in errors
+
+
+def test_checker_rejects_machine_attestation_overclaim(tmp_path):
+    evidence_path = run_fixture(CLEAN_FIXTURE, tmp_path / "clean")
+    evidence = _load(evidence_path)
+    evidence["broker"]["machine_identity"]["attested"] = True
+    tampered = _write_evidence(tmp_path / "tampered.json", evidence)
+
+    assert "offline broker machine identity must not claim attestation" in check_evidence(tampered)

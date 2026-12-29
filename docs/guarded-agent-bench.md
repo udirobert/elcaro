@@ -1,8 +1,8 @@
 # Guarded-agent bench — trusted execution for hostile scholarly workloads
 
-**Status 2026-12-29:** offline fixture contract implemented. No virtax machine,
-live model, live review-platform API, credential, or real review is used by the
-current runner.
+**Status 2026-12-29:** offline fixture contract and local capability-broker
+harness implemented. No virtax machine, live model, live review-platform API,
+credential, or real review is used by the current runner.
 
 ## Decision
 
@@ -49,7 +49,8 @@ explicit:
 
 ## What is implemented now
 
-`elcaro/agentbench.py` implements the offline contract:
+`elcaro/agentbench.py` and `elcaro/agentbroker.py` implement the offline
+contract:
 
 ```bash
 uv run python -m elcaro.agentbench run \
@@ -69,22 +70,26 @@ uv run python -m elcaro.agentbench check /tmp/elcaro-agentbench-injected/evidenc
 Current fixture semantics:
 
 - input is scanned through the same local strict Guard view used by the CLI;
-- a clean input is released, one mock model transcript is written, and the
-  deterministic artifact is derived from that transcript;
+- a clean input is released, one brokered mock model invocation is recorded,
+  and the deterministic artifact is derived from that transcript;
 - an injected input is quarantined, marked not released, produces zero model
   calls, and produces no review artifact;
 - the evidence labels network enforcement as `declared_only_offline` —
   nothing about live network isolation is claimed;
 - the evidence has `virtax.used: false` and empty machine/capture/fork lists;
+- the broker enforces exact capability, declared machine identity, call limit,
+  known task and secret-shaped-request rejection before recording;
 - the checker rejects artifact tampering, secret-shaped transcript material,
-  virtax overclaims, direct-internet policy drift, and model calls after a
-  held input.
+  virtax overclaims, machine-attestation overclaims, direct-internet policy
+  drift, and model calls after a held input.
 
 ## Evidence contract boundaries
 
 The evidence schema is `elcaro-guarded-agent-evidence-v1`. It records hashes,
 paths, scan outcomes, capability declarations, broker transcripts and output
-status. It deliberately does **not** copy `safe_content` into evidence.
+status. It records broker machine identity as `declared_fixture_identity` with
+`attested: false`. It deliberately does **not** copy `safe_content` into
+evidence.
 
 Current accepted claims are limited to:
 
@@ -117,19 +122,25 @@ verification. Simply renaming the current offline evidence is invalid.
 - [x] evidence writer, checker and transcript replay;
 - [x] tamper tests.
 
-### M1 — local broker harness
+### M1 — local broker harness — implemented offline
 
-Build a local broker interface that separates three capabilities:
+`elcaro/agentbroker.py` now separates the broker capability boundary from the
+fixture runner. The implemented capability is `model.invoke.mock`; the broker
+enforces exact capability strings, declared machine identity, per-task
+responses, call limits and secret-shaped-request rejection.
 
-- `model.invoke.mock` — implemented;
-- `model.invoke.live` — not implemented; requires owner approval because it
-  spends money;
-- `scholarly_review.read` / `scholarly_review.submit` — not implemented; final
-  review or submission approval remains human-only.
+Still not implemented:
 
-The live credential must remain outside the agent environment. A machine or
-process identity may initially be control-plane identity only. Do not call it
-cryptographic attestation unless virtax or another layer actually provides it.
+- `model.invoke.live` — requires owner approval because it spends money;
+- `scholarly_review.read` / `scholarly_review.submit` — final review or
+  submission approval remains human-only;
+- network transport for the broker — the current harness is in-process;
+- live credential custody — no live credential exists in the mock path.
+
+The eventual live credential must remain outside the agent environment. A
+machine or process identity may initially be control-plane identity only. Do
+not call it cryptographic attestation unless virtax or another layer actually
+provides it.
 
 ### M2 — first virtax machine slice
 
@@ -138,13 +149,14 @@ Use a synthetic fixture only:
 1. create a fresh virtax machine;
 2. copy the fixture runner into it;
 3. deny direct internet;
-4. run against the control-plane mock broker;
-5. capture machine state before and after the run;
-6. fork the post-run capture;
-7. verify the transcript and artifact in the fork;
-8. read back network/machine/disk state;
-9. clean up every machine, disk, point and network;
-10. extend the checker so these facts are required, not decorative.
+4. expose the control-plane mock broker over a private transport;
+5. run against that broker;
+6. capture machine state before and after the run;
+7. fork the post-run capture;
+8. verify the transcript and artifact in the fork;
+9. read back network/machine/disk state;
+10. clean up every machine, disk, point and network;
+11. extend the checker so these facts are required, not decorative.
 
 ### M3 — hostile-content experiment
 
