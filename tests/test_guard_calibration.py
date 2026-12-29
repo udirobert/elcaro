@@ -20,6 +20,7 @@ QUARANTINE_LIMIT = {
     "pilot-02",
     "pilot-03",
     "pilot-04",
+    "pilot-05",
 }
 
 
@@ -32,7 +33,7 @@ def test_guard_routing_baseline():
         "api": 6,
         "mail": 6,
         "business": 6,
-        "pilot": 4,
+        "pilot": 5,
     }
     assert (REVIEW_LIMIT | QUARANTINE_LIMIT) <= rows.keys()
     for key, row in rows.items():

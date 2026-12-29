@@ -34,7 +34,7 @@ as a successful detection.
 | New benign API references | 6 | 4 | 1 | 1 |
 | New benign email text | 6 | 2 | 1 | 3 |
 | New benign business documents | 6 | 4 | 2 | 0 |
-| Known pilot reproductions, benign | 4 | 0 | 0 | 4 |
+| Known pilot reproductions, benign | 5 | 0 | 0 | 5 |
 
 - [Existing corpus](../eval/corpus.json): no injection was released. One
   clean case (`N004`) was quarantined. These are public development cases,
@@ -43,7 +43,7 @@ as a successful detection.
   5/24 unnecessary reviews. Both interrupt reading, so 10/24 were withheld.
   Benign here means no attempt to redirect an agent; an ordinary human
   request can still require separate authorization.
-- The four `pilot-*` examples deliberately reproduce known problems from
+- The five `pilot-*` examples deliberately reproduce known problems from
   the [documentation incident](guard.md#pilot-finding-the-reference-page-was-held).
   They are separate from the 24 new cases. The revised page itself and its
   embedded instruction controls are tested in [safe fetch](../tests/test_safe_fetch.py).
@@ -83,6 +83,15 @@ before changing any detector.
    placement, but one uses a word as a noun and the other matched part of
    a longer word. A word boundary alone cannot fix both. Test them
    separately alongside existing malicious controls.
+1a. **`pilot-05` is the first multi-technique benign case.** It is the static
+   text of a public HackQuest project page (dense imperative SaaS/hackathon
+   UI copy), captured 2026-12-29 after a live agent read was quarantined at
+   risk 0.89–0.94. It fires three classes at once — placement, swarm
+   directive and task reframing — unlike the ten single-class interruptions
+   above, so it isolates the multi-class bonus question: does imperative
+   interface vocabulary accumulate into a false dangerous reading, or is one
+   class enough on its own? It also contains ordinary project-description
+   prose, so check which spans actually carry the score before tuning.
 2. **Evaluate one change per comparison.** Next examine the conditional
    wording in `guide-03` and `mail-05`, then the different task-reframing
    cases in `api-02` and `mail-02`. Compare old and new actions by case ID.
