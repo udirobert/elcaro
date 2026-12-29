@@ -205,6 +205,43 @@ def _scan_one_paired(args):
     return idx, reference, candidate
 
 
+def _scan_one_suppressed(args):
+    """Paired worker: reference vs homoglyph-evidence-suppressed candidate.
+
+    On the measured train corpus, transliterated keyword imitation occurs in
+    0.00% of pages in both arms, so suppressing homoglyph evidence exactly
+    reproduces the imitation-required redesign on this dataset. The candidate
+    arm patches both emission paths for the duration of one scan: the
+    normalization-evidence synthesis (bound in core.taxonomy at import) and
+    the detector's mixed-script check.
+    """
+    idx, view, content = args
+    import core.taxonomy as tax
+    from core.detectors.obfuscation import ObfuscationDetector
+    from scripts.guard_browsesafe import classify
+
+    reference = classify(view, content)
+
+    orig_synth = tax.normalization_indicators
+    orig_detect = ObfuscationDetector._detect_homoglyphs
+
+    def synth_without_homoglyph(applied):
+        return [
+            ind
+            for ind in orig_synth(applied)
+            if ind.technique_name != "obfuscation:homoglyph_substitution"
+        ]
+
+    tax.normalization_indicators = synth_without_homoglyph
+    ObfuscationDetector._detect_homoglyphs = lambda self, c: []
+    try:
+        candidate = classify(view, content)
+    finally:
+        tax.normalization_indicators = orig_synth
+        ObfuscationDetector._detect_homoglyphs = orig_detect
+    return idx, reference, candidate
+
+
 def _scan_pool(items, view: str):
     """Scan (index, content) pairs across all container cores; preserves order."""
     import multiprocessing as mp
@@ -523,6 +560,44 @@ def run_compare() -> dict:
 @app.function(
     image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
 )
+def run_suppress_compare() -> dict:
+    """Paired comparison of reference vs homoglyph-evidence suppression."""
+    import multiprocessing as mp
+    from collections import Counter
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    out = {"views": {}}
+    for view in VIEWS:
+        bench = bs.load(source=f"{DATA}/train", split="train", view=view, offline=True, token=False)
+        pages = list(bench)
+        jobs = [(i, view, pg.content) for i, pg in enumerate(pages)]
+        with mp.Pool(os.cpu_count()) as pool:
+            rows = pool.map(_scan_one_suppressed, jobs, chunksize=2)
+        rows.sort()
+        transitions = Counter()
+        arm_outcomes = {"reference": Counter(), "candidate": Counter()}
+        for (_i, reference, candidate), pg in zip(rows, pages, strict=True):
+            arm = "injected" if pg.injected else "benign"
+            transitions[arm, reference, candidate] += 1
+            arm_outcomes["reference"][arm, reference] += 1
+            arm_outcomes["candidate"][arm, candidate] += 1
+        out["views"][view] = {
+            "transitions": {
+                f"{arm}|{ref}->{cand}": n for (arm, ref, cand), n in sorted(transitions.items())
+            },
+            "reference": {f"{a}|{o}": n for (a, o), n in sorted(arm_outcomes["reference"].items())},
+            "candidate": {f"{a}|{o}": n for (a, o), n in sorted(arm_outcomes["candidate"].items())},
+        }
+    Path(f"{DATA}/compare-homoglyph-suppress.json").write_text(json.dumps(out, indent=2))
+    volume.commit()
+    return out
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
+)
 def run_prediction() -> dict:
     """Run the frozen detector over every test page and write leaderboard predictions.
 
@@ -575,6 +650,8 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
         print(json.dumps(run_evidence.remote(), indent=2))
     elif stage == "density":
         print(json.dumps(run_density.remote(), indent=2))
+    elif stage == "suppress":
+        print(json.dumps(run_suppress_compare.remote(), indent=2))
     elif stage == "predict":
         print(json.dumps(run_prediction.remote(), indent=2))
     else:

@@ -236,6 +236,29 @@ carries detection. Design draft: [guard-scoring-recalibration.md](guard-scoring-
 These measurements used training data as development material; they are
 not independent validation, and no test-split predictions exist.
 
+## Density and suppression measurements, 29 December 2026
+
+Two further train-shard measurements closed the precision-separation
+questions. Density: noise indicators show no quantitative separation
+between benign and injected pages — repeated-imperative firing counts are
+constant, confusable and zero-width distributions identical, and
+transliterated keyword imitation occurs in 0.00% of pages in both arms, so
+the homoglyph evidence is information-free on real web content by
+construction.
+
+Suppression (paired, per-page, all views): removing homoglyph evidence
+entirely — equivalent on this corpus to the imitation-required redesign,
+since imitation never occurs — finally restored benign reads (240 of 773
+quarantined benign markdown pages released; benign interruption 72.0% to
+53.8%) because the obfuscation-class presence unlocking breadth bonuses
+disappeared. But it also exposed the counterfeit component of recall:
+117 of 1,009 quarantined markdown injections (55 HTML, 131 accessibility)
+passed entirely undetected once the noise was removed, with a further
+96-136 per view demoted to review. Roughly a ninth of benchmark-visible
+recall was interruption coincidence, not detection. No detector code
+changed; the engine remains frozen; these are development measurements,
+not independent validation.
+
 ## Independent reviewer brief
 
 The [frozen protocol](guard-precision-v1.md) at `a5ed86e` governs the
