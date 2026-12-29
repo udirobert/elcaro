@@ -71,8 +71,9 @@ shows part of the recall is noise coincidence rather than evidence-based
 detection. The full measurement series, including the evidence-tier
 decomposition and the suppression experiment quantifying counterfeit
 recall, is documented in [guard-validation.md](guard-validation.md) and
-written up for HotSoS 2027 in
-[papers/hotsos-2027](../papers/hotsos-2027/manuscript.md).
+written up as a workshop paper currently in anonymous
+submission. The manuscript and reproducible harness will be published
+here after the review period ends.
 
 We report these numbers in a submission context deliberately: the
 detection results are real, the precision problems are real, and the

@@ -175,3 +175,8 @@ lexsi-eval/results-pilot/
 # Private submission packages and working notes
 /submission/
 /docs/*.private.md
+
+# HotSoS 2027 paper source — kept local-only during the double-blind
+# review period (submission 17 Jan 2027, notification 26 Feb 2027).
+# Remove this entry and publish the directory after notification.
+papers/hotsos-2027/
