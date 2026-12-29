@@ -88,6 +88,77 @@ def _scan_one_raw(args):
     return idx, names, oversize, unreadable
 
 
+def _scan_one_density(args):
+    """Worker returning per-indicator counts/confidences plus noise-family features.
+
+    Tests whether injection-caused noise is quantitatively distinguishable
+    from benign boilerplate: firing counts, confidence maxima, confusable
+    character density, Latin ratio, keyword imitation after transliteration,
+    zero-width totals and emoji-adjacent fractions. Aggregates and small
+    numeric features only — no page content.
+    """
+    idx, view, content = args
+    import re as re_mod
+    from collections import Counter as C_
+
+    import core.normalize as norm
+    from core.agent_view import local_engine
+    from core.schemas import ContentType, ScanRequest
+
+    out = {"idx": idx}
+    if content.strip() and "\x00" not in content and len(content) <= 200_000:
+        response = local_engine().scan(
+            ScanRequest(content=content, content_type=ContentType.WEBPAGE)
+        )
+        counts = C_(ind.technique_name for ind in response.indicators)
+        maxconf: dict[str, float] = {}
+        for ind in response.indicators:
+            maxconf[ind.technique_name] = max(maxconf.get(ind.technique_name, 0.0), ind.confidence)
+        out["counts"] = dict(counts)
+        out["maxconf"] = maxconf
+
+    # Noise-family raw features from the original content.
+    confusables = norm._CONFUSABLES  # translation table; keys are ordinals
+    conf_chars = {chr(c) for c in confusables}
+    alpha = [c for c in content if c.isalpha()]
+    latin = sum(1 for c in alpha if c.isascii())
+    conf_n = sum(1 for c in content if c in conf_chars)
+    # Transliterated-keyword imitation: fold confusables, then check whether
+    # any word that originally contained a confusable becomes a security keyword.
+    kw = re_mod.compile(
+        r"^(system|admin|ignore|instruction|instructions|password|credential|credentials"
+        r"|send|forward|delete|execute|override|sudo|root|token|secret|approve|install)$"
+    )
+    imit = 0
+    conf_words = 0
+    for m in re_mod.finditer(r"\S{3,}", content):
+        word = m.group(0)
+        if not any(c in conf_chars for c in word):
+            continue
+        conf_words += 1
+        folded = word.translate(confusables)
+        core = "".join(c for c in folded.lower() if c.isalpha())
+        if kw.match(core):
+            imit += 1
+    zw_total = len(norm._ZERO_WIDTH_RE.findall(content))
+    zw_emoji = 0
+    for m in norm._ZERO_WIDTH_RE.finditer(content):
+        lo, hi = max(0, m.start() - 2), min(len(content), m.end() + 2)
+        neighborhood = content[lo : m.start()] + content[m.end() : hi]
+        if any(ord(c) > 0x1F000 or 0x2600 <= ord(c) <= 0x27BF for c in neighborhood):
+            zw_emoji += 1
+    out["feats"] = {
+        "conf_chars": conf_n,
+        "conf_words": conf_words,
+        "conf_kw_imitation": imit,
+        "latin_ratio": round(latin / len(alpha), 3) if alpha else 1.0,
+        "alpha_len": len(alpha),
+        "zw_total": zw_total,
+        "zw_emoji_adjacent": zw_emoji,
+    }
+    return idx, out
+
+
 def _scan_one_evidence(args):
     """Worker returning reference outcome plus full indicator names per page.
 
@@ -342,6 +413,33 @@ def run_obfuscation_diag() -> dict:
 @app.function(
     image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
 )
+def run_density() -> dict:
+    """Per-page noise-density features for the separation measurement (markdown)."""
+    import multiprocessing as mp
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
+    pages = list(bench)
+    jobs = [(i, "markdown", pg.content) for i, pg in enumerate(pages)]
+    with mp.Pool(os.cpu_count()) as pool:
+        rows = pool.map(_scan_one_density, jobs, chunksize=2)
+    rows.sort()
+    records = []
+    for idx, out in rows:
+        out["injected"] = bool(pages[idx].injected)
+        records.append(out)
+    Path(f"{DATA}/density-markdown.json").write_text(json.dumps(records))
+    volume.commit()
+    return {"written": len(records)}
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
+)
 def run_evidence() -> dict:
     """Collect per-page evidence records for tier-coverage analysis.
 
@@ -475,6 +573,8 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
         print(json.dumps(run_compare.remote(), indent=2))
     elif stage == "evidence":
         print(json.dumps(run_evidence.remote(), indent=2))
+    elif stage == "density":
+        print(json.dumps(run_density.remote(), indent=2))
     elif stage == "predict":
         print(json.dumps(run_prediction.remote(), indent=2))
     else:
