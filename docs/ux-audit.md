@@ -49,11 +49,18 @@ Design consequences now reflected in the first implementation pass:
    other hackathon artifacts remain valuable case files, but they should not
    compete with Scan, Evidence, Integrate and Supervise as the product path.
 
-Next design debt, in order: validate the simplified scan-result hierarchy
-with real users; deepen the new local review queue with batch triage and
-outcome capture; user-test whether evaluators understand that `review` is not
-permission; and design the runtime action-mediation interface as a separate
-boundary rather than stretching content scanning beyond its evidence.
+The second implementation pass deepens supervision and doctrine further:
+the local review queue captures correct / over-flagged / unclear outcomes,
+including batch triage (`unclear` is captured uncertainty, not resolution, so
+it remains outstanding); `/integrate` now shows the runtime action-mediation
+contract as a design direction without claiming it is shipped.
+
+Remaining design debt, in order: validate the simplified scan-result hierarchy
+with real users; observe whether outcome labels are understandable and whether
+supervisors actually use batch triage; user-test whether evaluators understand
+that `review` is not permission; and implement the runtime action-mediation
+boundary itself with operator-owned evidence rather than stretching content
+scanning beyond its evidence.
 
 ## 1. Frame — three user classes, one product
 

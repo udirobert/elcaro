@@ -30,7 +30,32 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const REVIEWED_STORAGE_KEY = "elcaro_reviewed_scan_marks_v1";
 
 type Routing = "allow" | "review" | "quarantine";
-type ReviewedMap = Record<string, true>;
+type ReviewOutcome = "correct_interruption" | "over_flagged" | "unclear";
+interface ReviewMark {
+  outcome?: ReviewOutcome;
+}
+type ReviewedMap = Record<string, ReviewMark>;
+
+const OUTCOME_ORDER: ReviewOutcome[] = [
+  "correct_interruption",
+  "over_flagged",
+  "unclear",
+];
+
+const OUTCOME_COPY: Record<ReviewOutcome, { label: string; short: string }> = {
+  correct_interruption: {
+    label: "Correct interruption",
+    short: "Correct",
+  },
+  over_flagged: {
+    label: "Over-flagged",
+    short: "Over-flag",
+  },
+  unclear: {
+    label: "Unclear",
+    short: "Unclear",
+  },
+};
 
 function routingFor(entry: HistoryEntry): Routing {
   const quarantined =
@@ -38,6 +63,12 @@ function routingFor(entry: HistoryEntry): Routing {
   if (quarantined) return "quarantine";
   if (entry.risk_score >= REVIEW_THRESHOLD) return "review";
   return "allow";
+}
+
+function needsAttention(mark?: ReviewMark): boolean {
+  // `unclear` is captured uncertainty, not resolution. It stays outstanding
+  // until the supervisor reaches a correct/over-flagged conclusion.
+  return !mark || mark.outcome === "unclear";
 }
 
 const EMPTY_REVIEWED: ReviewedMap = {};
@@ -52,7 +83,7 @@ function getReviewedSnapshot(): ReviewedMap {
   cachedReviewedRaw = raw;
   try {
     const parsed = raw ? JSON.parse(raw) : {};
-    cachedReviewed = parsed && typeof parsed === "object" ? parsed : EMPTY_REVIEWED;
+    cachedReviewed = normalizeReviewedMap(parsed);
   } catch {
     cachedReviewed = EMPTY_REVIEWED;
   }
@@ -61,6 +92,29 @@ function getReviewedSnapshot(): ReviewedMap {
 
 function getReviewedServerSnapshot(): ReviewedMap {
   return EMPTY_REVIEWED;
+}
+
+function normalizeReviewedMap(value: unknown): ReviewedMap {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return EMPTY_REVIEWED;
+  }
+  const normalized: ReviewedMap = {};
+  for (const [id, rawMark] of Object.entries(value as Record<string, unknown>)) {
+    // v1 stored `true` for a local reviewed mark. Preserve it as reviewed
+    // without an outcome; new writes use the richer v2 shape.
+    if (rawMark === true) {
+      normalized[id] = {};
+      continue;
+    }
+    if (!rawMark || typeof rawMark !== "object" || Array.isArray(rawMark)) continue;
+    const candidate = rawMark as Partial<ReviewMark>;
+    const outcome = OUTCOME_ORDER.includes(candidate.outcome as ReviewOutcome)
+      ? candidate.outcome
+      : undefined;
+    if (!outcome) continue;
+    normalized[id] = { outcome };
+  }
+  return Object.keys(normalized).length > 0 ? normalized : EMPTY_REVIEWED;
 }
 
 function notifyReviewedListeners() {
@@ -132,6 +186,7 @@ export function SessionWatch() {
     getReviewedServerSnapshot
   );
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [reportCopiedId, setReportCopiedId] = useState<string | null>(null);
 
   if (history.length === 0) {
@@ -153,12 +208,24 @@ export function SessionWatch() {
   const attention = history
     .filter((entry) => routingFor(entry) !== "allow")
     .sort((a, b) => {
-      const aReviewed = reviewed[a.id] ? 1 : 0;
-      const bReviewed = reviewed[b.id] ? 1 : 0;
-      if (aReviewed !== bReviewed) return aReviewed - bReviewed;
+      const aOpen = needsAttention(reviewed[a.id]) ? 0 : 1;
+      const bOpen = needsAttention(reviewed[b.id]) ? 0 : 1;
+      if (aOpen !== bOpen) return aOpen - bOpen;
       return b.risk_score - a.risk_score;
     });
-  const outstanding = attention.filter((entry) => !reviewed[entry.id]);
+  const outstanding = attention.filter((entry) => needsAttention(reviewed[entry.id]));
+  const selectedAttention = attention.filter((entry) => selected.has(entry.id));
+  const outcomeCounts: Record<ReviewOutcome, number> = {
+    correct_interruption: 0,
+    over_flagged: 0,
+    unclear: 0,
+  };
+  let unclassifiedReviewed = 0;
+  for (const entry of attention) {
+    const outcome = reviewed[entry.id]?.outcome;
+    if (outcome) outcomeCounts[outcome] += 1;
+    else if (reviewed[entry.id]) unclassifiedReviewed += 1;
+  }
 
   const techniques = new Map<string, number>();
   for (const h of history) {
@@ -170,11 +237,35 @@ export function SessionWatch() {
   const loudestOutstanding = outstanding.some((entry) => routingFor(entry) === "quarantine");
   const hasOutstanding = outstanding.length > 0;
 
-  function toggleReviewed(id: string) {
+  function setOutcomeForEntries(ids: string[], outcome: ReviewOutcome) {
+    if (ids.length === 0) return;
     const next = { ...reviewed };
-    if (next[id]) delete next[id];
-    else next[id] = true;
+    for (const id of ids) next[id] = { outcome };
     writeReviewedMarks(next);
+    setSelected((current) => {
+      const updated = new Set(current);
+      for (const id of ids) updated.delete(id);
+      return updated;
+    });
+  }
+
+  function clearReviewedMark(id: string) {
+    const next = { ...reviewed };
+    delete next[id];
+    writeReviewedMarks(next);
+  }
+
+  function toggleSelected(id: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function selectOutstanding() {
+    setSelected(new Set(outstanding.map((entry) => entry.id)));
   }
 
   function toggleExpanded(id: string) {
@@ -229,12 +320,32 @@ export function SessionWatch() {
               Review queue · {outstanding.length} outstanding
             </p>
             <p className="mt-1 text-xs text-ink-faint leading-relaxed max-w-xl">
-              Quarantined and review-band scans appear here. Marking reviewed is
-              local triage only — it does not authorize content or change the verdict.
-              Reporting copies that scan&apos;s stored content and opens GitHub.
+              Quarantined and review-band scans appear here. Triage outcomes are
+              local supervision state only — they do not authorize content or
+              change the verdict. <span className="font-mono">Unclear</span> stays
+              outstanding because it is captured uncertainty, not resolution.
+              Reporting copies that
+              scan&apos;s stored content and opens GitHub.
+            </p>
+            <p className="mt-1 text-[11px] font-mono text-ink-faint">
+              outcomes · correct {outcomeCounts.correct_interruption} · over-flagged{" "}
+              {outcomeCounts.over_flagged} · unclear {outcomeCounts.unclear}
+              {unclassifiedReviewed > 0 ? ` · unclassified ${unclassifiedReviewed}` : ""}
             </p>
           </div>
         </div>
+
+        {attention.length > 1 && (
+          <BulkTriageBar
+            outstandingCount={outstanding.length}
+            selectedCount={selectedAttention.length}
+            onSelectOutstanding={selectOutstanding}
+            onClearSelection={() => setSelected(new Set())}
+            onApplyOutcome={(outcome) =>
+              setOutcomeForEntries(selectedAttention.map((entry) => entry.id), outcome)
+            }
+          />
+        )}
 
         {attention.length === 0 ? (
           <div className="rounded-xl border border-safe/20 bg-safe-bg/35 p-5">
@@ -250,10 +361,13 @@ export function SessionWatch() {
                 key={entry.id}
                 entry={entry}
                 routing={routingFor(entry)}
-                reviewed={Boolean(reviewed[entry.id])}
+                mark={reviewed[entry.id]}
+                selected={selected.has(entry.id)}
                 expanded={expanded.has(entry.id)}
                 reportCopied={reportCopiedId === entry.id}
-                onToggleReviewed={() => toggleReviewed(entry.id)}
+                onToggleSelected={() => toggleSelected(entry.id)}
+                onSetOutcome={(outcome) => setOutcomeForEntries([entry.id], outcome)}
+                onUndoTriage={() => clearReviewedMark(entry.id)}
                 onToggleExpanded={() => toggleExpanded(entry.id)}
                 onReport={() => void reportOverFlag(entry)}
               />
@@ -320,7 +434,7 @@ export function SessionWatch() {
       <div className="rounded-lg border border-border bg-surface p-4">
         <p className="text-xs text-ink-faint leading-relaxed">
           This is a session watch — it reads your browser&apos;s localStorage, nothing
-          is stored server-side. Review marks stay in this browser. For team-wide
+          is stored server-side. Review outcomes stay in this browser. For team-wide
           supervision, have the Elcaro middleware log quarantined verdicts to your
           own observability stack; Elcaro itself stays stateless.
         </p>
@@ -340,25 +454,121 @@ export function SessionWatch() {
   );
 }
 
+function BulkTriageBar({
+  outstandingCount,
+  selectedCount,
+  onSelectOutstanding,
+  onClearSelection,
+  onApplyOutcome,
+}: {
+  outstandingCount: number;
+  selectedCount: number;
+  onSelectOutstanding: () => void;
+  onClearSelection: () => void;
+  onApplyOutcome: (outcome: ReviewOutcome) => void;
+}) {
+  const hasSelection = selectedCount > 0;
+  return (
+    <div className="rounded-xl border border-border bg-surface px-3 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+          Batch triage
+        </span>
+        <button
+          onClick={onSelectOutstanding}
+          disabled={outstandingCount === 0}
+          className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-semibold text-ink-muted hover:text-ink transition-colors disabled:opacity-45"
+        >
+          Select outstanding ({outstandingCount})
+        </button>
+        <button
+          onClick={onClearSelection}
+          disabled={!hasSelection}
+          className="rounded-lg px-2 py-1 text-xs text-ink-faint hover:text-ink transition-colors disabled:opacity-45"
+        >
+          Clear
+        </button>
+      </div>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span className="text-xs text-ink-faint font-mono">
+          {selectedCount} selected
+        </span>
+        {OUTCOME_ORDER.map((outcome) => (
+          <OutcomeActionButton
+            key={outcome}
+            outcome={outcome}
+            disabled={!hasSelection}
+            onClick={() => onApplyOutcome(outcome)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OutcomeActionButton({
+  outcome,
+  active = false,
+  disabled = false,
+  onClick,
+}: {
+  outcome: ReviewOutcome;
+  active?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  const palette = {
+    correct_interruption: active
+      ? "border-safe/45 bg-safe-bg text-safe-strong"
+      : "hover:border-safe/35 hover:text-safe-strong",
+    over_flagged: active
+      ? "border-suspicious/45 bg-suspicious-bg text-suspicious"
+      : "hover:border-suspicious/35 hover:text-suspicious",
+    unclear: active
+      ? "border-border-strong bg-canvas text-ink"
+      : "hover:border-border-strong hover:text-ink",
+  }[outcome];
+
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
+      title={OUTCOME_COPY[outcome].label}
+      className={`rounded-full border border-border bg-canvas px-2.5 py-1 text-xs font-semibold text-ink-muted transition-colors disabled:opacity-45 ${palette}`}
+    >
+      {OUTCOME_COPY[outcome].short}
+    </button>
+  );
+}
+
 function ReviewQueueCard({
   entry,
   routing,
-  reviewed,
+  mark,
+  selected,
   expanded,
   reportCopied,
-  onToggleReviewed,
+  onToggleSelected,
+  onSetOutcome,
+  onUndoTriage,
   onToggleExpanded,
   onReport,
 }: {
   entry: HistoryEntry;
   routing: Routing;
-  reviewed: boolean;
+  mark?: ReviewMark;
+  selected: boolean;
   expanded: boolean;
   reportCopied: boolean;
-  onToggleReviewed: () => void;
+  onToggleSelected: () => void;
+  onSetOutcome: (outcome: ReviewOutcome) => void;
+  onUndoTriage: () => void;
   onToggleExpanded: () => void;
   onReport: () => void;
 }) {
+  const reviewed = Boolean(mark);
+  const outcome = mark?.outcome;
   const style = routing === "quarantine"
     ? {
         border: "border-dangerous/25 bg-dangerous-bg/25",
@@ -374,13 +584,23 @@ function ReviewQueueCard({
   return (
     <motion.article
       initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: reviewed ? 0.62 : 1, y: 0 }}
+      animate={{ opacity: reviewed ? 0.68 : 1, y: 0 }}
       transition={{ duration: 0.2, ease: EASE_OUT }}
-      className={`rounded-xl border p-4 ${style.border}`}
+      className={`rounded-xl border p-4 ${style.border} ${selected ? "ring-1 ring-violet/45" : ""}`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0 space-y-2">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
+            <label className="flex items-center gap-1.5 rounded-full border border-border bg-canvas px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-ink-faint cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selected}
+                onChange={onToggleSelected}
+                className="h-3 w-3 accent-violet"
+                aria-label="Select this scan for batch triage"
+              />
+              select
+            </label>
             <span className={`rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-widest ${style.chip}`}>
               {routing}
             </span>
@@ -389,7 +609,7 @@ function ReviewQueueCard({
             </span>
             {reviewed && (
               <span className="text-[10px] font-mono uppercase tracking-widest text-safe">
-                reviewed locally
+                reviewed{outcome ? ` · ${OUTCOME_COPY[outcome].label}` : " locally"}
               </span>
             )}
           </div>
@@ -411,15 +631,31 @@ function ReviewQueueCard({
               ))}
             </div>
           )}
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+              Triage outcome
+            </span>
+            {OUTCOME_ORDER.map((candidate) => (
+              <OutcomeActionButton
+                key={candidate}
+                outcome={candidate}
+                active={outcome === candidate}
+                onClick={() => onSetOutcome(candidate)}
+              />
+            ))}
+            {reviewed && (
+              <button
+                onClick={onUndoTriage}
+                className="rounded-full px-2 py-1 text-xs text-ink-faint hover:text-ink transition-colors"
+              >
+                Undo triage
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 flex-wrap">
-          <button
-            onClick={onToggleReviewed}
-            className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink hover:border-border-strong transition-colors"
-          >
-            {reviewed ? "Undo reviewed" : "Mark reviewed"}
-          </button>
           <button
             onClick={onReport}
             className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink hover:border-border-strong transition-colors"
@@ -471,9 +707,9 @@ function ReviewQueueCard({
                 </div>
               )}
               <p className="text-[11px] text-ink-faint leading-relaxed">
-                Reports copy the stored content to your clipboard and open a GitHub
-                issue. They are correction input for calibration, not a server-side
-                review workflow.
+                Triage outcomes stay in this browser. Reports copy the stored
+                content to your clipboard and open a GitHub issue; they are
+                correction input for calibration, not a server-side review workflow.
               </p>
             </div>
           </motion.div>

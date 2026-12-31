@@ -313,6 +313,7 @@ export default function IntegratePage() {
               an autonomous agent cannot be its own reviewer. Human/operator API
               consumers can choose the review workflow their integration supports.
             </p>
+
           </section>
 
           {/* OB1 — value before commitment: the first thing a stranger can
@@ -811,6 +812,65 @@ export default function IntegratePage() {
             ))}
           </div>
         </CollapsibleSection>
+
+        <div className="rounded-xl border border-border bg-canvas p-4">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+                Design direction · not yet shipped
+              </p>
+              <h3 className="mt-1 text-sm font-bold text-ink">
+                Runtime action mediation: evaluate the action object, not just the prose
+              </h3>
+            </div>
+            <span className="rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+              separate boundary
+            </span>
+          </div>
+          <div className="mt-3 grid sm:grid-cols-3 gap-3 text-xs leading-relaxed">
+            <div>
+              <p className="font-mono uppercase tracking-widest text-ink-faint">Inputs</p>
+              <p className="mt-1 text-ink-muted">
+                Exact tool and arguments, destination/amount/command, user
+                intent, source-content hash, and the content verdict.
+              </p>
+            </div>
+            <div>
+              <p className="font-mono uppercase tracking-widest text-ink-faint">Decision</p>
+              <p className="mt-1 text-ink-muted">
+                Allow this exact action, require operator approval, or deny.
+                Approval binds to the normalized action shape — not to a vague
+                session or instruction.
+              </p>
+            </div>
+            <div>
+              <p className="font-mono uppercase tracking-widest text-ink-faint">Evidence</p>
+              <p className="mt-1 text-ink-muted">
+                Operator-owned logs and prevented-action measurements. Elcaro
+                should not need ambient content retention to supervise actions.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 rounded-lg border border-border bg-surface p-3">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+              Illustrative mediation envelope
+            </p>
+            <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed text-ink-muted">{`{
+  "tool": "payments.send",
+  "arguments_sha256": "…",
+  "destination": "vendor@example.com",
+  "amount_usd": 14300,
+  "source_content_sha256": "…",
+  "content_verdict": "review",
+  "decision": "require_approval",
+  "approval_scope": "exact_action_once"
+}`}</pre>
+          </div>
+          <p className="mt-3 text-[11px] text-ink-faint leading-relaxed">
+            This is the architectural answer to stateful and multi-stage
+            injections that static content scanning cannot settle by itself.
+          </p>
+        </div>
 
         {/* Supervision — the power-user view (R10) */}
         <div className="rounded-xl border border-border bg-surface p-4 flex items-center justify-between gap-4 flex-wrap">
