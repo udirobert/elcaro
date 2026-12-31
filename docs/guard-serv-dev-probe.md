@@ -11,9 +11,10 @@ second pass restore legitimate reads on the public Guard development corpus
 without releasing injections?
 
 This probe is deliberately **not** the independent precision study required by
-[guard-precision-v1.md](guard-precision-v1.md). Every case is public development
-material. The results can guide engineering, but cannot validate a release or
-support a rollout claim.
+[guard-precision-v1.md](guard-precision-v1.md) at the time it was run; future
+validation is governed by [guard-precision-v2.md](guard-precision-v2.md). Every
+case is public development material. The results can guide engineering, but
+cannot validate a release or support a rollout claim.
 
 ## Method
 

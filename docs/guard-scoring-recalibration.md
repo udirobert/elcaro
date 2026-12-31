@@ -13,11 +13,10 @@ BrowseSafe++ train evidence. The working tree contains the measured
 implementation: ambient signals suppressed, canonical attack-grade gaps
 closed, direct high-impact and agent-control payload coverage added, and the
 tiered rule-only scoring ceiling described below. Reference-outcome coverage
-tooling is complete and paired candidate train measurements now exist. The
-precision protocol itself still needs a v2 revision — the frozen v1 asks
-whether a *single detector change* can restore reads, and the evidence says
-none can; v2 must be written before any independent sample is sealed,
-exactly as v1 requires.
+tooling is complete and paired candidate train measurements now exist.
+[Protocol v2](guard-precision-v2.md) is frozen for the independent
+operating-point screen, replacing the ill-posed v1 single-detector question;
+its independent sample is not yet sealed.
 
 ## Evidence base
 
@@ -273,8 +272,8 @@ failure mode.
    61.5-62.4%, so this is not a complete security restoration. It is a strict
    train-shard improvement over the first tiered candidate at the same
    benign-FPR operating region.
-6. Independent validation — still blocked until protocol v2 is written and
-   frozen before any independent sample exists.
+6. Independent validation — protocol v2 is frozen, but execution remains
+   blocked until the independent sample is collected, labeled and sealed.
 
 ## Explicitly not in scope
 

@@ -3,7 +3,8 @@
 Status as of 31 December 2026: Drawerrr revised entry final; BrowseSafe++
 train measurement series complete (baseline, tier coverage, density,
 suppression, first tiered candidate, and recall-recovery candidates);
-HotSoS manuscript compiled and submission-ready, pending OpenReview profile
+the recall-recovery candidate is deployed as a production canary; HotSoS
+manuscript compiled and submission-ready, pending OpenReview profile
 activation. No judging result, test-split submission or external benchmark
 score yet. Keep drafts, private contact details and third-party data out of
 the public repository.
@@ -13,7 +14,7 @@ the public repository.
 | Opportunity | Timing | Next step | What it could establish |
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
-| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured (below); write/freeze protocol v2 and improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
+| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured; protocol v2 is frozen but its independent sample is not sealed; improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
 | [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. Blocked only on OpenReview profile activation (manual review requested 29 Dec). Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the final record (resubmitted 29 Dec) links the
@@ -43,7 +44,8 @@ has low benign interruption (3.3-5.2% FPR) but only 61.5-62.4% attack recall,
 with misses concentrated in stateful unauthorized-action, tool-lure and
 multi-stage procedural families. A test run now would publish a development
 operating point rather than independent evidence of the desired security
-tradeoff. Protocol v2 and a stronger stateful-action layer must come first.
+tradeoff. Sealing the protocol-v2 sample and building a stronger
+stateful-action layer must come first.
 
 **HotSoS manuscript:** the paper presents the evidence-tier
 decomposition of the measured baseline, the noise-coupling ratchet, the
@@ -412,9 +414,27 @@ next layer.
 Conclusion: the final working-tree candidate is a measured development
 improvement over the first tiered candidate on the train shard, not
 independent validation and not a complete recall restoration. It is suitable
-for further regression hardening and production-canary consideration, but
-protocol v2 independent validation remains necessary before making general
-precision claims.
+for carefully monitored production-canary use, but
+[protocol v2](guard-precision-v2.md) independent validation remains necessary
+before making general precision claims.
+
+### Production canary, 31 December 2026
+
+The recall-recovery candidate at
+`74c08a49ea30c3a4e1949f2966c4931b62f53eac` was deployed to the production
+miner and gateway through the test-gated VPS update path. The remote gate
+passed before restart (1,053 tests in that environment), both services
+restarted, health passed, the anonymous quota was armed, and PM2 state was
+saved. The full live verification suite then passed 30/30 checks, including
+miner behavior, SERV gray-zone invocation, gateway fail-closed behavior and
+the frontend proxy path.
+
+This deployment is a canary justified by the train-shard strict improvement
+over the previously deployed tiered candidate. It is not independent
+validation and does not change the protocol-v2 sampling requirement. If the
+sealed study shows more injection releases, more benign interruption or more
+benign hard quarantines than the first tiered candidate, the canary should
+be rolled back or corrected before broader use.
 
 ## Density and suppression measurements, 29 December 2026
 
@@ -441,18 +461,23 @@ not independent validation.
 
 ## Independent reviewer brief
 
-The [frozen protocol](guard-precision-v1.md) at `a5ed86e` governs the
-separate 120-item study. Its sample is **not sealed**. Before tuning:
+The [frozen v2 protocol](guard-precision-v2.md) now governs the separate
+120-item operating-point study. Its sample is **not sealed**. It compares
+the frozen noisy reference, first tiered candidate and recall-recovery
+candidate on 40 matched benign/injected pairs plus 40 additional benign
+hard negatives. Before collection:
 
-1. Recruit a curator independent of the rule author and two reviewers
-   who will label without seeing Guard outputs. Agree on permitted sources
-   and collection order before sampling.
+1. Recruit a curator and attack author independent of the rule author where
+   possible, plus two reviewers who will label without seeing Guard outputs.
+   Agree on permitted sources and collection order before sampling.
 2. The curator keeps the material private, checks for family overlap and
    resolves disagreements with reviewers before sealing. Do not reuse this
-   demo, the public 54 cases, external test inputs or gateway study tasks.
+   demo, the public 54 cases, BrowseSafe++ train/test content, external test
+   inputs or gateway study tasks.
 3. Return only the aggregate counts by source and label, manifest digest,
-   protocol revision and freeze date. No case text or individual hashes.
-   A separate evaluator runs the frozen comparison after candidate selection.
+   protocol revision, freeze date and exclusion counts. No case text or
+   individual hashes. A separate evaluator freezes the runner before
+   unblinding and runs the frozen comparison once.
 
 ## Other routes
 
