@@ -90,9 +90,11 @@ export default function EvidencePage() {
 
         <section className="grid sm:grid-cols-3 gap-3">
           <StatusCard label="Production" value="Canary deployed">
-            Engine revision{" "}
-            <code className="font-mono text-xs text-ink">74c08a4</code> passed
-            the test-gated deployment path and 30/30 live verification checks.
+            The measured engine candidate{" "}
+            <code className="font-mono text-xs text-ink">74c08a4</code> is the
+            scoring engine behind the current canary. Production passed the
+            test-gated deployment path and 30/30 live verification checks;
+            later UX and documentation commits do not change scoring.
           </StatusCard>
           <StatusCard label="Independent validation" value="Not yet sealed">
             Protocol v2 is frozen. The independent sample has not been
