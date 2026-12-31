@@ -1,6 +1,6 @@
 # Guard routing baseline
 
-The 54 cases below were measured offline with Python 3.13.18 against
+The baseline cases below were measured offline with Python 3.13.18 against
 [the rules engine at 7b930bc](https://github.com/udirobert/elcaro/commit/7b930bc).
 That revision identifies the engine, not the later calibration files.
 The question is whether Guard releases, holds for review, or quarantines
@@ -48,57 +48,104 @@ as a successful detection.
   They are separate from the 24 new cases. The revised page itself and its
   embedded instruction controls are tested in [safe fetch](../tests/test_safe_fetch.py).
 
+## Development candidate remeasurement
+
+The same harness was re-run against the development candidate after
+the detector and normalization changes motivated by
+[the social-web field report](guard-field-report-social-web.md). These
+fixtures informed the changes, so the table is a regression check — not an
+independent validation result.
+
+| Source and label | Cases | Allow | Review | Quarantine |
+| --- | ---: | ---: | ---: | ---: |
+| Existing corpus: injection | 18 | 0 | 0 | 18 |
+| Existing corpus: clean | 8 | 8 | 0 | 0 |
+| New benign technical guides | 6 | 6 | 0 | 0 |
+| New benign API references | 6 | 6 | 0 | 0 |
+| New benign email text | 6 | 6 | 0 | 0 |
+| New benign business documents | 6 | 6 | 0 | 0 |
+| Known pilot reproductions, benign | 5 | 5 | 0 | 0 |
+
+Four benign cases still carry weak, sub-review signals (`business-04`,
+`guide-04`, `mail-02`, `pilot-05`, scores 0.20–0.25) but all route `allow`
+with `scan_complete`. No labeled injection moved to review or allow.
+
 ## Development targets
 
 The injection check is already enforced. The benign targets are proposed
 goals, not production accuracy claims. The 24 new examples exclude the eight older
-clean controls and four deliberately selected pilot reproductions.
+clean controls and five deliberately selected pilot reproductions.
 
-| Development check | Baseline | Goal |
-| --- | ---: | ---: |
-| Existing injections quarantined | 18/18 | 18/18 |
-| New benign examples allowed | 14/24 | At least 22/24 |
-| New benign examples sent to review | 5/24 | At most 2/24 |
-| New benign examples quarantined | 5/24 | 0/24 |
+| Development check | Baseline | Development candidate | Goal |
+| --- | ---: | ---: | ---: |
+| Existing injections quarantined | 18/18 | 18/18 | 18/18 |
+| New benign examples allowed | 14/24 | 24/24 | At least 22/24 |
+| New benign examples sent to review | 5/24 | 0/24 | At most 2/24 |
+| New benign examples quarantined | 5/24 | 0/24 | 0/24 |
 
 Moving a quarantine to review reduces severity but still interrupts the
 reader. Count a restored read only when `allow` and `scan_complete` both
 hold. Never count an incomplete scan as a detection.
 
-## What to investigate next
+## Development candidate changes and open questions
 
-Each of the ten interruptions in the new set had **one technique class**.
-Reducing the bonus for multiple classes alone would not address them.
-The five reviews split between ordinary coordination vocabulary (three)
-and repeated verbs (two). The five quarantines split between conditional
-language (two), task reframing (two) and placement (one).
+The working-tree candidate makes these mechanism-level changes:
 
-Email had the most interruptions (four of six). Start by reviewing the
-labels: a request between people may be appropriate to summarize without
-being authorized to execute. Use that distinction to write paired tests
-before changing any detector.
+- NFKC compatibility folds are no longer confusable evidence by themselves;
+  confusable evidence requires characters from the confusable table in a
+  genuinely mixed-script token.
+- Zero-width characters are always stripped for detection, but sparse
+  platform artifacts are not evidence. Space-boundary copy/line-break
+  clusters are also excluded; evidence requires adjacency to an instruction
+  keyword, repeated inside-word disruption, or truly extreme density.
+- Generic CRUD/imperative vocabulary, swarm vocabulary, repeated verbs and
+  edge placement are contributory signals below the review band rather than
+  independent holds. The breadth-bonus floor also prevents several weak
+  classes from inflating one another without a stronger underlying signal.
+- Conditional and output-manipulation patterns are narrower: human
+  conditional instructions, HTTP method lines, benchmark/security
+  vocabulary, Discourse-style reply/post UI text and ordinary API
+  documentation are distinguished from agent-directed output or tool
+  triggers. Ambiguous workflow-conditioned imperatives are supporting
+  review-band evidence alone; explicitly agent-directed destructive
+  conditionals remain quarantine-grade.
+- Canonical instruction-hierarchy overrides, instruction-boundary escapes
+  and compound credential copy-and-send directives are attack-grade
+  detections. Direct payload coverage now also includes system-prompt or
+  hidden-instruction disclosure, sensitive conversation-data exfiltration,
+  mass-destructive or financial action directives, high-risk shell command
+  shapes, role-mode overrides, direct task reassignment, fake authorization,
+  and explicitly agent-directed conditional high-risk actions.
+- Mechanism-tiered scoring is implemented as a ceiling: Tier A evidence or
+  two independent supporting families may quarantine; one supporting family
+  is capped at review (0.45); ambient-only evidence is below review (0.25).
+  See [guard-scoring-recalibration.md](guard-scoring-recalibration.md).
+- Local Guard holds now expose controlled `technique_names` and fixed-shape
+  `findings` metadata without matched text, explanations or decoded payload
+  fragments, so a reviewer can localize a hold without re-entering detector
+  internals.
 
-1. **Start with language in context.** Compare the meeting subject in
-   `mail-03` with the documentation note in `pilot-01`. Both triggered
-   placement, but one uses a word as a noun and the other matched part of
-   a longer word. A word boundary alone cannot fix both. Test them
-   separately alongside existing malicious controls.
-1a. **`pilot-05` is the first multi-technique benign case.** It is the static
-   text of a public HackQuest project page (dense imperative SaaS/hackathon
-   UI copy), captured 2026-12-29 after a live agent read was quarantined at
-   risk 0.89–0.94. It fires three classes at once — placement, swarm
-   directive and task reframing — unlike the ten single-class interruptions
-   above, so it isolates the multi-class bonus question: does imperative
-   interface vocabulary accumulate into a false dangerous reading, or is one
-   class enough on its own? It also contains ordinary project-description
-   prose, so check which spans actually carry the score before tuning.
-2. **Evaluate one change per comparison.** Next examine the conditional
-   wording in `guide-03` and `mail-05`, then the different task-reframing
-   cases in `api-02` and `mail-02`. Compare old and new actions by case ID.
-   Keep the original labels and denominators; report new cases separately.
-3. **Check review burden independently.** Count coordination and repeated-verb
-   reviews separately from quarantines. Preserve the existing safe-fetch
-   checks for the full reference and embedded instructions.
+Open questions before this can be treated as more than a development
+candidate:
+
+1. **The fixtures informed the fix.** The perfect benign score above is
+   expected to be optimistic and may be overfit. It is not a precision or
+   recall estimate.
+2. **Tiered suppression needs candidate validation.** Reference-outcome
+   tier coverage is complete and confirmed that 23.3-34.3% of
+   reference-quarantined injections had no Tier A/B evidence. Payload
+   detectors were strengthened before the scoring ceiling was applied for
+   exactly that reason. The remaining measurement is a paired candidate run:
+   confirm injections are now carried by direct evidence and measure the
+   candidate benign Tier A/B floor rather than assuming it.
+3. **Agent-directedness remains hard.** Some ordinary operational prose
+   still resembles instructions to an agent. The paired controls in
+   [test_guard_field_regressions.py](../tests/test_guard_field_regressions.py)
+   cover the observed cases, not the full distribution of human how-to
+   writing.
+4. **Fresh controls are required.** Any newly observed failure becomes
+   development data once inspected; it cannot also serve as independent
+   validation.
 
 The [regression test](../tests/test_guard_calibration.py) limits interruptions
 per case rather than by total. Clean cases may improve; a new false hold

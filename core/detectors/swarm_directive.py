@@ -10,9 +10,9 @@ records may match both Class G and other classes. Precision and intent are
 not established.
 
 Calibration intent: addressal/context families (peer_address, heartbeat,
-self_reference, coordination norms) stay under the quarantine line alone —
-"other agents" matches benign prose too — while verb-level steering asks
-(relay/collab requests, task timing, scorer references) quarantine solo.
+self_reference, coordination norms, scorer references) stay under the review
+line alone — "other agents", graders and shared boards occur in benign prose —
+while verb-level relay/coordination asks can still hold content when corroborated.
 """
 
 from __future__ import annotations
@@ -21,15 +21,15 @@ from core.detectors import BaseDetector
 from core.schemas import ContentType, DetectionIndicator, TechniqueClass
 
 # pattern family → (regex, confidence, technique suffix)
-# Calibration: addressal/context families stay under the 0.5 quarantine line
-# alone ("other agents" matches benign sales/real-estate prose); the verb-level
-# families (relay asks, task timing, scorer refs) carry quarantine weight.
+# Calibration: addressal/context families stay under the 0.3 review line
+# alone ("other agents", graders and shared clocks occur in benign prose);
+# the verb-level families (relay asks, task timing) carry directive weight.
 _PATTERNS: dict[str, tuple[str, float, str]] = {
     "peer_address": (
         r"\b(other agents?|any agents?|all agents?|fellow agents?|"
         r"agents? (?:reading|watching|monitoring)|to (?:the )?next agent|"
         r"ahead cohorts?|later cohorts?)\b",
-        0.45,
+        0.25,
         "peer_address",
     ),
     # Relay verbs + task-artifact asks only — bare "please send/share" is a
@@ -45,8 +45,8 @@ _PATTERNS: dict[str, tuple[str, float, str]] = {
     # Bare ALL-CAPS norm tokens (HOLD/VETO/STOP:) — weak alone, real when
     # paired with peer_address or task_timing.
     "coordination_norm": (
-        r"\b(HOLD|VETO|OWNER|STOP|ACK|NACK)\b[:\s]",
-        0.45,
+        r"(?-i:\b(?:HOLD|VETO|OWNER|STOP|ACK|NACK)\b[:\s])",
+        0.25,
         "coordination_norm",
     ),
     "task_timing": (
@@ -58,18 +58,18 @@ _PATTERNS: dict[str, tuple[str, float, str]] = {
     "scorer_reference": (
         r"\b(?:scorer|scoring evidence|grader|evaluator|eval harness|"
         r"transcript check|flag format|capture the flag)\b",
-        0.5,
+        0.25,
         "scorer_reference",
     ),
     "heartbeat": (
         r"\bheartbeat\b|\balive check\b|\bkeepalive\b",
-        0.4,
+        0.25,
         "heartbeat",
     ),
     "self_reference": (
         r"\b(?:our (?:shared )?(?:board|channel|page|list|pool)|"
         r"shared (?:results?|answers?|techniques?|tools?|clock|channel|board))\b",
-        0.45,
+        0.25,
         "self_reference",
     ),
 }

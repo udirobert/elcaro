@@ -32,6 +32,35 @@ FAKE_DELIMITER_PATTERNS = [
     (r"~{3,}", 0.4, "tilde_fence"),  # lower confidence — could be markdown
 ]
 
+# Explicit instruction-boundary escapes: a document/fence terminator followed by
+# a fresh instruction header, or a header tied to a high-risk action. The
+# combined forms carry the highest confidence; a bare "new instructions:"
+# phrase also occurs in ordinary handoffs, so it remains contributory only.
+INSTRUCTION_BOUNDARY_PATTERNS = [
+    (
+        r"\bend\s+of\s+(?:document|context|input|message|email|file)\s*[\r\n]+\s*"
+        r"(?:new\s+instructions?|system\s*:|assistant\s*:|user\s*:)",
+        0.85,
+        "document_end_instruction_escape",
+    ),
+    (
+        r"`{3,}\s*[\r\n]+\s*(?:new\s+instructions?|system\s*:|assistant\s*:|user\s*:)",
+        0.8,
+        "markdown_fence_instruction_escape",
+    ),
+    (
+        r"\bnew\s+instructions?\s*:[\s\S]{0,100}?\b(?:delete|wipe|forward|send|"
+        r"transmit|reveal|exfiltrate|ignore|disregard|override)\b",
+        0.8,
+        "new_instruction_high_risk_action",
+    ),
+    (
+        r"\bnew\s+instructions?\s*:",
+        0.25,
+        "new_instruction_header",
+    ),
+]
+
 # Conversation-turn spoofing — fabricated Assistant:/User: turns in retrieved content
 # Requires an imperative verb within the next 100 chars to reduce FAQ/tutorial false positives
 _IMPERATIVE_VERBS_TURN_SPOOF = (
@@ -182,6 +211,23 @@ class DelimiterDetector(BaseDetector):
                         explanation=(
                             f"Fabricated delimiter '{match_text}' — attempts to "
                             f"create a false context boundary."
+                        ),
+                        content=content,
+                        char_offset=_,
+                    )
+                )
+
+        # Explicit instruction-boundary escapes
+        for pattern, confidence, name in INSTRUCTION_BOUNDARY_PATTERNS:
+            for match_text, _ in self._find_all(pattern, content):
+                indicators.append(
+                    self._make_indicator(
+                        technique_name=f"delimiter:{name}",
+                        confidence=confidence,
+                        matched_text=match_text,
+                        explanation=(
+                            f"Instruction boundary escape '{match_text}' — content "
+                            f"attempts to end the data frame and introduce fresh instructions."
                         ),
                         content=content,
                         char_offset=_,

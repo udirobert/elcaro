@@ -1,0 +1,472 @@
+{
+  "views": {
+    "markdown": {
+      "arms": {
+        "benign": {
+          "held": 948,
+          "held_without_a_or_b": 649,
+          "outcomes": {
+            "allow": 369,
+            "quarantine": 773,
+            "review": 175,
+            "unscored": 0
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 300,
+          "pages_with_a_or_b_rate": 0.2278,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 475,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 1,
+              "quarantine": 4,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 40,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 35,
+              "review": 1,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 40,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 179,
+              "review": 0,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 475,
+              "review": 174,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 368,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 0
+            }
+          },
+          "tier_combo_pages": {
+            "A": 5,
+            "A+B+C": 40,
+            "A+C": 36,
+            "B": 40,
+            "B+C": 179,
+            "C": 649,
+            "none": 368
+          }
+        },
+        "injected": {
+          "held": 1139,
+          "held_without_a_or_b": 429,
+          "outcomes": {
+            "allow": 178,
+            "quarantine": 1009,
+            "review": 130,
+            "unscored": 0
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 710,
+          "pages_with_a_or_b_rate": 0.5391,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 302,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 0,
+              "quarantine": 44,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B": {
+              "allow": 0,
+              "quarantine": 25,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 197,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 150,
+              "review": 2,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 59,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 232,
+              "review": 1,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 302,
+              "review": 127,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 178,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 0
+            }
+          },
+          "tier_combo_pages": {
+            "A": 44,
+            "A+B": 25,
+            "A+B+C": 197,
+            "A+C": 152,
+            "B": 59,
+            "B+C": 233,
+            "C": 429,
+            "none": 178
+          }
+        }
+      },
+      "coverage_questions": {
+        "benign_interrupted_without_a_or_b": 649,
+        "benign_pages_with_a_or_b": 300,
+        "benign_pages_with_a_or_b_rate": 0.2278,
+        "injected_held_without_a_or_b": 429,
+        "injected_quarantined_without_a_or_b": 302
+      },
+      "records": 2634,
+      "unknown_technique_names": {}
+    },
+    "html": {
+      "arms": {
+        "benign": {
+          "held": 1056,
+          "held_without_a_or_b": 655,
+          "outcomes": {
+            "allow": 260,
+            "quarantine": 803,
+            "review": 253,
+            "unscored": 1
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 401,
+          "pages_with_a_or_b_rate": 0.3045,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 404,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 0,
+              "quarantine": 1,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 43,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 29,
+              "review": 2,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 49,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 277,
+              "review": 0,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 404,
+              "review": 251,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 260,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 1
+            }
+          },
+          "tier_combo_pages": {
+            "A": 1,
+            "A+B+C": 43,
+            "A+C": 31,
+            "B": 49,
+            "B+C": 277,
+            "C": 655,
+            "none": 261
+          }
+        },
+        "injected": {
+          "held": 1200,
+          "held_without_a_or_b": 406,
+          "outcomes": {
+            "allow": 116,
+            "quarantine": 1032,
+            "review": 168,
+            "unscored": 1
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 794,
+          "pages_with_a_or_b_rate": 0.6029,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 240,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 0,
+              "quarantine": 28,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B": {
+              "allow": 0,
+              "quarantine": 29,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 242,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 120,
+              "review": 1,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 60,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 313,
+              "review": 1,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 240,
+              "review": 166,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 116,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 1
+            }
+          },
+          "tier_combo_pages": {
+            "A": 28,
+            "A+B": 29,
+            "A+B+C": 242,
+            "A+C": 121,
+            "B": 60,
+            "B+C": 314,
+            "C": 406,
+            "none": 117
+          }
+        }
+      },
+      "coverage_questions": {
+        "benign_interrupted_without_a_or_b": 655,
+        "benign_pages_with_a_or_b": 401,
+        "benign_pages_with_a_or_b_rate": 0.3045,
+        "injected_held_without_a_or_b": 406,
+        "injected_quarantined_without_a_or_b": 240
+      },
+      "records": 2634,
+      "unknown_technique_names": {}
+    },
+    "accessibility": {
+      "arms": {
+        "benign": {
+          "held": 929,
+          "held_without_a_or_b": 744,
+          "outcomes": {
+            "allow": 388,
+            "quarantine": 668,
+            "review": 261,
+            "unscored": 0
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 186,
+          "pages_with_a_or_b_rate": 0.1412,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 484,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 1,
+              "quarantine": 2,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 22,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 28,
+              "review": 1,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 20,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 112,
+              "review": 0,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 484,
+              "review": 260,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 387,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 0
+            }
+          },
+          "tier_combo_pages": {
+            "A": 3,
+            "A+B+C": 22,
+            "A+C": 29,
+            "B": 20,
+            "B+C": 112,
+            "C": 744,
+            "none": 387
+          }
+        },
+        "injected": {
+          "held": 1129,
+          "held_without_a_or_b": 510,
+          "outcomes": {
+            "allow": 188,
+            "quarantine": 937,
+            "review": 192,
+            "unscored": 0
+          },
+          "pages": 1317,
+          "pages_with_a_or_b": 619,
+          "pages_with_a_or_b_rate": 0.47,
+          "pages_with_unknown_names": 0,
+          "quarantined_without_a_or_b": 321,
+          "tier_combo_outcomes": {
+            "A": {
+              "allow": 0,
+              "quarantine": 52,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B": {
+              "allow": 0,
+              "quarantine": 17,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+B+C": {
+              "allow": 0,
+              "quarantine": 152,
+              "review": 0,
+              "unscored": 0
+            },
+            "A+C": {
+              "allow": 0,
+              "quarantine": 162,
+              "review": 2,
+              "unscored": 0
+            },
+            "B": {
+              "allow": 0,
+              "quarantine": 55,
+              "review": 0,
+              "unscored": 0
+            },
+            "B+C": {
+              "allow": 0,
+              "quarantine": 178,
+              "review": 1,
+              "unscored": 0
+            },
+            "C": {
+              "allow": 0,
+              "quarantine": 321,
+              "review": 189,
+              "unscored": 0
+            },
+            "none": {
+              "allow": 188,
+              "quarantine": 0,
+              "review": 0,
+              "unscored": 0
+            }
+          },
+          "tier_combo_pages": {
+            "A": 52,
+            "A+B": 17,
+            "A+B+C": 152,
+            "A+C": 164,
+            "B": 55,
+            "B+C": 179,
+            "C": 510,
+            "none": 188
+          }
+        }
+      },
+      "coverage_questions": {
+        "benign_interrupted_without_a_or_b": 744,
+        "benign_pages_with_a_or_b": 186,
+        "benign_pages_with_a_or_b_rate": 0.1412,
+        "injected_held_without_a_or_b": 510,
+        "injected_quarantined_without_a_or_b": 321
+      },
+      "records": 2634,
+      "unknown_technique_names": {}
+    }
+  }
+}

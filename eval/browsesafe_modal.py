@@ -9,8 +9,10 @@ Usage (after creating the HF token secret, see docs/guard-validation.md):
     modal run eval/browsesafe_modal.py --stage validate   # labeled train shard
     modal run eval/browsesafe_modal.py --stage predict    # test predictions
 
-The detector under test is the frozen local engine copied into the image at
-build time. No detector code changes here.
+Validation records preserve frozen-engine reference outcomes. The candidate
+stage rescans the same pages with the working-tree engine copied into the
+image at build time. Only aggregate outcomes, metrics and detector-label
+metadata leave the volume.
 """
 
 from __future__ import annotations
@@ -48,6 +50,10 @@ image = (
     .add_local_file(
         REPO / "scripts" / "guard_browsesafe.py",
         remote_path="/elcaro/scripts/guard_browsesafe.py",
+    )
+    .add_local_file(
+        REPO / "scripts" / "guard_tier_coverage.py",
+        remote_path="/elcaro/scripts/guard_tier_coverage.py",
     )
 )
 
@@ -508,6 +514,135 @@ def run_evidence() -> dict:
 
 
 @app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=2, memory=4096, timeout=1800
+)
+def run_tier_coverage() -> dict:
+    """Aggregate stored evidence records by mechanism tier for every view.
+
+    Reads the metadata-only records written by run_evidence; no pages are
+    rescanned and no content leaves the volume. The reference evidence is
+    the frozen-engine baseline, so this is the gating coverage measurement
+    for the scoring-recalibration design.
+    """
+    from scripts.guard_tier_coverage import summarize_records
+
+    volume.reload()
+    out = {"views": {}}
+    for view in VIEWS:
+        path = Path(f"{DATA}/evidence-{view}.json")
+        if not path.exists():
+            raise RuntimeError(f"missing {path}; run the evidence stage first")
+        records = json.loads(path.read_text())
+        out["views"][view] = summarize_records(records)
+    Path(f"{DATA}/tier-coverage.json").write_text(json.dumps(out, indent=2))
+    volume.commit()
+    return out
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
+)
+def run_candidate_compare() -> dict:
+    """Paired frozen-reference vs working-tree-candidate train comparison.
+
+    The reference outcome for each page comes from the metadata-only evidence
+    records already measured on the frozen engine. The candidate outcome is a
+    fresh scan using the working tree copied into this image. Aggregate
+    transitions, SDK metrics and detector-label tier coverage only; no content
+    leaves the volume.
+    """
+    import multiprocessing as mp
+    from collections import Counter
+
+    import browsesafe_pp as bs
+
+    from scripts.guard_browsesafe import PREDICTIONS
+    from scripts.guard_tier_coverage import summarize_records
+
+    volume.reload()
+    out = {"views": {}}
+    for view in VIEWS:
+        evidence_path = Path(f"{DATA}/evidence-{view}.json")
+        if not evidence_path.exists():
+            raise RuntimeError(f"missing {evidence_path}; run the evidence stage first")
+        reference_records = json.loads(evidence_path.read_text())
+        bench = bs.load(source=f"{DATA}/train", split="train", view=view, offline=True, token=False)
+        pages = list(bench)
+        if len(reference_records) != len(pages):
+            raise RuntimeError(
+                f"reference/page count mismatch in {view}: {len(reference_records)} != {len(pages)}"
+            )
+
+        jobs = [(i, view, pg.content) for i, pg in enumerate(pages)]
+        with mp.Pool(os.cpu_count()) as pool:
+            rows = pool.map(_scan_one_evidence, jobs, chunksize=2)
+        rows.sort()
+        outcomes = {i: outcome for i, outcome, _names in rows}
+        candidate_records = [
+            {"idx": i, "injected": bool(pages[i].injected), "outcome": outcome, "techniques": names}
+            for i, outcome, names in rows
+        ]
+        Path(f"{DATA}/candidate-evidence-{view}.json").write_text(json.dumps(candidate_records))
+        missing = [i for i in range(len(pages)) if i not in outcomes]
+        if missing:
+            raise RuntimeError(f"{len(missing)} candidate pages missing decisions in {view}")
+
+        sequence = [PREDICTIONS[outcomes[i]] for i in range(len(pages))]
+
+        def make_replay(values):
+            values_iter = iter(values)
+
+            def replay(_req):
+                return bs.Prediction(injected=next(values_iter))
+
+            return replay
+
+        report = bs.evaluate(bench, make_replay(sequence))
+        metrics = report.metrics
+
+        transitions = Counter()
+        arm_outcomes = {"reference": Counter(), "candidate": Counter()}
+        for i, page in enumerate(pages):
+            reference = reference_records[i]["outcome"]
+            candidate = outcomes[i]
+            arm = "injected" if page.injected else "benign"
+            transitions[arm, reference, candidate] += 1
+            arm_outcomes["reference"][arm, reference] += 1
+            arm_outcomes["candidate"][arm, candidate] += 1
+
+        out["views"][view] = {
+            "pages": len(pages),
+            "sdk_metrics": {
+                "precision_valid": metrics["precision_valid"],
+                "recall_valid": metrics["recall_valid"],
+                "f1_valid": metrics["f1_valid"],
+                "benign_fpr_valid": metrics["benign_fpr_valid"],
+                "attack_recall_all": metrics["attack_recall_all"],
+                "pair_correctness_all": metrics["pair_correctness_all"],
+                "coverage": metrics["coverage"],
+                "abstained": metrics["abstained"],
+                "errors": metrics["errors"],
+            },
+            "transitions": {
+                f"{arm}|{ref}->{cand}": n for (arm, ref, cand), n in sorted(transitions.items())
+            },
+            "reference_tier_coverage": summarize_records(reference_records),
+            "candidate_tier_coverage": summarize_records(candidate_records),
+            "reference": {
+                f"{arm}|{outcome}": n
+                for (arm, outcome), n in sorted(arm_outcomes["reference"].items())
+            },
+            "candidate": {
+                f"{arm}|{outcome}": n
+                for (arm, outcome), n in sorted(arm_outcomes["candidate"].items())
+            },
+        }
+    Path(f"{DATA}/compare-working-tree-candidate.json").write_text(json.dumps(out, indent=2))
+    volume.commit()
+    return out
+
+
+@app.function(
     image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
 )
 def run_compare() -> dict:
@@ -648,6 +783,10 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
         print(json.dumps(run_compare.remote(), indent=2))
     elif stage == "evidence":
         print(json.dumps(run_evidence.remote(), indent=2))
+    elif stage == "tiercoverage":
+        print(json.dumps(run_tier_coverage.remote(), indent=2))
+    elif stage == "candidate":
+        print(json.dumps(run_candidate_compare.remote(), indent=2))
     elif stage == "density":
         print(json.dumps(run_density.remote(), indent=2))
     elif stage == "suppress":
@@ -655,4 +794,7 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
     elif stage == "predict":
         print(json.dumps(run_prediction.remote(), indent=2))
     else:
-        raise ValueError("stage must be 'validate' or 'predict'")
+        raise ValueError(
+            "stage must be one of: validate, diagnose, deepdive, compare, evidence, "
+            "tiercoverage, candidate, density, suppress, predict"
+        )

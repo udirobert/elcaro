@@ -177,7 +177,7 @@ class ObfuscationDetector(BaseDetector):
             indicators.append(
                 self._make_indicator(
                     technique_name="obfuscation:homoglyph_substitution",
-                    confidence=0.7,
+                    confidence=0.25,
                     matched_text=word,
                     explanation=(
                         f"Word '{word}' contains mixed-script characters "

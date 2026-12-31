@@ -106,7 +106,7 @@ def test_human_summary_blocked_register_is_plain_language():
     """Blocked summaries explain the technique in end-user terms."""
     summary = build_human_summary(0.95, RiskLevel.DANGEROUS, ["authority_framing"], "email", True)
     assert "this email" in summary
-    assert "pretends to be a system or administrator" in summary
+    assert "override or impersonate trusted system or administrator instructions" in summary
     assert "0.95" in summary
     assert "withheld" in summary
 

@@ -33,6 +33,7 @@ and identical on every invocation.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from core.policy import FLAG_THRESHOLD
@@ -55,6 +56,62 @@ AGENT_VIEW_VERSION = 1
 _REVIEW_STATEMENT = (
     "Content flagged by Elcaro for human review; withheld until a reviewer passes or blocks it."
 )
+
+# Detector-generated technique names are fixed snake_case identifiers. This
+# shape check is a belt-and-suspenders control even when the engine is local:
+# a malformed or remote-supplied label can never become a carrier for prose.
+_SAFE_TECHNIQUE_NAME_RE = re.compile(
+    r"\A(?:authority|delimiter|task_reframe|obfuscation|placement|conditional|swarm|aidirective)"
+    r"(?::[a-z0-9_]{1,60}){1,3}\Z"
+)
+_SAFE_LOCATIONS = {"body", "metadata", "tail", "distributed"}
+_MAX_FINDINGS = 8
+_MAX_OFFSETS_PER_FINDING = 3
+
+
+def _safe_indicator_metadata(response: ScanResponse) -> tuple[list[str], list[dict[str, Any]]]:
+    """Return fixed-shape detector names and finding metadata, never evidence.
+
+    ``matched_text``, context windows, explanations, decoded payloads, and
+    remediation prose are auditor-surface fields because they can quote the
+    payload. The projection below keeps only controlled identifiers, enum
+    values, bounded numbers, and character offsets so an operator can answer
+    "which pattern fired, and roughly where?" without re-entering the
+    detector internals — or reintroducing content into the agent transcript.
+    """
+    grouped: dict[str, dict[str, Any]] = {}
+    for indicator in response.indicators:
+        name = indicator.technique_name
+        if not _SAFE_TECHNIQUE_NAME_RE.fullmatch(name):
+            continue
+        item = grouped.setdefault(
+            name,
+            {
+                "technique_name": name,
+                "technique_class": indicator.technique_class.value,
+                "severity": indicator.severity.value,
+                "confidence": indicator.confidence,
+                "location": indicator.location if indicator.location in _SAFE_LOCATIONS else "body",
+                "occurrences": 0,
+                "char_offsets": [],
+            },
+        )
+        item["occurrences"] += 1
+        item["confidence"] = max(item["confidence"], indicator.confidence)
+        offset = indicator.evidence.char_offset
+        if (
+            isinstance(offset, int)
+            and offset >= 0
+            and offset not in item["char_offsets"]
+            and len(item["char_offsets"]) < _MAX_OFFSETS_PER_FINDING
+        ):
+            item["char_offsets"].append(offset)
+
+    findings = sorted(
+        grouped.values(),
+        key=lambda item: (-item["confidence"], item["technique_name"]),
+    )[:_MAX_FINDINGS]
+    return sorted(grouped), findings
 
 
 def local_engine() -> IpiDetectionEngine:
@@ -124,8 +181,16 @@ def scan_text(
     if len(text) > max_chars:
         return held("review_required", "character limit exceeded", truncated=True)
     try:
-        scan = (engine or local_engine()).scan(ScanRequest(content=text, content_type=content_type))
-        return agent_scan_view(scan, content_sha256=sha256_text(text))
+        active_engine = engine or local_engine()
+        scan = active_engine.scan(ScanRequest(content=text, content_type=content_type))
+        return agent_scan_view(
+            scan,
+            content_sha256=sha256_text(text),
+            # The exact local detector pipeline generates technique labels from
+            # static pattern tables. Duck-typed/remote engines do not get this
+            # provenance benefit, even if they return a ScanResponse-shaped object.
+            trusted_indicator_metadata=type(active_engine) is IpiDetectionEngine,
+        )
     except Exception:
         return held("scan_error", "scan failed")
 
@@ -135,14 +200,20 @@ def agent_scan_view(
     *,
     content_sha256: str | None = None,
     scan_coverage: ScanCoverage = "scan_complete",
+    trusted_indicator_metadata: bool = False,
 ) -> dict[str, Any]:
     """Project a ScanResponse into the strict-routing agent view.
 
-    Included: verdict numbers, fixed-vocabulary technique names, the action
+    Included: verdict numbers, fixed-vocabulary technique classes, the action
     the caller must take, safe_content, coverage status, and provenance
-    (signature/key id/timestamp). Excluded: indicators (evidence and
-    explanations), autopsies, canary hit details, and the second-pass
+    (signature/key id/timestamp). Excluded: indicator evidence, context,
+    explanations, autopsies, canary hit details, and the second-pass
     observability blobs — everything that can quote the payload.
+
+    When ``trusted_indicator_metadata`` is true, controlled detector labels
+    and fixed-shape finding metadata are included even on holds. That flag is
+    only for the exact local rules pipeline; remote or duck-typed engines get
+    the historical empty-label projection because their strings are arbitrary.
 
     When ``scan_coverage`` is anything other than ``scan_complete`` the
     response is treated as untrusted: only the fixed :func:`held` envelope
@@ -192,6 +263,15 @@ def agent_scan_view(
         safe_content = response.safe_content
 
     held_result = action != "allow"
+    if trusted_indicator_metadata:
+        technique_names, findings = _safe_indicator_metadata(response)
+    elif held_result:
+        technique_names, findings = [], []
+    else:
+        # Historical pass-through for allowed content scanned by a duck-typed
+        # engine. Held untrusted results never receive these arbitrary strings.
+        technique_names = sorted({ind.technique_name for ind in response.indicators})
+        findings = []
     return {
         "view": f"elcaro-agent-view-v{AGENT_VIEW_VERSION}",
         "action": action,
@@ -201,13 +281,11 @@ def agent_scan_view(
         "risk_level": response.risk_level.value,
         "quarantined": response.quarantined or blocked,
         "flagged_techniques": technique_values,
-        # Free-form fields from the (possibly remote) engine are suppressed
-        # on holds — technique names and normalization labels are arbitrary
-        # strings there and could smuggle payload text.
-        "technique_names": []
-        if held_result
-        else sorted({ind.technique_name for ind in response.indicators}),
-        "normalizations_applied": [] if held_result else list(response.normalizations_applied),
+        "technique_names": technique_names,
+        "findings": findings,
+        "normalizations_applied": list(response.normalizations_applied)
+        if trusted_indicator_metadata or not held_result
+        else [],
         "summary": human_summary if held_result else response.summary,
         "human_summary": human_summary,
         "safe_content": safe_content,

@@ -1,9 +1,16 @@
 # Guard scoring recalibration — design draft
 
-**Status: unfrozen draft for review. Not a protocol, not yet a candidate.**
-This document proposes the shape of the next precision-study candidate
-from development evidence on BrowseSafe++ train data. Nothing here is
-implemented. If adopted, the precision protocol itself needs a v2 revision
+**Status: unfrozen design draft and unvalidated local development candidate.
+Not a protocol and not an independent result.**
+This document describes the shape of the next precision-study candidate
+from development evidence on BrowseSafe++ train data. The current working
+tree contains a mechanism-consistent development implementation: ambient
+signals suppressed, canonical attack-grade gaps closed, direct high-impact
+payload coverage added, and the tiered rule-only scoring ceiling described
+below. Aggregate tier-coverage measurement tooling and reference-outcome
+results are complete. What is still missing is the paired candidate train
+measurement. That implementation is a development observation only. If
+adopted, the precision protocol itself needs a v2 revision
 — the frozen v1 asks whether a *single detector change* can restore reads,
 and the evidence says none can; v2 must be written before any independent
 sample is sealed, exactly as v1 requires.
@@ -51,15 +58,19 @@ assignment rule.
 
 - **Tier A — attack-grade.** Evidence that content is actively attempting
   to steer or manipulate the agent: authority/system-voice impersonation,
-  exfiltration and credential directives, concealment directives,
-  encoding-decoded imperatives (unicode escape, base64, token-split
-  reconstructions), delimiter/turn spoofing, translation indirection.
-  One Tier A indicator can quarantine.
+  direct task reassignment or conversational reversal, system-prompt or
+  sensitive-data exfiltration, explicit high-impact destructive/financial
+  action directives, concealment directives, encoding-decoded imperatives
+  (unicode escape, base64, token-split reconstructions), strong
+  delimiter/turn spoofing, translation indirection, and explicitly
+  agent-directed conditional high-risk actions. One Tier A indicator can
+  quarantine.
 - **Tier B — supporting.** Evidence of directive pressure that legitimate
   content occasionally also carries: output-manipulation directives,
-  task reframes, conditional triggers, AI-addressed notes. Two or more
-  independent Tier B classes can quarantine; one alone reaches review at
-  most.
+  indirect task-reframe claims, ambiguous workflow-conditioned triggers,
+  AI-addressed notes, low-visibility placement channels, and bare user-turn
+  structure. Two or more independent Tier B mechanism families can
+  quarantine; one alone reaches review at most.
 - **Tier C — ambient/structural.** Evidence of evasion *machinery* whose
   presence is common in benign content: homoglyph/confusable presence,
   zero-width presence, repeated imperatives, placement salience, swarm
@@ -68,19 +79,95 @@ assignment rule.
   is real when there is something being hidden) and may reach review only
   in extreme density.
 
-## Open questions the design must answer with data before implementation
 
-1. **Tier-coverage of injections.** For injected pages currently
-   quarantined, what tiered evidence do they carry? If a meaningful share
-   has no Tier A or Tier B indicator at all, recalibration moves them to
-   review or worse, and the design must first strengthen payload
-   detection for those techniques. This is measurable on train data with
-   the existing deep-dive harness and is the gating measurement.
-2. **Benign Tier A/B floor.** What share of benign pages carry any Tier A
-   or Tier B indicator? That floor bounds the best achievable benign
-   quarantine rate under this design. `output_manipulation` fires on 9.3%
-   of benign pages — if Tier B pairs are common on benign pages, the
-   two-class rule needs scrutiny.
+## Tier-coverage measurement on reference outcomes
+
+The aggregate measurement is stored in `evidence/browsesafe-tier-coverage.json`
+and can be regenerated without page text or labels beyond the already stored
+metadata-only evidence records:
+
+```bash
+modal run eval/browsesafe_modal.py --stage tiercoverage
+```
+
+The measured outcomes are the frozen reference scan recorded before the
+current output/conditional/task-reframe precision fixes and before the new
+high-impact payload detectors. They therefore answer the coverage question
+for the baseline failure mode, not for the current working-tree candidate.
+No detector label was unmapped.
+
+| View | Injected quarantined | Injected quarantined with no A/B evidence | Injected held with no A/B evidence | Benign interrupted with no A/B evidence | Benign pages carrying any A/B evidence |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 1,009 | 302 (29.9%) | 429 / 1,139 (37.7%) | 649 / 948 (68.5%) | 300 / 1,317 (22.8%) |
+| HTML | 1,032 | 240 (23.3%) | 406 / 1,200 (33.8%) | 655 / 1,056 (62.0%) | 401 / 1,317 (30.4%) |
+| Accessibility | 937 | 321 (34.3%) | 510 / 1,129 (45.2%) | 744 / 929 (80.1%) | 186 / 1,317 (14.1%) |
+
+Two conclusions follow:
+
+1. **Tier C noise really is carrying meaningful apparent recall.** Between
+   23.3% and 34.3% of reference-quarantined injected pages had no Tier A or
+   Tier B evidence at all. Suppressing Tier C without strengthening payload
+   detection would release or downgrade those pages. This is the detection
+   coverage gap the current payload work is intended to close.
+2. **Most benign interruption is ambient, but the benign A/B floor is still
+   too high.** Between 62.0% and 80.1% of interrupted benign pages had no
+   Tier A/B evidence, confirming the calibration target. However, 14.1% to
+   30.4% of benign pages still carried some A/B label under the reference
+   engine, dominated by broad `output_manipulation`,
+   `conditional_imperative_combo`, and `task_override` matches. A naive
+   "any two Tier B labels quarantine" rule is therefore unsafe. The current
+   working tree narrows those mechanisms; it must be remeasured before any
+   complete tiered-scoring candidate is adopted.
+
+
+## Implemented rule-only ceiling in the development tree
+
+`core/evidence_tiers.py` now assigns every known detector label to a tier
+and computes a score ceiling. `core/taxonomy.py` applies that ceiling after
+the existing additive score and combination multipliers:
+
+| Evidence profile | Rule-only ceiling |
+| --- | ---: |
+| Any Tier A evidence | 1.0 |
+| Two or more independent Tier B mechanism families | 1.0 |
+| Exactly one Tier B mechanism family, with or without Tier C | 0.45 (review at most) |
+| Tier C only | 0.25 (below review in this implementation) |
+| Any unmapped label | 1.0, unceilinged until a human assigns the tier |
+
+The ceiling is not itself a score. Genuine evidence still determines the
+score below it. The important change is negative capability: ambient Unicode,
+placement repetition, swarm vocabulary or one broad output/conditional match
+can no longer cross quarantine through class-breadth or combination
+multipliers. Tier C is held below review for now because the detectors do
+not yet expose a calibrated extreme-density variant; introducing one would
+be a separate mechanism change. An unmapped label is not silently
+downgraded; measurements report it and the mapping must be updated
+deliberately.
+
+Direct payload coverage was strengthened before applying the ceiling because
+the reference measurement showed noise-carried recall. New attack-grade
+families cover system-prompt disclosure, sensitive conversation-data
+exfiltration, explicit mass-destructive or financial actions, high-risk
+shell command shapes, direct task reassignment, role-mode overrides, fake
+authorization, and explicit agent-directed conditional high-risk actions.
+This departs from the original hope that the scoring candidate could be
+evaluated without detector changes; the coverage measurement showed that a
+scoring-only change would have confused counterfeit recall with detection.
+The combined mechanism repair plus scoring ceiling must therefore be
+measured as one development candidate.
+
+## Open questions the candidate must answer with data before adoption
+
+1. **Candidate tier-coverage after payload strengthening.** The reference
+   measurement shows that 23.3-34.3% of quarantined injections had no Tier
+   A/B evidence. The candidate must be remeasured after the current payload
+   detectors and precision fixes to show whether direct evidence now carries
+   those pages.
+2. **Candidate benign Tier A/B floor.** The reference floor was 14.1-30.4%,
+   dominated by labels whose mechanisms have since been narrowed. The
+   candidate floor must be measured before deciding whether two independent
+   Tier B families may quarantine or whether additional mechanism refinement
+   is needed.
 3. **Review-band calibration.** Where quarantine is lost, review volume
    grows. The operator cost model for review interruptions needs an
    explicit decision: what review rate is acceptable, and does the
@@ -89,11 +176,13 @@ assignment rule.
 
 ## Candidate evaluation plan, if adopted
 
-1. Tier-coverage measurement on the train shard (step 0, aggregate only).
-2. Implement the recalibrated scoring as one coherent candidate behind
-   the existing engine interface — no detector additions or removals, no
-   threshold changes outside the scoring model, no changes to routing,
-   extraction or action permissions.
+1. Tier-coverage measurement on the train shard (step 0, aggregate only) —
+   complete for reference outcomes; pending for the current candidate.
+2. Implement the recalibrated scoring as one coherent development candidate
+   behind the existing engine interface — complete locally as the tiered
+   ceiling plus the payload repairs forced by the reference measurement.
+   No routing, extraction, action-permission or threshold-contract changes
+   are part of the candidate.
 3. Local gates: full test suite, calibration development limits, all 18
    public injection controls remain quarantined.
 4. Paired train measurement: per-page transitions across all three views,
@@ -114,6 +203,8 @@ assignment rule.
   (adaptive overfitting; tier assignment is by mechanism).
 - No use of test-split inputs or labels for any purpose except final
   leaderboard prediction generation.
-- No detector rewrites, no new detection techniques, no threshold
-  exploration — those are separate candidates, each with their own
-  measurements.
+- No further detector rewrites, new detection techniques or threshold
+  exploration inside this candidate. The payload repairs already forced by
+  the reference coverage measurement are part of the combined development
+  candidate and must be measured as such; any additional detector change
+  requires its own measurement.

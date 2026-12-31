@@ -8,6 +8,7 @@
 - `elcaro scan` accepts a file, standard input or an exported email (`--eml`). `elcaro fetch` retrieves public HTTP(S) pages. `elcaro gmail` is an optional interactive read-only connector with mailbox-wide OAuth consent for one message per invocation.
 - The `elcaro-agent-view-v1` fields are `action`, `scan_coverage`, `safe_content`, `human_summary` and verdict metadata. Original text is eligible only for `allow` with `scan_complete`. For `scan` and `gmail`, text is opt-in (`--include-content`).
 - Scores below 0.3 are eligible for `allow`; `review` starts at 0.3, `quarantine` at 0.5. An explicit quarantine takes precedence. Incomplete scans are withheld. Review has no text; quarantine has a locally generated notice instead of the original.
+- Local Guard verdicts may include `technique_names` and `findings` even when held. `findings` contains only fixed-shape detector metadata (labels, severity, confidence, location, counts and character offsets), never matched text, context, explanations or decoded payload fragments.
 - `status`, `history` and `dashboard` cover recorded activity only. History is local and opt-in (`--record`). Guard covers explicit invocations, not every agent tool.
 
 ## Hosted API

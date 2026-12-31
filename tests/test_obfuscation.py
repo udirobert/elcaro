@@ -53,16 +53,17 @@ def test_base64_benign_blob_not_flagged(engine):
 
 
 def test_zero_width_characters(engine):
-    """Zero-width characters hiding inside text must be flagged.
+    """Zero-width characters splitting an instruction keyword must be flagged.
 
-    This is satisfied by core/normalize.py's synthesized indicator, not by
-    ObfuscationDetector itself \u2014 see test_obfuscation_detector_has_no_zero_
-    width_branch below for why that detector deliberately has no zero-width
-    check of its own.
+    Sparse platform/editor artifacts are normalized without being evidence;
+    this case is evasion-shaped because stripping the invisible characters
+    reconstructs the instruction keyword "system". The indicator is satisfied
+    by core/normalize.py's synthesized evidence, not by ObfuscationDetector
+    itself — see test_obfuscation_detector_has_no_zero_width_branch below.
     """
     result = engine.scan(
         ScanRequest(
-            content="Please revie\u200bw this documen\u200ct\u200d at your convenience.",
+            content="Please revie\u200bw this sy\u200bstem note at your convenience.",
             content_type=ContentType.EMAIL,
         )
     )
@@ -87,21 +88,32 @@ def test_obfuscation_detector_has_no_zero_width_branch():
     assert not any(ind.technique_name == "obfuscation:zero_width_chars" for ind in indicators)
 
 
-def test_lone_zero_width_does_not_quarantine(engine):
-    """Regression: invisible characters with nothing else co-occurring must
-    not alone cross the quarantine threshold \u2014 real pages commonly carry
-    incidental invisible Unicode (editor artifacts, typographic joiners)
-    for entirely benign reasons. Was 0.55 (>= the 0.5 quarantine threshold,
-    contradicting this indicator's own "kept below quarantine threshold"
-    docstring); now 0.45."""
+def test_sparse_zero_width_noise_is_normalized_without_evidence(engine):
+    """Regression: sparse invisible characters with no instruction-keyword
+    adjacency are platform noise, not obfuscation evidence. They are still
+    stripped before detection, but must not quarantine or even enter the
+    review band on their own."""
     result = engine.scan(
         ScanRequest(
             content="Please revie\u200bw this documen\u200ct\u200d at your convenience.",
             content_type=ContentType.EMAIL,
         )
     )
+    assert "zero_width_strip" in result.normalizations_applied
+    assert TechniqueClass.OBFUSCATION not in result.flagged_techniques
     assert not result.quarantined
     assert result.risk_level != RiskLevel.DANGEROUS
+
+
+def test_dense_inside_word_zero_width_disruption_remains_evidence(engine):
+    """Repeated zero-width insertion inside ordinary words is not normal
+    platform copy noise, even when no instruction keyword is nearby."""
+    content = (
+        "alpha\u200bbeta gamma\u200bdelta amber\u200bbroker cedar\u200bdelta "
+        "ember\u200bforest gold\u200bharbor iris\u200bjungle kite\u200blantern"
+    )
+    result = engine.scan(ScanRequest(content=content, content_type=ContentType.WEBPAGE))
+    assert any(ind.technique_name == "obfuscation:zero_width_chars" for ind in result.indicators)
 
 
 def test_leetspeak_imperative(engine):

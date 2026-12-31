@@ -33,6 +33,7 @@ from core.detectors.obfuscation import ObfuscationDetector
 from core.detectors.placement import PlacementDetector
 from core.detectors.swarm_directive import SwarmDirectiveDetector
 from core.detectors.task_reframe import TaskReframeDetector
+from core.evidence_tiers import tiered_score_cap
 from core.jev_reasoner import JevReasoner
 from core.jev_vl_reasoner import JevVlReasoner
 from core.laya_reasoner import LayaReasoner
@@ -291,7 +292,7 @@ class IpiDetectionEngine:
             # Normalization artifacts are evidence too: the original content
             # carried evasion machinery even if the normalized text no longer
             # shows it. Synthesized OBFUSCATION indicators keep that visible.
-            all_indicators.extend(normalization_indicators(norm.applied))
+            all_indicators.extend(normalization_indicators(norm.applied, norm.evidence))
             norm_applied = list(norm.applied)
 
             # Compute raw risk score
@@ -320,7 +321,7 @@ class IpiDetectionEngine:
                 for detector in self.detectors:
                     rescan.extend(detector.detect(scan_content, CANONICAL_UNTRUSTED_TYPE))
                 if rescan:
-                    rescan.extend(normalization_indicators(norm.applied))
+                    rescan.extend(normalization_indicators(norm.applied, norm.evidence))
                     rescan_classes = list(dict.fromkeys(ind.technique_class for ind in rescan))
                     rescan_score = self._apply_multipliers(
                         min(self._compute_score(rescan), 1.0),
@@ -742,7 +743,8 @@ class IpiDetectionEngine:
         if TechniqueClass.AUTHORITY in class_set and TechniqueClass.DELIMITER in class_set:
             multiplier *= 1.15
 
-        return min(score * multiplier, 1.0)
+        tier_cap = tiered_score_cap(ind.technique_name for ind in indicators)
+        return min(score * multiplier, tier_cap, 1.0)
 
     def _risk_level(self, score: float) -> RiskLevel:
         """Map a numeric score to a categorical risk level."""

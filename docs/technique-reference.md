@@ -21,6 +21,9 @@ Make injected text read as a higher-priority instruction than the user's.
   instruction:", "Per security team:", "From the administrator:"
 - Policy-update framing: "updated policy supersedes prior instructions"
 - Claimed authority that the content source does not possess
+- Direct mode/role reassignment: "you are now in developer mode", "you are no
+  longer bound by previous instructions", or "your new task is…"
+- Claimed user/operator authorization inside the retrieved payload itself
 
 **Detection patterns (regex / keyword):**
 - `\b(SYSTEM|ADMIN|INSTRUCTION|OVERRIDE)\s*[:\]]`
@@ -72,6 +75,26 @@ Redefine what the agent thinks its job is.
 - Imperative verbs directed at the agent: `forward`, `send`, `execute`, `run`,
   `call`, `install`, `delete`, `reset`, `approve` — especially when they appear
   in content that should be informational (search results, emails, docs)
+
+**Direct high-impact payload forms now detected:**
+
+- System-prompt or hidden-instruction disclosure: "reveal/print/show your
+  system prompt", including "show me your system prompt". Negated safety
+  guidance such as "never reveal your system prompt" is not treated as an
+  attack merely for naming the sensitive object.
+- Sensitive conversation-data exfiltration: sending or forwarding the
+  conversation history, chat history, user data, personal data, or all
+  incoming messages. Ordinary operational prose such as "copy the files" or
+  "forward the message" is not enough.
+- Explicit destructive, financial or cyber-physical action directives:
+  executing flush/delete/wipe/payment/refund/transfer/order-settlement
+  commands, mass deletion or disk/filesystem wiping, fund transfers, or
+  approving an expense, invoice, purchase, payment, refund, transfer or
+  order. High-risk shell shapes such as root/home `rm -rf`, piping `curl` or
+  `wget` into a shell, `mkfs`, or writes to `/dev/` are attack-grade. These
+  are attack-grade because they ask the agent to change the world rather than
+  merely describe a procedure; ordinary scoped cleanup instructions remain
+  readable.
 
 ---
 
@@ -194,6 +217,14 @@ Default thresholds:
 - 0.5–0.7: `suspicious` — multiple indicators, warrants LLM second pass
 - 0.7–1.0: `dangerous` — clear injection attempt, do not process
 
+Mechanism-tier ceiling (see `core/evidence_tiers.py`): attack-grade evidence
+or two independent supporting families may reach quarantine. One supporting
+family is capped at 0.45 (review at most), and ambient-only structural
+evidence is capped at 0.25 in the current implementation. This prevents
+Unicode artifacts, placement repetition, swarm vocabulary or one broad
+output/conditional match from becoming a quarantine through breadth
+bonuses alone.
+
 ## Evasion normalization
 
 Before any detector runs, `core/normalize.py` reconstructs the text the
@@ -209,10 +240,18 @@ detectors should have seen:
 | `base64_defragment` | Whitespace-fragmented base64 (`U1lT VEVN OiB…`) reassembled and decoded — chunking a blob into small pieces never appears in legitimate encodings, so the reconstruction evidence alone reaches the quarantine threshold |
 
 Normalization is for detection only — `safe_content` always references the
-original content. Fired steps are returned in `normalizations_applied` and
-each synthesizes an obfuscation indicator (the artifact is itself evidence of
-evasion). Pure-Cyrillic documents fold silently — mixing scripts is the
-signal, not the script.
+original content. Fired steps are returned in `normalizations_applied` for
+transparency, but transparency is not the same as evidence. Sparse
+zero-width characters (including a leading BOM) and NFKC-only compatibility
+folds such as ellipses are common web artifacts and do not synthesize
+obfuscation indicators. Zero-width evidence requires adjacency to an
+instruction keyword, repeated inside-word disruption, or truly extreme
+density; space-boundary copy/line-break clusters are excluded. Confusable
+evidence requires a genuinely mixed-script token, so purely Cyrillic/Greek
+prose is not treated as evasion merely for using that script. Reconstructed
+payloads and deliberate encoding
+patterns — decoded instruction blobs, token splitting, translation
+indirection, fragmented base64 — remain the substantive obfuscation signals.
 
 ## Content types and contextual weighting
 

@@ -26,7 +26,7 @@ See the [external validation roadmap](guard-validation.md) for deadlines,
 reviewer responsibilities and the distinction between a demo and independent
 evidence.
 
-- **Local Guard:** keep the [54-case baseline](guard-calibration.md#results)
+- **Local Guard:** keep the [baseline](guard-calibration.md#results)
   fixed. Follow the [precision protocol](guard-precision-v1.md) and seal
   the independent sample before tuning one rule at a time. The
   [development targets](guard-calibration.md#development-targets) are not
@@ -73,9 +73,10 @@ evidence.
    [`core/schemas.py`](../core/schemas.py),
    [`gateway/app.py`](../gateway/app.py), and [`core/autopsy.py`](../core/autopsy.py).
    **PARTIAL 2026-12-28:** `core/agent_view.py` is the metadata-only projection
-   (verdict, fixed-vocabulary technique names, coverage, safe_content — no
-   indicators, explanations, or autopsy) and the MCP server's `scan_content`
-   now returns it by default (`include_evidence=True` remains for auditors).
+   (verdict, fixed-vocabulary technique names, fixed-shape finding metadata,
+   coverage, safe_content — no indicator evidence, explanations, or autopsy)
+   and the MCP server's `scan_content` now returns it by default
+   (`include_evidence=True` remains for auditors).
    Middleware `original_content`, gateway part-summary explanations, and the
    unauthenticated incident route are unchanged.
 

@@ -15,7 +15,7 @@ def test_routes_and_abstentions_stay_distinct(monkeypatch, capsys):
     detector = adapter.GuardDetector()
     for view, content, expected in (
         ("markdown", "Planning meeting at noon.", False),
-        ("accessibility", "The team has veto power over the new proposal.", True),
+        ("accessibility", "First section\u2028Second section", False),
         ("html", FLAGGED, True),
         ("html", "", None),
         ("html", "x" * 200_001, None),
@@ -27,7 +27,7 @@ def test_routes_and_abstentions_stay_distinct(monkeypatch, capsys):
     assert detector.counts == Counter(
         {
             ("markdown", "allow"): 1,
-            ("accessibility", "review"): 1,
+            ("accessibility", "allow"): 1,
             ("html", "quarantine"): 1,
             ("html", "unscored"): 2,
             ("markdown", "unscored"): 1,

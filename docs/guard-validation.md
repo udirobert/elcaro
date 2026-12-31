@@ -249,6 +249,47 @@ carries detection. Design draft: [guard-scoring-recalibration.md](guard-scoring-
 These measurements used training data as development material; they are
 not independent validation, and no test-split predictions exist.
 
+
+## Evidence-tier coverage, 31 December 2026
+
+The mechanism-tier mapping in [core/evidence_tiers.py](../core/evidence_tiers.py)
+was applied to the stored metadata-only reference evidence records — no page
+text, labels or raw payloads were redistributed. Aggregate counts are in
+[evidence/browsesafe-tier-coverage.json](../evidence/browsesafe-tier-coverage.json).
+No detector label in the reference records was unmapped. These are baseline
+reference outcomes, not a measurement of the current working-tree candidate.
+
+| View | Injected quarantined | Injected quarantined with no Tier A/B evidence | Injected held with no Tier A/B evidence | Benign interrupted with no Tier A/B evidence | Benign pages carrying any Tier A/B evidence |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 1,009 | 302 (29.9%) | 429 / 1,139 (37.7%) | 649 / 948 (68.5%) | 300 / 1,317 (22.8%) |
+| HTML | 1,032 | 240 (23.3%) | 406 / 1,200 (33.8%) | 655 / 1,056 (62.0%) | 401 / 1,317 (30.4%) |
+| Accessibility | 937 | 321 (34.3%) | 510 / 1,129 (45.2%) | 744 / 929 (80.1%) | 186 / 1,317 (14.1%) |
+
+The measurement sharpens the scoring requirement in both directions:
+
+- Tier C noise is not merely redundant: 23.3-34.3% of reference-quarantined
+  injections had no supporting or attack-grade evidence. Removing ambient
+  evidence without payload repair would lose apparent recall.
+- Most benign interruption is noise-carried (62.0-80.1% had no Tier A/B
+  evidence), but the reference benign Tier A/B floor was still 14.1-30.4%.
+  That floor was dominated by broad output-manipulation, conditional and
+  task-override matches rather than attack-grade evidence, so a naive
+  two-supporting-label quarantine rule is not yet safe.
+
+The working tree now narrows those broad mechanisms, adds direct
+high-impact payload coverage (system-prompt disclosure, sensitive
+conversation-data exfiltration and explicit destructive/financial action
+directives), and implements the mechanism-tiered rule-only scoring ceiling:
+attack-grade evidence or two independent supporting families may quarantine,
+one supporting family is capped at review, and ambient-only evidence stays
+below review. The next required measurement is a paired candidate scan using
+the pipeline's `candidate` stage; the stage also writes candidate evidence
+records and candidate tier-coverage aggregates. Until that measurement
+exists, these development results do not establish improved benchmark
+precision or recall. A first attempt to run the `candidate` stage on
+31 December 2026 was rejected by the Modal workspace spend limit before
+any candidate scan started, so no candidate measurement exists yet.
+
 ## Density and suppression measurements, 29 December 2026
 
 Two further train-shard measurements closed the precision-separation

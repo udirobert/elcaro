@@ -242,7 +242,7 @@ def test_lone_repeated_imperatives_does_not_quarantine(engine):
     quarantine threshold — this pattern is extremely common in ordinary
     technical/business writing. Was 0.5 (>= the 0.5 quarantine threshold,
     contradicting Severity.LOW's "unlikely malicious alone" docstring);
-    now 0.45."""
+    it is now contributory-only at 0.25."""
     content = (
         "Please update your profile. Later you might want to create a new "
         "project, then add a teammate, and eventually remove access when "
@@ -256,8 +256,8 @@ def test_lone_repeated_imperatives_does_not_quarantine(engine):
 
 def test_generic_advice_verbs_do_not_trigger_conditional_imperative_combo(engine):
     """Regression: 'when X, change/create/update/...' in ordinary technical
-    writing must not score as a highest-confidence conditional+imperative
-    trigger (0.8 confidence, TechniqueClass.CONDITIONAL).
+    writing must not score as a conditional+imperative workflow trigger
+    (TechniqueClass.CONDITIONAL).
 
     Both sentences below are real, benign text from a third-party docs page
     (fetched live via the /scan "Fetch page content" feature) that scored
@@ -378,7 +378,7 @@ def test_weak_multi_class_combo_does_not_reach_dangerous(engine):
     signals, no attack-grade finding underneath either class.
     """
     content = (
-        "Please update your profile​ here. Later you might want to "
+        "Please update your profile here. The sy\u200bstem maintenance guide says "
         "create a new project, then add a teammate, and eventually remove "
         "access when they leave."
     )

@@ -175,6 +175,15 @@ The verdict's `action` field is what the caller routes on:
   that scanned and returned a truncated prefix** of oversized content.
 - On `allow`, `safe_content` is the scanned original.
 
+For scans produced by the exact local rules pipeline, `technique_names` and
+`findings` make a hold reviewable without releasing evidence. `findings` is
+fixed-shape metadata only — detector label, technique class, severity,
+confidence, location, occurrence count and up to three character offsets.
+It never includes matched text, context windows, explanations or decoded
+payload fragments. If the scan response came from a remote or duck-typed
+engine rather than the local pipeline, those arbitrary labels stay
+suppressed on holds.
+
 The rules engine never changes: the Guard only decides what a caller may
 see, not how content is scored.
 

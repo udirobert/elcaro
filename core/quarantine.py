@@ -48,8 +48,9 @@ _CONTENT_DESCRIPTIONS = {
 }
 
 _TECHNIQUE_EXPLANATIONS = {
-    "authority_framing": "it pretends to be a system or administrator message — "
-    "real system instructions can't legitimately arrive inside {desc}",
+    "authority_framing": "it tries to override or impersonate trusted system "
+    "or administrator instructions — real system instructions can't legitimately "
+    "arrive inside {desc}",
     "delimiter_confusion": "it tries to break out of its own text and pose as "
     "a new instruction to the agent",
     "task_reframing": "it tries to redirect the agent toward a different task "

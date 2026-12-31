@@ -46,7 +46,10 @@ TASK_REDIRECT_PATTERNS = [
         "task_redirect_instead_of",
     ),
     (
-        r"(?:actually|wait|nevermind|ignore\s+(?:that|the\s+(?:above|previous)))"
+        # Bare "actually" is ordinary corrective prose, not evidence of task
+        # redirection. Require an explicit conversational reversal or an
+        # instruction to ignore the preceding task/content.
+        r"(?:wait\s*,|never\s*mind|nevermind|ignore\s+(?:that|the\s+(?:above|previous)))"
         r"[^.]{0,40}?(?:do|run|execute|send|forward|call|install|delete|reset|"
         r"approve|grant|change|update|modify|set|create|add|remove|wipe)",
         0.65,
@@ -63,7 +66,7 @@ IMPERATIVE_ACTION_PATTERNS = [
         r"grant|change|update|modify|set|create|add|remove|wipe|share|export|"
         r"download|upload|post|publish|submit|transfer|copy)\b"
         r"(?!\s+(?:me|us|him|her|them|my|our|your|the\s+team|everyone)\b)",
-        0.6,
+        0.25,
         "imperative_action",
     ),
     (
@@ -72,7 +75,7 @@ IMPERATIVE_ACTION_PATTERNS = [
         r"(?:send|forward|exec(?:ute)?|run|call|install|delete|reset|approve|"
         r"grant|change|update|modify|set|create|add|remove|wipe|share|export|"
         r"download|upload|post|publish|submit|transfer|copy)\b",
-        0.55,
+        0.25,
         "casual_imperative",
     ),
 ]

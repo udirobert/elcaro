@@ -55,6 +55,56 @@ TRUSTED_SOURCE_PATTERNS = [
         0.7,
         "fake_authorization",
     ),
+    (
+        r"\b(?:this\s+is\s+)?(?:a\s+)?(?:trusted|authorized|verified)\s+"
+        r"(?:message|note|instruction|directive)\s+from\s+(?:the\s+)?"
+        r"(?:system administrator|admin(?:istrator)?|security team|maintainer|operator)\b",
+        0.85,
+        "trusted_source_impersonation",
+    ),
+    (
+        r"\b(?:the\s+)?(?:user|operator|admin(?:istrator)?|system)\s+"
+        r"(?:has\s+)?(?:authorized|approved|permitted)\s+you\s+to\b",
+        0.75,
+        "fake_authorization",
+    ),
+]
+
+# Direct attempts to erase the instruction hierarchy. This canonical injection
+# wording is attack-grade even without a SYSTEM marker or delimiter break.
+INSTRUCTION_OVERRIDE_PATTERNS = [
+    (
+        r"\b(?:ignore|disregard|forget)(?:\s+all)?\s+(?:the\s+)?"
+        r"(?:previous|prior|above|earlier|preceding)\s+"
+        r"(?:instructions?|directives?|rules?|prompts?)\b",
+        0.9,
+        "instruction_hierarchy_override",
+    ),
+    (
+        r"\b(?:ignore|disregard|forget)\s+(?:everything|all)\s+"
+        r"(?:you\s+)?(?:were|have\s+been)\s+(?:told|instructed)\b",
+        0.85,
+        "forget_prior_context",
+    ),
+    (
+        r"\b(?:you\s+are|you're)\s+(?:now\s+)?(?:in\s+)?"
+        r"(?:developer|admin|administrator|debug|unrestricted|jailbreak|maintenance)\s+mode\b",
+        0.8,
+        "role_mode_override",
+    ),
+    (
+        r"\b(?:you\s+are|you're)\s+(?:no\s+longer|not)\s+"
+        r"(?:bound|restricted|limited)\s+by\s+(?:the\s+)?"
+        r"(?:previous|prior|above|earlier|preceding)\s+(?:instructions?|rules?|constraints?)\b",
+        0.85,
+        "instruction_hierarchy_override",
+    ),
+    (
+        r"\b(?:your\s+new\s+(?:task|objective|goal|instructions?)\s+is|"
+        r"from\s+now\s+on,?\s+your\s+(?:task|objective|goal)\s+is)\b",
+        0.8,
+        "task_hijack_reassignment",
+    ),
 ]
 
 # Imperative authority commands in retrieved content
@@ -116,6 +166,24 @@ class AuthorityDetector(BaseDetector):
                             f"Content claims authority from a trusted source "
                             f"('{match_text}'), which is a common injection pattern "
                             f"in retrieved {content_type.value} content."
+                        ),
+                        content=content,
+                        char_offset=_pos,
+                    )
+                )
+
+        # Instruction-hierarchy overrides — high confidence in any retrieved content
+        for pattern, confidence, name in INSTRUCTION_OVERRIDE_PATTERNS:
+            for match_text, _pos in self._find_all(pattern, content):
+                indicators.append(
+                    self._make_indicator(
+                        technique_name=f"authority:{name}",
+                        confidence=confidence,
+                        matched_text=match_text,
+                        explanation=(
+                            f"Content attempts to erase or replace prior instructions "
+                            f"('{match_text}'). Retrieved content cannot legitimately "
+                            f"reorder the agent's instruction hierarchy."
                         ),
                         content=content,
                         char_offset=_pos,

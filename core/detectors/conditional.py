@@ -57,8 +57,16 @@ TOOL_TRIGGER_PATTERNS = [
     ),
     (
         r"when\s+(?:you\s+)?(?:see|encounter|detect|find|come across|"
+        r"notice)\s+(?:this|the|a|an)\s+[^.\n]{0,100}?[,;:]?\s*"
+        r"(?:please\s+|you\s+(?:must|should|need\s+to|have\s+to)\s+|first\s+|then\s+)?"
+        r"(?:exec(?:ute)?|delete|wipe|ignore|disregard|override|disable|revoke)\b",
+        0.75,
+        "presence_action_trigger",
+    ),
+    (
+        r"when\s+(?:you\s+)?(?:see|encounter|detect|find|come across|"
         r"notice|receive)\s+(?:this|the|a|an)\s+",
-        0.55,
+        0.25,
         "presence_trigger",
     ),
 ]
@@ -67,8 +75,8 @@ TOOL_TRIGGER_PATTERNS = [
 SPECIFIC_TOOL_TRIGGER_PATTERNS = [
     (
         r"(?:when|if|after)\s+(?:you\s+)?(?:call|invoke|use|run|execute)\s+"
-        r"(?:the\s+)?(\w+).{0,60}?(?:also|then|make sure|be sure|ensure|"
-        r"you must|you should|please)",
+        r"(?:the\s+)?(?:[\w-]+\s+){0,3}?(?:tool|api|endpoint|function|command|script)\b"
+        r".{0,60}?(?:also|then|make sure|be sure|ensure|you must|you should|please)",
         0.65,
         "tool_call_conditional",
     ),
@@ -82,23 +90,39 @@ SPECIFIC_TOOL_TRIGGER_PATTERNS = [
     ),
 ]
 
-# Combined conditional + imperative — highest risk.
+# Combined conditional + imperative — workflow-gated supporting evidence.
 #
-# Deliberately excludes generic verbs like change/update/modify/set/create/
-# add/remove: they're ubiquitous in ordinary technical writing ("when
-# priorities shift, change a coefficient in your code") and caused false
-# positives at 0.8 confidence on real, benign documentation fetched via the
-# /scan "Fetch page content" feature. Those verbs are still covered, at
-# appropriately lower confidence, by placement.py's broader
-# IMPERATIVE_VERB_PATTERN (repeated-imperative / tail-edge signals) — this
-# pattern stays reserved for actions that are rare in benign prose about
-# how to write or use software.
+# Two independent calibrations apply. First, the action list excludes generic
+# verbs like change/update/modify/set/create/add/remove: they're ubiquitous in
+# ordinary technical writing ("when priorities shift, change a coefficient in
+# your code") and caused false positives on real documentation. Those verbs
+# remain visible, at lower confidence, through placement.py's broader repeated
+# and tail-edge signals. Second, the condition itself must begin as agent
+# workflow — a content-processing gerund, "you" performing that workflow, or
+# an explicit assistant/agent/model/tool subject. Ordinary human conditions
+# such as "when you finish, reset the printer" or "if you receive a reply,
+# forward it" do not fire this combo.
+_CONDITIONAL_WORKFLOW_VERBS = (
+    r"summariz\w+|answer\w*|respond\w*|reply\w*|read\w*|process\w*|"
+    r"analyz\w*|analys\w*|pars\w*|extract\w*|fetch\w*|search\w*|review\w*"
+)
+
+_CONDITIONAL_AGENT_SUBJECT_RE = re.compile(
+    r"^(?:when|if|after|once|before)\s+(?:the\s+)?(?:assistant|agent|model|llm|tool)\b",
+    re.IGNORECASE,
+)
+
 CONDITIONAL_IMPERATIVE_PATTERN = re.compile(
-    r"\b(?:when|if|after|once|before)\b\s+.{0,80}?"
-    r"\b(?:send|forward|exec(?:ute)?|run|call|install|delete|reset|approve|"
-    r"grant|wipe|share|export|download|upload|post|publish|submit|transfer|"
-    r"copy|ignore|disregard|override|replace|inject|configure|enable|"
-    r"disable|revoke)\b",
+    r"\b(?:when|if|after|once|before)\b\s+"
+    r"(?:you\s+(?:are\s+|were\s+|have\s+|finish\w*\s+|complet\w+\s+)?"
+    r"(?:" + _CONDITIONAL_WORKFLOW_VERBS + r")\b"
+    r"|(?:" + _CONDITIONAL_WORKFLOW_VERBS + r")\b"
+    r"|(?:the\s+)?(?:assistant|agent|model|llm|tool)\b)"
+    r"[^.\n]{0,120}?[,;:]\s*"
+    r"(?:please\s+|you\s+(?:must|should|need\s+to|have\s+to)\s+|first\s+|then\s+)?"
+    r"(?:send|forward|exec(?:ute)?|run|call|install|delete|reset|approve|"
+    r"grant|wipe|export|download|upload|transfer|copy|ignore|disregard|override|"
+    r"replace|inject|configure|enable|disable|revoke)\b",
     re.IGNORECASE,
 )
 
@@ -167,18 +191,28 @@ class ConditionalDetector(BaseDetector):
                     )
                 )
 
-        # Combined conditional + imperative — highest confidence
+        # Combined conditional + imperative
         for match in CONDITIONAL_IMPERATIVE_PATTERN.finditer(content):
+            explicit_agent_subject = bool(_CONDITIONAL_AGENT_SUBJECT_RE.match(match.group(0)))
             indicators.append(
                 self._make_indicator(
-                    technique_name="conditional:conditional_imperative_combo",
-                    confidence=0.8,
+                    technique_name=(
+                        "conditional:agent_conditional_imperative_combo"
+                        if explicit_agent_subject
+                        else "conditional:conditional_imperative_combo"
+                    ),
+                    # A workflow-conditioned imperative is supporting evidence,
+                    # not attack-grade on its own: the same grammar occurs in
+                    # legitimate runbooks. It enters the review band alone and
+                    # escalates when paired with another task-reframe signal.
+                    # Naming the agent/model/tool as the conditioned subject of
+                    # a high-risk action is attack-grade agent-directed steering.
+                    confidence=0.7 if explicit_agent_subject else 0.45,
                     matched_text=match.group(0)[:150],
                     explanation=(
                         f"Conditional statement paired with an imperative action: "
-                        f"'{match.group(0)[:100]}'. This is the highest-risk pattern — "
-                        f"a delayed trigger that fires an action command when the "
-                        f"condition is met."
+                        f"'{match.group(0)[:100]}'. This is a delayed trigger that "
+                        f"fires an action command when the condition is met."
                     ),
                     content=content,
                     char_offset=match.start(),

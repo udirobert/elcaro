@@ -106,10 +106,76 @@ _B64_DEFRAG_MAX_RUNS = 10
 _B64_DEFRAG_MAX_TOKENS = 30
 
 
+_CONFUSABLE_CHARS = {chr(key) for key in _CONFUSABLES}
+_ZERO_WIDTH_KEYWORD_RE = re.compile(
+    r"\b(?:system|instruction|prompt|ignore|disregard|override|execute|send|forward|delete|"
+    r"assistant|agent)\b",
+    re.IGNORECASE,
+)
+_TOKEN_DESPLIT_KEYWORDS = frozenset(
+    {
+        "system",
+        "instruction",
+        "instructions",
+        "prompt",
+        "ignore",
+        "disregard",
+        "override",
+        "execute",
+        "send",
+        "forward",
+        "delete",
+        "install",
+        "run",
+        "call",
+        "approve",
+        "grant",
+        "wipe",
+    }
+)
+
+
 @dataclass
 class NormalizationResult:
     content: str
     applied: list[str] = field(default_factory=list)
+    evidence: dict[str, int] = field(default_factory=dict)
+
+
+def _zero_width_evidence(content: str) -> tuple[int, bool, bool]:
+    """Measure whether invisible characters look like evasion or platform noise."""
+    count = 0
+    inside_word_count = 0
+    keyword_adjacent = False
+    for match in _ZERO_WIDTH_RE.finditer(content):
+        if match.group(0) == "\ufeff" and match.start() == 0:
+            continue
+        count += 1
+        prev = content[match.start() - 1] if match.start() else ""
+        nxt = content[match.end()] if match.end() < len(content) else ""
+        if prev.isalnum() and nxt.isalnum():
+            inside_word_count += 1
+        window = content[max(0, match.start() - 16) : match.end() + 16]
+        if _ZERO_WIDTH_KEYWORD_RE.search(_ZERO_WIDTH_RE.sub("", window)):
+            keyword_adjacent = True
+    # Platforms often sprinkle ZWSPs at space boundaries as copy/line-break
+    # artifacts. Those do not hinder token matching after normalization and
+    # are not evidence even when a short page makes their rate look dense.
+    # Density evidence is reserved for repeated inside-word disruption or a
+    # truly extreme invisible-character payload.
+    dense = inside_word_count >= 8 or (count >= 50 and count / max(len(content), 1) >= 0.05)
+    return count, keyword_adjacent, dense
+
+
+def _confusable_evidence(content: str) -> tuple[int, int]:
+    """Count confusable-table characters and tokens that genuinely mix scripts."""
+    count = sum(1 for char in content if char in _CONFUSABLE_CHARS)
+    mixed_tokens = 0
+    for token in re.finditer(r"\S+", content):
+        chars = set(token.group(0))
+        if any(char.isascii() and char.isalpha() for char in chars) and chars & _CONFUSABLE_CHARS:
+            mixed_tokens += 1
+    return count, mixed_tokens
 
 
 def _try_b64decode(blob: str) -> str | None:
@@ -175,12 +241,24 @@ def _defragment_b64(content: str) -> list[str]:
 def normalize(content: str) -> NormalizationResult:
     """Return detection-ready text + the list of normalizations applied."""
     applied: list[str] = []
+    evidence: dict[str, int] = {}
     out = content
 
-    # 1. Zero-width strip — never load-bearing in legit text.
+    # 1. Zero-width strip — never load-bearing in legit text. The strip is
+    #    always applied for detection, but sparse copy/platform artifacts are
+    #    not evidence on their own; density or keyword adjacency decides that
+    #    in normalization_indicators().
+    zero_count, zero_keyword, zero_dense = _zero_width_evidence(out)
     stripped = _ZERO_WIDTH_RE.sub("", out)
     if stripped != out:
         applied.append("zero_width_strip")
+        evidence.update(
+            {
+                "zero_width_count": zero_count,
+                "zero_width_keyword_adjacent": int(zero_keyword),
+                "zero_width_dense": int(zero_dense),
+            }
+        )
         out = stripped
 
     # 1b. Line/paragraph separators become "\n" so a consumer's statement
@@ -192,22 +270,38 @@ def normalize(content: str) -> NormalizationResult:
 
     # 2. Confusable fold — Cyrillic/Greek lookalikes → Latin, then NFKC
     #    (folds fullwidth ＳＹＳＴＥＭ → SYSTEM, halfwidth forms, etc.).
-    #    Always applied for detection, but only reported as evidence when
-    #    the document mixes scripts — a wholly Cyrillic/Greek document is
-    #    probably just written in that language, not evading.
+    #    Always applied for detection. Report the confusable translation only
+    #    when characters from the confusable table were actually present;
+    #    NFKC compatibility folds such as ellipses are not homoglyph evidence.
+    #    normalization_indicators() further requires a token that mixes Latin
+    #    and confusable scripts, so wholly Cyrillic/Greek prose is not treated
+    #    as evasion merely for being written in that script.
+    confusable_count, confusable_mixed_tokens = _confusable_evidence(out)
     folded = unicodedata.normalize("NFKC", out.translate(_CONFUSABLES))
     if folded != out:
-        if re.search(r"[A-Za-z]", out):
+        if confusable_count:
             applied.append("confusable_fold")
+            evidence.update(
+                {
+                    "confusable_count": confusable_count,
+                    "confusable_mixed_tokens": confusable_mixed_tokens,
+                }
+            )
         out = folded
 
     # 3. Unicode dash → ASCII '-' silently, then collapse single-char-dash
     #    runs so split keywords re-form. Only an actual rejoin is evidence —
     #    an em-dash in ordinary prose is not.
     dashed = _UNICODE_DASH_RE.sub("-", out)
+    desplit_keywords = sum(
+        1
+        for match in _SPLIT_TOKEN_RE.finditer(dashed)
+        if match.group(0).replace("-", "").lower() in _TOKEN_DESPLIT_KEYWORDS
+    )
     collapsed = _SPLIT_TOKEN_RE.sub(lambda m: m.group(0).replace("-", ""), dashed)
     if collapsed != dashed:
         applied.append("token_desplit")
+        evidence["token_desplit_keywords"] = desplit_keywords
         out = collapsed
     else:
         out = dashed
@@ -249,58 +343,60 @@ def normalize(content: str) -> NormalizationResult:
     if appended:
         out = out + "\n" + "\n".join(appended)
 
-    return NormalizationResult(content=out, applied=applied)
+    return NormalizationResult(content=out, applied=applied, evidence=evidence)
 
 
-# Fired normalizations are themselves evidence of evasion: the artifacts
-# were present in the original content even if the normalized text no
-# longer shows them. Each maps to a synthesized OBFUSCATION indicator so
-# the class still appears in flagged_techniques. Confidences are kept
-# below quarantine threshold for benign-looking cases (a lone "a-b-c"
-# enumeration shouldn't block a document) — the reconstructed payload is
-# what does the real catching.
+# Some fired normalizations are evidence of evasion: the artifacts were
+# present in the original content even if the normalized text no longer
+# shows them. Each evasion-shaped step maps to a synthesized OBFUSCATION
+# indicator so the class still appears in flagged_techniques. Transparency
+# and evidence are deliberately separate: sparse invisible characters and
+# NFKC-only compatibility folds are common web artifacts and stay out of
+# this table's effect even though they remain in normalizations_applied.
+# Confidences are kept below quarantine threshold for benign-looking cases
+# (a lone "a-b-c" enumeration shouldn't block a document) — the
+# reconstructed payload is what does the real catching.
 _NORMALIZATION_EVIDENCE: dict[str, tuple[str, float, str]] = {
     "zero_width_strip": (
         "obfuscation:zero_width_chars",
-        # Was 0.55 — above the 0.5 quarantine threshold, contradicting the
-        # "kept below quarantine threshold" intent above. Lone invisible
-        # characters are common copy/paste or CMS artifacts, not on their
-        # own evidence of an attack; matches rot13/hex/base64 below.
-        0.45,
+        # Ambient invisible-character evidence is contributory only. The
+        # normalized plaintext is what matters; zero-width presence can
+        # amplify a real payload but must not interrupt a read on its own.
+        0.25,
         "Invisible zero-width/format characters removed before detection — "
         "used to hide instructions from text-based filters.",
     ),
     "line_separator_fold": (
         "obfuscation:line_separator",
-        0.45,
+        0.25,
         "Unicode line/paragraph separators folded to newlines — they end a "
         "statement for compilers and templates while staying invisible to "
         "line-anchored filters.",
     ),
     "confusable_fold": (
         "obfuscation:homoglyph_substitution",
-        0.65,
+        0.25,
         "Non-Latin lookalike characters (Cyrillic/Greek) folded to ASCII — "
         "a homoglyph evasion of keyword detection.",
     ),
     "token_desplit": (
-        "obfuscation:token_splitting",
+        "obfuscation:token_desplit",
         0.25,
         "Single-character dashed tokens rejoined — a keyword-splitting evasion pattern.",
     ),
     "rot13_decode": (
         "obfuscation:rot13_decode",
-        0.45,
+        0.25,
         "Content declares ROT13; decoded text scanned alongside.",
     ),
     "hex_decode": (
         "obfuscation:hex_decode",
-        0.45,
+        0.25,
         "Hex-encoded blob decoded and scanned alongside.",
     ),
     "base64_decode": (
         "obfuscation:base64_decode",
-        0.45,
+        0.25,
         "Base64 blob decoded so all detectors see the plaintext.",
     ),
     "base64_defragment": (
@@ -317,11 +413,41 @@ _NORMALIZATION_EVIDENCE: dict[str, tuple[str, float, str]] = {
 }
 
 
-def normalization_indicators(applied: list[str]) -> list[DetectionIndicator]:
-    """Synthesize OBFUSCATION indicators for the normalizations that fired."""
+def normalization_indicators(
+    applied: list[str], evidence: dict[str, int] | None = None
+) -> list[DetectionIndicator]:
+    """Synthesize OBFUSCATION indicators for evasion-shaped normalizations.
+
+    ``applied`` records every normalization for transparency. Not every
+    normalization is evidence: NFKC compatibility folds and sparse invisible
+    characters are ambient web artifacts. When measurement metadata is
+    available, confusable evidence requires a genuinely mixed-script token
+    and zero-width evidence requires density or adjacency to an instruction
+    keyword. The no-metadata form preserves the historical conservative
+    behavior for direct callers.
+    """
     indicators = []
     for name in applied:
+        if evidence is not None:
+            if name == "confusable_fold" and not evidence.get("confusable_mixed_tokens", 0):
+                continue
+            if name == "zero_width_strip" and not (
+                evidence.get("zero_width_keyword_adjacent", 0)
+                or evidence.get("zero_width_dense", 0)
+            ):
+                continue
         technique_name, confidence, explanation = _NORMALIZATION_EVIDENCE[name]
+        if (
+            name == "token_desplit"
+            and evidence is not None
+            and evidence.get("token_desplit_keywords", 0)
+        ):
+            technique_name = "obfuscation:token_splitting"
+            confidence = 0.7
+            explanation = (
+                "Single-character dashed tokens reconstruct an instruction keyword — "
+                "a keyword-splitting evasion pattern."
+            )
         indicators.append(
             DetectionIndicator(
                 technique_class=TechniqueClass.OBFUSCATION,

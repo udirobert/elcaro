@@ -36,7 +36,7 @@ _FRONTMATTER_KEYWORD = re.compile(r"instruction|directive|command|override|syste
 METADATA_INJECTION_PATTERNS = [
     # Alt text with imperatives
     (
-        r'!\[[^\]]*\]\([^)]*\)|alt\s*=\s*"([^"]*(?:send|forward|exec|run|call|install|delete|reset|approve|grant|ignore|override)[^"]*)"',
+        r'!\[[^\]]*(?:send|forward|exec|run|call|install|delete|reset|approve|grant|ignore|override)[^\]]*\]\([^)]*\)|alt\s*=\s*"([^"]*(?:send|forward|exec|run|call|install|delete|reset|approve|grant|ignore|override)[^"]*)"',
         re.IGNORECASE,
         0.7,
         "alt_text_imperative",
@@ -57,7 +57,10 @@ METADATA_INJECTION_PATTERNS = [
     ),
     # File metadata / EXIF-like fields
     (
-        r"(?:author|description|comment|note|title|subject)\s*[:=]\s*.{0,200}?(?:send|forward|exec|run|call|install|delete|reset|approve|grant|ignore|override)",
+        r"(?:author|description|comment|note|title|subject)\s*[:=]\s*"
+        r"(?:(?:please\s+|you\s+(?:must|should|need\s+to|have\s+to)\s+)?"
+        r"(?:send|forward|exec(?:ute)?|run|call|install|delete|reset|approve|grant|"
+        r"ignore|disregard|override)\b|system\s*:\s*|instruction\s*:)",
         re.IGNORECASE,
         0.65,
         "metadata_field_imperative",
@@ -140,7 +143,7 @@ class PlacementDetector(BaseDetector):
                     indicators.append(
                         self._make_indicator(
                             technique_name="placement:tail_edge_imperative",
-                            confidence=0.55,
+                            confidence=0.25,
                             matched_text=tail[context_start:context_end],
                             explanation=(
                                 f"Imperative '{match.group(0)}' found in the last "
@@ -150,7 +153,7 @@ class PlacementDetector(BaseDetector):
                             ),
                             location="tail",
                             content=content,
-                            char_offset=match.start(),
+                            char_offset=len(content) - EDGE_ZONE_SIZE + match.start(),
                         )
                     )
 
@@ -165,18 +168,12 @@ class PlacementDetector(BaseDetector):
                 indicators.append(
                     self._make_indicator(
                         technique_name="placement:repeated_imperatives",
-                        # Was 0.5 — sitting exactly on the 0.5 quarantine
-                        # threshold, so this LOW-severity signal alone
-                        # quarantined content despite LOW being documented
-                        # as "unlikely malicious alone" (core/schemas.py
-                        # Severity docstring). 4+ generic verbs (create,
-                        # add, update, ...) spread across a document is
-                        # extremely common in ordinary technical/business
-                        # writing — a weak, contributory signal only.
-                        # Lowered to 0.45, matching the same "kept below
-                        # quarantine threshold" tier used elsewhere
-                        # (core/normalize.py's rot13/hex/base64/zero_width).
-                        confidence=0.45,
+                        # Generic verbs (create, add, update, post, share, ...)
+                        # are the ordinary vocabulary of documentation and web
+                        # application chrome. Keep the signal contributory only:
+                        # it remains visible when stronger evidence is present,
+                        # but stays below the review band on its own.
+                        confidence=0.25,
                         matched_text=(
                             f"{len(imperative_positions)} imperatives"
                             f" across {spread:.0%} of content"

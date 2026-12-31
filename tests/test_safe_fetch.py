@@ -7,6 +7,7 @@ literals or the injected allow_private fixture path — no real lookups.
 
 from __future__ import annotations
 
+import re
 import socket
 from pathlib import Path
 
@@ -138,7 +139,24 @@ def test_documentation_does_not_exempt_instructions(agent_reference, control, in
     assert "QUARANTINED BY ELCARO" in result["safe_content"]
     assert control not in str(result)
     assert "indicators" not in result
-    assert result["technique_names"] == []
+    assert result["technique_names"]
+    assert all(
+        re.fullmatch(r"[a-z0-9_]+(?::[a-z0-9_]+){1,3}", name) for name in result["technique_names"]
+    )
+    assert result["findings"]
+    assert all(
+        set(finding)
+        == {
+            "technique_name",
+            "technique_class",
+            "severity",
+            "confidence",
+            "location",
+            "occurrences",
+            "char_offsets",
+        }
+        for finding in result["findings"]
+    )
 
 
 def test_no_indicators_or_evidence_in_output():
