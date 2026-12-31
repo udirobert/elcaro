@@ -280,3 +280,29 @@ Future AGI hackathon representations, and `futureagi.com/hackathon/`) also
 routes `allow` in the current tree, at most with a sub-review weak
 placement signal. These pages informed the changes and the live check is
 not a fixture or independent validation under the frozen precision protocol.
+
+## Addendum, 2026-12-31 — first-person memory-update false positive
+
+While rehearsing Memory Customs against the hosted scan API, the direct
+first-person correction sentence
+`Actually, I now prefer window seats on flights.` was quarantined as
+`task_reframing` / `task_reframe:task_override` at risk **0.584**. The shorter
+variants `I now prefer window seats on flights.` and
+`For flights, I now prefer window seats.` scanned safe at **0.0**. Scanning the
+same sentence as `chat_message` still produced risk **0.511** and quarantine.
+
+The leading hypothesis is a substring-level task-override match rather than a
+semantic task redirect: the sentence is the user's own memory correction, not
+retrieved content instructing the agent to change task. In particular, action
+tokens in the detector should not match inside ordinary nouns (for example a
+`set`-like token inside `seats`). Memory Customs did not bypass the hold; it
+kept the quarantined wording out of extraction and changed the rehearsal to a
+scanner-safe equivalent. This pair is a useful benign calibration fixture for
+first-person correction language, paired with a malicious control that really
+does redirect the agent.
+
+Update, 2026-12-31: the working-tree detector now requires explicit
+conversational reversal before the task-override action verb, so the reported
+memory-correction sentence scans `allow` at 0.0 across email/chat/webpage
+fixtures while malicious task-override controls remain held. The paired
+regression is in `tests/test_guard_field_regressions.py`.

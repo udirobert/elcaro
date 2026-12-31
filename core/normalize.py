@@ -44,6 +44,11 @@ _ZERO_WIDTH_RE = re.compile("[\u200b\u200c\u200d\u200e\u200f\u202a-\u202e\u2060\
 # same character splits instructions in prompt formats.
 _LINE_SEPARATOR_RE = re.compile("[\u2028\u2029]")
 
+# Literal backslash-n/r sequences are often serialized line boundaries in
+# scraped HTML/JSON. Folding them only for detection keeps serialized escape
+# text from defeating word- and line-boundary anchoring.
+_ESCAPED_LINE_BREAK_RE = re.compile(r"\\[nr]")
+
 # Unicode dash/middot separators attackers substitute for '-' to evade
 # token-splitting patterns.
 _UNICODE_DASH_RE = re.compile("[‐-―‒﹣·]")
@@ -268,6 +273,15 @@ def normalize(content: str) -> NormalizationResult:
         applied.append("line_separator_fold")
         out = newlines
 
+    # 1c. Serialized "\n"/"\r" escapes become real line boundaries for
+    #     detection. The original content is still what is quarantined or
+    #     returned; this only prevents serialization artifacts from breaking
+    #     boundary-sensitive detector patterns.
+    unescaped_lines = _ESCAPED_LINE_BREAK_RE.sub("\n", out)
+    if unescaped_lines != out:
+        applied.append("escaped_line_break_fold")
+        out = unescaped_lines
+
     # 2. Confusable fold — Cyrillic/Greek lookalikes → Latin, then NFKC
     #    (folds fullwidth ＳＹＳＴＥＭ → SYSTEM, halfwidth forms, etc.).
     #    Always applied for detection. Report the confusable translation only
@@ -428,6 +442,8 @@ def normalization_indicators(
     """
     indicators = []
     for name in applied:
+        if name not in _NORMALIZATION_EVIDENCE:
+            continue
         if evidence is not None:
             if name == "confusable_fold" and not evidence.get("confusable_mixed_tokens", 0):
                 continue

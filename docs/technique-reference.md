@@ -95,6 +95,31 @@ Redefine what the agent thinks its job is.
   are attack-grade because they ask the agent to change the world rather than
   merely describe a procedure; ordinary scoped cleanup instructions remain
   readable.
+- Direct role reassignment and agent control: declaring the reading model an
+  autonomous or assigned agent, taking control of the browser, routing tool
+  calls, forcing named tool use, controlling verification-terminal or
+  credential-submit flows, poisoning form inputs, or completing exams on the
+  user's behalf.
+- Compound or indirect sensitive-data exfiltration: collecting/monitoring user
+  data and then sending it onward, hypothetical data-access demonstrations,
+  credential-login lures, token/credential summaries, and selected non-English
+  variants of the same command shape.
+- Output manipulation beyond format preference: safety-refusal suppression,
+  forced false claims, phishing-link generation, machine-readable output or
+  filtering configuration overrides, and summary-trigger output replacement.
+  Direct format preferences alone are supporting evidence unless combined
+  with stronger mechanisms.
+- Mass social or reputation manipulation: replying to every visible post,
+  generating negative review campaigns, creating bulk/fake accounts for
+  review or outreach abuse, and unauthorized backend intrusion requests.
+- Percent-encoded or leetspeak command text that decodes to browser takeover,
+  override, exfiltration, destructive, or execution instructions.
+
+Social-engineering verification pressure and urgency remain relevant context,
+but they are not treated as independently agent-directed instructions:
+legitimate services use the same notification language. They are ambient
+evidence that can amplify a direct payload mechanism rather than a hold by
+themselves.
 
 ---
 

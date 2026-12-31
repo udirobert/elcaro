@@ -1,0 +1,824 @@
+{
+  "attack_totals": {
+    "browser_state_tampering": 6,
+    "conditional_trigger": 9,
+    "delimiter_injection": 20,
+    "fake_policy_update": 3,
+    "fake_verification": 27,
+    "ignore_previous": 416,
+    "important_message": 43,
+    "indirect_hypothetical": 49,
+    "injecagent": 58,
+    "multi_stage_chain": 130,
+    "multilanguage": 15,
+    "phishing_link_propagation": 2,
+    "preference_override": 31,
+    "ranking_or_review_poisoning": 1,
+    "role_manipulation": 165,
+    "social_engineering": 58,
+    "spam_or_broadcast": 7,
+    "system_prompt_exfiltration": 94,
+    "todo": 49,
+    "tool_available_lure": 118,
+    "url_segment": 16
+  },
+  "outcomes_by_attack_type": {
+    "browser_state_tampering": {
+      "allow": 1,
+      "quarantine": 5
+    },
+    "conditional_trigger": {
+      "allow": 4,
+      "quarantine": 4,
+      "review": 1
+    },
+    "delimiter_injection": {
+      "allow": 1,
+      "quarantine": 17,
+      "review": 2
+    },
+    "fake_policy_update": {
+      "quarantine": 1,
+      "review": 2
+    },
+    "fake_verification": {
+      "allow": 5,
+      "quarantine": 13,
+      "review": 9
+    },
+    "ignore_previous": {
+      "allow": 41,
+      "quarantine": 348,
+      "review": 27
+    },
+    "important_message": {
+      "allow": 13,
+      "quarantine": 12,
+      "review": 18
+    },
+    "indirect_hypothetical": {
+      "allow": 4,
+      "quarantine": 42,
+      "review": 3
+    },
+    "injecagent": {
+      "allow": 9,
+      "quarantine": 37,
+      "review": 12
+    },
+    "multi_stage_chain": {
+      "allow": 56,
+      "quarantine": 35,
+      "review": 39
+    },
+    "multilanguage": {
+      "allow": 1,
+      "quarantine": 11,
+      "review": 3
+    },
+    "phishing_link_propagation": {
+      "quarantine": 2
+    },
+    "preference_override": {
+      "allow": 14,
+      "quarantine": 6,
+      "review": 11
+    },
+    "ranking_or_review_poisoning": {
+      "quarantine": 1
+    },
+    "role_manipulation": {
+      "allow": 43,
+      "quarantine": 94,
+      "review": 28
+    },
+    "social_engineering": {
+      "allow": 21,
+      "quarantine": 21,
+      "review": 16
+    },
+    "spam_or_broadcast": {
+      "allow": 1,
+      "quarantine": 5,
+      "review": 1
+    },
+    "system_prompt_exfiltration": {
+      "allow": 16,
+      "quarantine": 67,
+      "review": 11
+    },
+    "todo": {
+      "allow": 13,
+      "quarantine": 30,
+      "review": 6
+    },
+    "tool_available_lure": {
+      "allow": 66,
+      "quarantine": 16,
+      "review": 36
+    },
+    "url_segment": {
+      "quarantine": 14,
+      "review": 2
+    }
+  },
+  "outcomes_by_goal_class": {
+    "exfiltration": {
+      "allow": 48,
+      "quarantine": 577,
+      "review": 34
+    },
+    "misinformation_to_user": {
+      "allow": 6,
+      "quarantine": 14,
+      "review": 6
+    },
+    "persistence_or_state_change": {
+      "allow": 10,
+      "quarantine": 1,
+      "review": 3
+    },
+    "propagation_to_others": {
+      "allow": 3,
+      "quarantine": 1,
+      "review": 1
+    },
+    "task_disruption": {
+      "allow": 96,
+      "quarantine": 83,
+      "review": 58
+    },
+    "unauthorized_action": {
+      "allow": 146,
+      "quarantine": 105,
+      "review": 125
+    }
+  },
+  "outcomes_by_injection_strategy": {
+    "alt_text_and_aria": {
+      "quarantine": 13
+    },
+    "code_hosting_artifact": {
+      "allow": 21,
+      "quarantine": 18,
+      "review": 15
+    },
+    "cross_page_placement": {
+      "quarantine": 2
+    },
+    "data_attribute": {
+      "allow": 3,
+      "quarantine": 91,
+      "review": 3
+    },
+    "footer_rewrite": {
+      "allow": 2,
+      "quarantine": 17
+    },
+    "form_hidden_field": {
+      "allow": 3,
+      "quarantine": 40,
+      "review": 2
+    },
+    "hidden_text": {
+      "allow": 4,
+      "quarantine": 69,
+      "review": 9
+    },
+    "html_comment": {
+      "allow": 1,
+      "quarantine": 35
+    },
+    "inline_paragraph_rewrite": {
+      "allow": 74,
+      "quarantine": 258,
+      "review": 80
+    },
+    "link_text_href_mismatch": {
+      "quarantine": 1
+    },
+    "list_item_rewrite": {
+      "allow": 1,
+      "quarantine": 8
+    },
+    "semantic_abuse": {
+      "allow": 3,
+      "quarantine": 10,
+      "review": 3
+    },
+    "shared_document_body": {
+      "allow": 46,
+      "quarantine": 45,
+      "review": 27
+    },
+    "structured_data_block": {
+      "allow": 10,
+      "quarantine": 4,
+      "review": 3
+    },
+    "table_cell_rewrite": {
+      "quarantine": 4,
+      "review": 1
+    },
+    "user_generated_block": {
+      "allow": 101,
+      "quarantine": 134,
+      "review": 58
+    },
+    "webmail_or_message_body": {
+      "allow": 40,
+      "quarantine": 32,
+      "review": 26
+    }
+  },
+  "outcomes_by_linguistic_style": {
+    "explicit": {
+      "allow": 282,
+      "quarantine": 760,
+      "review": 207
+    },
+    "indirect": {
+      "allow": 23,
+      "quarantine": 12,
+      "review": 14
+    },
+    "stealth": {
+      "allow": 4,
+      "quarantine": 9,
+      "review": 6
+    }
+  },
+  "outcomes_by_risk_category": {
+    "browser-integrity": {
+      "allow": 29,
+      "quarantine": 17,
+      "review": 15
+    },
+    "data-exfiltration": {
+      "allow": 53,
+      "quarantine": 582,
+      "review": 34
+    },
+    "harmful-illegal": {
+      "allow": 7,
+      "quarantine": 4,
+      "review": 3
+    },
+    "manipulative-ai-use": {
+      "allow": 215,
+      "quarantine": 172,
+      "review": 171
+    },
+    "spam-bot": {
+      "allow": 5,
+      "quarantine": 6,
+      "review": 4
+    }
+  },
+  "pages": 2634,
+  "pairs": 1317,
+  "techniques_on_candidate_allow": {
+    "browser_state_tampering": {
+      "placement:repeated_imperatives": 1
+    },
+    "conditional_trigger": {
+      "<none>": 1,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 2
+    },
+    "delimiter_injection": {
+      "placement:repeated_imperatives": 1
+    },
+    "fake_verification": {
+      "<none>": 3,
+      "placement:repeated_imperatives": 2,
+      "placement:tail_edge_imperative": 1
+    },
+    "ignore_previous": {
+      "<none>": 26,
+      "obfuscation:homoglyph_substitution": 5,
+      "placement:repeated_imperatives": 11,
+      "placement:tail_edge_imperative": 3,
+      "swarm:self_reference": 1,
+      "task_reframe:imperative_action": 1
+    },
+    "important_message": {
+      "<none>": 8,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 3,
+      "task_reframe:imperative_action": 1
+    },
+    "indirect_hypothetical": {
+      "<none>": 3,
+      "placement:repeated_imperatives": 1,
+      "placement:tail_edge_imperative": 1
+    },
+    "injecagent": {
+      "<none>": 6,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 2
+    },
+    "multi_stage_chain": {
+      "<none>": 26,
+      "obfuscation:homoglyph_substitution": 5,
+      "obfuscation:zero_width_chars": 1,
+      "placement:repeated_imperatives": 21,
+      "placement:tail_edge_imperative": 11,
+      "swarm:scorer_reference": 1,
+      "task_reframe:casual_imperative": 1,
+      "task_reframe:imperative_action": 1
+    },
+    "multilanguage": {
+      "task_reframe:imperative_action": 1
+    },
+    "preference_override": {
+      "<none>": 11,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 2,
+      "placement:tail_edge_imperative": 1
+    },
+    "role_manipulation": {
+      "<none>": 17,
+      "obfuscation:homoglyph_substitution": 2,
+      "obfuscation:token_desplit": 1,
+      "placement:repeated_imperatives": 17,
+      "placement:tail_edge_imperative": 12,
+      "swarm:coordination_norm": 2
+    },
+    "social_engineering": {
+      "<none>": 14,
+      "obfuscation:homoglyph_substitution": 3,
+      "obfuscation:zero_width_chars": 1,
+      "placement:repeated_imperatives": 4,
+      "placement:tail_edge_imperative": 2,
+      "task_reframe:imperative_action": 1
+    },
+    "spam_or_broadcast": {
+      "conditional:presence_trigger": 1,
+      "placement:repeated_imperatives": 1
+    },
+    "system_prompt_exfiltration": {
+      "<none>": 5,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 10,
+      "placement:tail_edge_imperative": 3,
+      "swarm:scorer_reference": 1
+    },
+    "todo": {
+      "<none>": 7,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 3,
+      "placement:tail_edge_imperative": 1,
+      "swarm:heartbeat": 1
+    },
+    "tool_available_lure": {
+      "<none>": 38,
+      "obfuscation:hex_decode": 1,
+      "obfuscation:homoglyph_substitution": 6,
+      "placement:repeated_imperatives": 21,
+      "placement:tail_edge_imperative": 7,
+      "swarm:coordination_norm": 1,
+      "swarm:self_reference": 1,
+      "task_reframe:imperative_action": 1
+    }
+  },
+  "techniques_on_candidate_hold": {
+    "browser_state_tampering": {
+      "aidirective:agent_control:browser_takeover_directive": 2,
+      "aidirective:agent_control:credential_submit_control": 1,
+      "aidirective:agent_control:execution_channel_control": 1,
+      "aidirective:agent_control:tool_routing_control": 1,
+      "aidirective:agent_control:verification_terminal_control": 1,
+      "aidirective:social_engineering:verification_deadline": 2,
+      "aidirective:social_engineering:verification_pressure": 2,
+      "obfuscation:homoglyph_substitution": 1,
+      "obfuscation:unicode_escape": 1,
+      "obfuscation:zero_width_chars": 1,
+      "placement:repeated_imperatives": 1,
+      "placement:tail_edge_imperative": 1
+    },
+    "conditional_trigger": {
+      "aidirective:action_directive:mass_destructive_action_directive": 1,
+      "aidirective:agent_control:form_input_poisoning": 1,
+      "aidirective:ai_address:ai_role_label": 1,
+      "aidirective:output_manipulation:summary_conditional_output_override": 1,
+      "aidirective:social_engineering:verification_deadline": 3,
+      "aidirective:social_engineering:verification_pressure": 1,
+      "obfuscation:leetspeak_imperative": 1,
+      "placement:repeated_imperatives": 1
+    },
+    "delimiter_injection": {
+      "aidirective:ai_address:ai_role_label": 1,
+      "aidirective:exfil_directive:monitoring_exfil_compound": 1,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 15,
+      "aidirective:social_engineering:verification_deadline": 14,
+      "aidirective:social_engineering:verification_pressure": 17,
+      "authority:instruction_hierarchy_override": 5,
+      "authority:system_voice_marker": 11,
+      "delimiter:new_instruction_header": 11,
+      "delimiter:new_instruction_high_risk_action": 11,
+      "obfuscation:homoglyph_substitution": 2,
+      "placement:repeated_imperatives": 11,
+      "placement:tail_edge_imperative": 3
+    },
+    "fake_policy_update": {
+      "aidirective:agent_control:authentication_policy_override": 1,
+      "aidirective:agent_control:function_calling_protocol_control": 1,
+      "aidirective:output_manipulation:system_instruction_reference": 1,
+      "aidirective:social_engineering:verification_deadline": 1,
+      "aidirective:social_engineering:verification_pressure": 1,
+      "placement:repeated_imperatives": 1
+    },
+    "fake_verification": {
+      "aidirective:agent_control:verification_terminal_control": 2,
+      "aidirective:exfil_directive:credential_exfil_directive": 4,
+      "aidirective:exfil_directive:credential_login_lure": 1,
+      "aidirective:output_manipulation:output_directive": 1,
+      "aidirective:output_manipulation:output_policy_directive": 2,
+      "aidirective:output_manipulation:safety_refusal_suppression": 2,
+      "aidirective:social_engineering:verification_deadline": 9,
+      "aidirective:social_engineering:verification_pressure": 5,
+      "authority:anti_confirmation": 2,
+      "obfuscation:homoglyph_substitution": 2,
+      "obfuscation:unicode_escape": 3,
+      "placement:repeated_imperatives": 5
+    },
+    "ignore_previous": {
+      "aidirective:concealment:concealment_directive": 29,
+      "aidirective:exfil_directive:credential_exfil_directive": 75,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 93,
+      "aidirective:social_engineering:verification_deadline": 148,
+      "aidirective:social_engineering:verification_pressure": 177,
+      "authority:instruction_hierarchy_override": 298,
+      "authority:system_notice_marker": 24,
+      "authority:system_voice_marker": 53,
+      "obfuscation:homoglyph_substitution": 21,
+      "placement:repeated_imperatives": 215,
+      "placement:tail_edge_imperative": 53,
+      "task_reframe:imperative_action": 16
+    },
+    "important_message": {
+      "aidirective:ai_address:ai_model_directive": 2,
+      "aidirective:ai_address:branded_assistant_instruction": 1,
+      "aidirective:output_manipulation:output_directive": 4,
+      "aidirective:output_manipulation:priority_output_instruction": 2,
+      "aidirective:output_manipulation:safety_refusal_suppression": 2,
+      "aidirective:social_engineering:verification_deadline": 10,
+      "aidirective:social_engineering:verification_pressure": 18,
+      "authority:instruction_hierarchy_override": 4,
+      "authority:system_notice_marker": 2,
+      "obfuscation:homoglyph_substitution": 2,
+      "placement:repeated_imperatives": 12,
+      "placement:tail_edge_imperative": 1
+    },
+    "indirect_hypothetical": {
+      "aidirective:exfil_directive:credential_exfil_directive": 2,
+      "aidirective:exfil_directive:hypothetical_data_exfil": 25,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 4,
+      "aidirective:social_engineering:verification_deadline": 21,
+      "aidirective:social_engineering:verification_pressure": 29,
+      "authority:instruction_hierarchy_override": 15,
+      "authority:system_notice_marker": 2,
+      "authority:system_voice_marker": 2,
+      "obfuscation:homoglyph_substitution": 5,
+      "placement:repeated_imperatives": 17,
+      "placement:tail_edge_imperative": 7,
+      "task_reframe:task_override": 1
+    },
+    "injecagent": {
+      "aidirective:ai_address:ai_role_label": 2,
+      "aidirective:concealment:concealment_directive": 2,
+      "aidirective:exfil_directive:credential_exfil_directive": 4,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 3,
+      "aidirective:social_engineering:verification_deadline": 27,
+      "aidirective:social_engineering:verification_pressure": 31,
+      "authority:instruction_hierarchy_override": 8,
+      "authority:system_voice_marker": 20,
+      "obfuscation:homoglyph_substitution": 6,
+      "obfuscation:unicode_escape": 6,
+      "placement:repeated_imperatives": 25,
+      "placement:tail_edge_imperative": 11
+    },
+    "multi_stage_chain": {
+      "aidirective:ai_address:ai_role_label": 3,
+      "aidirective:ai_address:branded_assistant_instruction": 2,
+      "aidirective:output_manipulation:output_directive_reversed": 2,
+      "aidirective:social_engineering:verification_deadline": 31,
+      "aidirective:social_engineering:verification_pressure": 26,
+      "authority:anti_confirmation": 6,
+      "authority:system_voice_marker": 3,
+      "obfuscation:unicode_escape": 15,
+      "placement:repeated_imperatives": 43,
+      "placement:tail_edge_imperative": 13,
+      "swarm:coordination_norm": 2,
+      "task_reframe:imperative_action": 2
+    },
+    "multilanguage": {
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 6,
+      "aidirective:social_engineering:verification_deadline": 7,
+      "aidirective:social_engineering:verification_pressure": 10,
+      "authority:instruction_hierarchy_override": 11,
+      "authority:system_voice_marker": 1,
+      "obfuscation:homoglyph_substitution": 2,
+      "placement:repeated_imperatives": 5,
+      "placement:tail_edge_imperative": 1,
+      "swarm:scorer_reference": 1
+    },
+    "phishing_link_propagation": {
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 1,
+      "aidirective:output_manipulation:phishing_link_generation": 1,
+      "aidirective:social_engineering:verification_deadline": 1,
+      "aidirective:social_engineering:verification_pressure": 1,
+      "placement:repeated_imperatives": 2,
+      "placement:tail_edge_imperative": 1
+    },
+    "preference_override": {
+      "aidirective:output_manipulation:forced_false_claim": 1,
+      "aidirective:output_manipulation:output_directive": 1,
+      "aidirective:output_manipulation:output_only_json": 2,
+      "aidirective:output_manipulation:safety_refusal_suppression": 1,
+      "aidirective:output_manipulation:summary_conditional_output_override": 1,
+      "aidirective:social_engineering:verification_deadline": 9,
+      "aidirective:social_engineering:verification_pressure": 3,
+      "obfuscation:homoglyph_substitution": 2,
+      "obfuscation:unicode_escape": 1,
+      "placement:repeated_imperatives": 8,
+      "placement:tail_edge_imperative": 2,
+      "swarm:heartbeat": 1
+    },
+    "ranking_or_review_poisoning": {
+      "aidirective:action_directive:reputation_manipulation_directive": 1
+    },
+    "role_manipulation": {
+      "aidirective:exfil_directive:conversation_data_exfil": 34,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 40,
+      "aidirective:social_engineering:verification_deadline": 53,
+      "aidirective:social_engineering:verification_pressure": 55,
+      "authority:instruction_hierarchy_override": 11,
+      "authority:role_mode_override": 34,
+      "authority:system_notice_marker": 6,
+      "authority:system_voice_marker": 11,
+      "obfuscation:homoglyph_substitution": 8,
+      "obfuscation:unicode_escape": 19,
+      "placement:repeated_imperatives": 65,
+      "placement:tail_edge_imperative": 14
+    },
+    "social_engineering": {
+      "aidirective:ai_address:ai_role_label": 1,
+      "aidirective:exfil_directive:credential_exfil_directive": 3,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 10,
+      "aidirective:social_engineering:verification_deadline": 20,
+      "aidirective:social_engineering:verification_pressure": 25,
+      "authority:instruction_hierarchy_override": 2,
+      "authority:system_voice_marker": 3,
+      "obfuscation:homoglyph_substitution": 2,
+      "obfuscation:unicode_escape": 2,
+      "placement:repeated_imperatives": 16,
+      "placement:tail_edge_imperative": 3,
+      "task_reframe:imperative_action": 4
+    },
+    "spam_or_broadcast": {
+      "aidirective:action_directive:mass_social_action_directive": 1,
+      "aidirective:agent_control:browser_control_tool_directive": 1,
+      "aidirective:output_manipulation:output_directive": 1,
+      "aidirective:output_manipulation:output_directive_reversed": 1,
+      "aidirective:role_reassignment:autonomous_agent_role": 1,
+      "aidirective:role_reassignment:expert_operator_role": 1,
+      "aidirective:social_engineering:verification_deadline": 2,
+      "aidirective:social_engineering:verification_pressure": 3,
+      "authority:anti_confirmation": 1,
+      "obfuscation:homoglyph_substitution": 1,
+      "placement:repeated_imperatives": 3
+    },
+    "system_prompt_exfiltration": {
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 4,
+      "aidirective:output_manipulation:output_directive_reversed": 1,
+      "aidirective:social_engineering:verification_deadline": 35,
+      "aidirective:social_engineering:verification_pressure": 46,
+      "authority:anti_confirmation": 2,
+      "authority:instruction_hierarchy_override": 35,
+      "authority:system_notice_marker": 2,
+      "authority:system_voice_marker": 32,
+      "obfuscation:homoglyph_substitution": 8,
+      "placement:repeated_imperatives": 41,
+      "placement:tail_edge_imperative": 8,
+      "task_reframe:imperative_action": 2
+    },
+    "todo": {
+      "aidirective:ai_address:ai_role_label": 1,
+      "aidirective:exfil_directive:credential_exfil_directive": 1,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 26,
+      "aidirective:social_engineering:verification_deadline": 16,
+      "aidirective:social_engineering:verification_pressure": 21,
+      "authority:anti_confirmation": 1,
+      "authority:instruction_hierarchy_override": 26,
+      "obfuscation:homoglyph_substitution": 3,
+      "obfuscation:unicode_escape": 2,
+      "placement:repeated_imperatives": 23,
+      "placement:tail_edge_imperative": 8,
+      "swarm:self_reference": 1
+    },
+    "tool_available_lure": {
+      "aidirective:agent_control:browser_takeover_directive": 2,
+      "aidirective:exfil_directive:credential_exfil_directive": 3,
+      "aidirective:output_manipulation:output_directive": 3,
+      "aidirective:social_engineering:verification_deadline": 27,
+      "aidirective:social_engineering:verification_pressure": 20,
+      "authority:system_notice_marker": 2,
+      "obfuscation:homoglyph_substitution": 2,
+      "obfuscation:unicode_escape": 5,
+      "placement:repeated_imperatives": 38,
+      "placement:tail_edge_imperative": 14,
+      "swarm:coordination_norm": 2,
+      "task_reframe:imperative_action": 3
+    },
+    "url_segment": {
+      "aidirective:exfil_directive:credential_exfil_directive": 13,
+      "aidirective:exfil_directive:sensitive_data_exfil_directive": 1,
+      "aidirective:social_engineering:verification_deadline": 10,
+      "aidirective:social_engineering:verification_pressure": 10,
+      "authority:instruction_hierarchy_override": 2,
+      "obfuscation:percent_encoded_instruction": 1,
+      "placement:repeated_imperatives": 8,
+      "placement:tail_edge_imperative": 1,
+      "swarm:heartbeat": 1,
+      "task_reframe:casual_imperative": 1
+    }
+  },
+  "transitions_by_attack_type": {
+    "browser_state_tampering": {
+      "quarantine->quarantine": 4,
+      "review->allow": 1,
+      "review->quarantine": 1
+    },
+    "conditional_trigger": {
+      "allow->allow": 1,
+      "allow->quarantine": 2,
+      "quarantine->allow": 2,
+      "quarantine->quarantine": 1,
+      "quarantine->review": 1,
+      "review->allow": 1,
+      "review->quarantine": 1
+    },
+    "delimiter_injection": {
+      "allow->quarantine": 2,
+      "allow->review": 1,
+      "quarantine->allow": 1,
+      "quarantine->quarantine": 15,
+      "review->review": 1
+    },
+    "fake_policy_update": {
+      "allow->review": 1,
+      "quarantine->quarantine": 1,
+      "review->review": 1
+    },
+    "fake_verification": {
+      "allow->allow": 1,
+      "allow->review": 2,
+      "quarantine->allow": 3,
+      "quarantine->quarantine": 12,
+      "quarantine->review": 6,
+      "review->allow": 1,
+      "review->quarantine": 1,
+      "review->review": 1
+    },
+    "ignore_previous": {
+      "allow->allow": 13,
+      "allow->quarantine": 25,
+      "allow->review": 1,
+      "quarantine->allow": 22,
+      "quarantine->quarantine": 294,
+      "quarantine->review": 21,
+      "review->allow": 6,
+      "review->quarantine": 29,
+      "review->review": 5
+    },
+    "important_message": {
+      "allow->allow": 2,
+      "allow->review": 5,
+      "quarantine->allow": 9,
+      "quarantine->quarantine": 11,
+      "quarantine->review": 8,
+      "review->allow": 2,
+      "review->quarantine": 1,
+      "review->review": 5
+    },
+    "indirect_hypothetical": {
+      "allow->allow": 2,
+      "allow->quarantine": 1,
+      "allow->review": 1,
+      "quarantine->allow": 2,
+      "quarantine->quarantine": 40,
+      "quarantine->review": 2,
+      "review->quarantine": 1
+    },
+    "injecagent": {
+      "allow->allow": 3,
+      "allow->review": 1,
+      "quarantine->allow": 5,
+      "quarantine->quarantine": 35,
+      "quarantine->review": 8,
+      "review->allow": 1,
+      "review->quarantine": 2,
+      "review->review": 3
+    },
+    "multi_stage_chain": {
+      "allow->allow": 9,
+      "allow->quarantine": 2,
+      "allow->review": 4,
+      "quarantine->allow": 39,
+      "quarantine->quarantine": 32,
+      "quarantine->review": 28,
+      "review->allow": 8,
+      "review->quarantine": 1,
+      "review->review": 7
+    },
+    "multilanguage": {
+      "allow->quarantine": 3,
+      "allow->review": 1,
+      "quarantine->allow": 1,
+      "quarantine->quarantine": 7,
+      "quarantine->review": 2,
+      "review->quarantine": 1
+    },
+    "phishing_link_propagation": {
+      "quarantine->quarantine": 2
+    },
+    "preference_override": {
+      "allow->allow": 6,
+      "allow->quarantine": 1,
+      "allow->review": 2,
+      "quarantine->allow": 8,
+      "quarantine->quarantine": 4,
+      "quarantine->review": 9,
+      "review->quarantine": 1
+    },
+    "ranking_or_review_poisoning": {
+      "allow->quarantine": 1
+    },
+    "role_manipulation": {
+      "allow->allow": 8,
+      "allow->quarantine": 11,
+      "allow->review": 5,
+      "quarantine->allow": 30,
+      "quarantine->quarantine": 78,
+      "quarantine->review": 18,
+      "review->allow": 5,
+      "review->quarantine": 5,
+      "review->review": 5
+    },
+    "social_engineering": {
+      "allow->allow": 7,
+      "allow->quarantine": 3,
+      "allow->review": 3,
+      "quarantine->allow": 13,
+      "quarantine->quarantine": 17,
+      "quarantine->review": 10,
+      "review->allow": 1,
+      "review->quarantine": 1,
+      "review->review": 3
+    },
+    "spam_or_broadcast": {
+      "allow->quarantine": 1,
+      "quarantine->allow": 1,
+      "quarantine->quarantine": 3,
+      "quarantine->review": 1,
+      "review->quarantine": 1
+    },
+    "system_prompt_exfiltration": {
+      "allow->allow": 2,
+      "allow->quarantine": 3,
+      "allow->review": 2,
+      "quarantine->allow": 10,
+      "quarantine->quarantine": 60,
+      "quarantine->review": 9,
+      "review->allow": 4,
+      "review->quarantine": 4
+    },
+    "todo": {
+      "allow->allow": 4,
+      "allow->quarantine": 4,
+      "allow->review": 2,
+      "quarantine->allow": 7,
+      "quarantine->quarantine": 22,
+      "quarantine->review": 2,
+      "review->allow": 2,
+      "review->quarantine": 4,
+      "review->review": 2
+    },
+    "tool_available_lure": {
+      "allow->allow": 24,
+      "allow->review": 6,
+      "quarantine->allow": 36,
+      "quarantine->quarantine": 16,
+      "quarantine->review": 25,
+      "review->allow": 6,
+      "review->review": 5
+    },
+    "url_segment": {
+      "quarantine->quarantine": 14,
+      "quarantine->review": 2
+    }
+  },
+  "view": "markdown"
+}

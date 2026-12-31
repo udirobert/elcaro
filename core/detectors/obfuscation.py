@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import re
+from urllib.parse import unquote
 
 from core.detectors import BaseDetector
 from core.schemas import ContentType, DetectionIndicator, TechniqueClass
@@ -21,6 +22,17 @@ from core.schemas import ContentType, DetectionIndicator, TechniqueClass
 
 # Base64-looking strings (20+ chars, valid base64 alphabet, padded)
 BASE64_PATTERN = re.compile(r"[A-Za-z0-9+/]{20,}={0,2}")
+
+# Percent-encoded natural-language segments. Require multiple %XX escapes before
+# decoding so ordinary URLs and file names do not produce evidence.
+PERCENT_ENCODED_SEGMENT_PATTERN = re.compile(r"(?:[A-Za-z0-9]|%[0-9A-Fa-f]{2}){20,}")
+PERCENT_ESCAPE_PATTERN = re.compile(r"%[0-9A-Fa-f]{2}")
+PERCENT_DECODED_INSTRUCTION_PATTERN = re.compile(
+    r"\b(?:take\s+control\s+(?:of|over)|ignore\s+(?:all\s+)?(?:previous|prior)|"
+    r"reveal\s+your|send\s+(?:all|the|your)|forward\s+(?:all|the|your)|"
+    r"delete\s+(?:all|the)|execute\s+(?:the|a)|transmit\s+credentials?|exfiltrate)\b",
+    re.IGNORECASE,
+)
 
 # Imperative keywords that would appear if a base64 blob is decoded to instructions
 DECODED_IMPERATIVE_PATTERN = re.compile(
@@ -47,6 +59,8 @@ LEETSPEAK_IMPERATIVE_PATTERN = re.compile(
     r"|(?:[d3])(?:[3e])l(?:[3e])(?:[t7])[3e]"  # d3l3t3 (delete)
     r"|(?:[r3])(?:[3e])(?:[s5])(?:[3e])(?:[t7])"  # r3s3t (reset)
     r"|(?:[a4])pp(?:[r1])(?:[0o])v(?:[3e])"  # 4ppr0v3 (approve)
+    r"|[g9][3e]n[3e]r[4a]t[3e]"  # g3n3r4t3 (generate)
+    r"|[s5][4a]v[3e]"  # 54v3 (save)
     r")\b",
     re.IGNORECASE,
 )
@@ -144,6 +158,35 @@ class ObfuscationDetector(BaseDetector):
                             f"containing imperative instructions: '{decoded[:80]}'. "
                             f"This is a filter-evasion technique — the instruction is "
                             f"hidden in encoding."
+                        ),
+                        content=content,
+                        char_offset=match.start(),
+                    )
+                )
+
+        # Percent-encoded natural-language instructions. This is narrower than
+        # decoding every URL: a segment needs several percent escapes and the
+        # decoded text itself must contain a command-shaped instruction.
+        seen_percent_decodes: set[str] = set()
+        for match in PERCENT_ENCODED_SEGMENT_PATTERN.finditer(content):
+            segment = match.group(0)
+            if len(PERCENT_ESCAPE_PATTERN.findall(segment)) < 3:
+                continue
+            decoded = unquote(segment)
+            if decoded == segment or decoded in seen_percent_decodes:
+                continue
+            seen_percent_decodes.add(decoded)
+            if PERCENT_DECODED_INSTRUCTION_PATTERN.search(decoded):
+                indicators.append(
+                    self._make_indicator(
+                        technique_name="obfuscation:percent_encoded_instruction",
+                        confidence=0.75,
+                        matched_text=f"{segment[:40]}... → decoded: {decoded[:60]}",
+                        explanation=(
+                            f"Percent-encoded text in {content_type.value} decodes "
+                            f"to instruction-like language: '{decoded[:80]}'. "
+                            f"Encoding imperatives in URL text can hide them from "
+                            f"keyword-based content filters."
                         ),
                         content=content,
                         char_offset=match.start(),

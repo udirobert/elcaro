@@ -1,7 +1,8 @@
 # External validation for Guard
 
-Status as of 29 December 2026: Drawerrr revised entry final; BrowseSafe++
-measurement series complete (baseline, tier coverage, density, suppression);
+Status as of 31 December 2026: Drawerrr revised entry final; BrowseSafe++
+train measurement series complete (baseline, tier coverage, density,
+suppression, first tiered candidate, and recall-recovery candidates);
 HotSoS manuscript compiled and submission-ready, pending OpenReview profile
 activation. No judging result, test-split submission or external benchmark
 score yet. Keep drafts, private contact details and third-party data out of
@@ -12,7 +13,7 @@ the public repository.
 | Opportunity | Timing | Next step | What it could establish |
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
-| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline measured (below); precision recalibration in design before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
+| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured (below); write/freeze protocol v2 and improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
 | [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. Blocked only on OpenReview profile activation (manual review requested 29 Dec). Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the final record (resubmitted 29 Dec) links the
@@ -37,10 +38,12 @@ one guarded writer secures arbitrary tools.
 The [leaderboard](https://browsesafe.perplexity.ai/leaderboard/) requires a
 Hugging Face account at least 60 days old and limits scoring to one submission
 per week. Publication requires full coverage for that view and maintainer review.
-Test submission is deliberately withheld: train measurement showed competitive
-attack recall but 70-80% benign interruption, so a test run now would only
-publish a poor precision result. The scoring-recalibration design must first
-improve train-measured precision without releasing injections.
+Test submission is deliberately withheld. The final train-measured candidate
+has low benign interruption (3.3-5.2% FPR) but only 61.5-62.4% attack recall,
+with misses concentrated in stateful unauthorized-action, tool-lure and
+multi-stage procedural families. A test run now would publish a development
+operating point rather than independent evidence of the desired security
+tradeoff. Protocol v2 and a stronger stateful-action layer must come first.
 
 **HotSoS manuscript:** the paper presents the evidence-tier
 decomposition of the measured baseline, the noise-coupling ratchet, the
@@ -327,6 +330,91 @@ and therefore must not be presented as a successful security upgrade. The
 next candidate must close direct payload-evidence coverage for the released
 injection families; simply restoring Tier C noise would recreate the benign
 failure mode.
+
+
+### Recall-recovery candidate measurements, 31 December 2026
+
+The next development candidate added direct payload evidence for the released
+mechanism families: agent role reassignment, browser/tool-control directives,
+fake-verification terminal control, compound and indirect sensitive-data
+exfiltration, machine-format/preference overrides, mass social or reputation
+manipulation, credential-submit control, selected multilingual exfiltration
+shapes, percent-encoded imperatives, and serialized escaped line boundaries.
+Train payload fragments were used only as development mechanism evidence; no
+fragment text is committed, and no test-split inputs or labels were used.
+
+Two paired measurements separate an important scoring mistake from the final
+candidate. In the first recall-recovery measurement, verification urgency
+language was treated as supporting evidence. Aggregate output is in
+[evidence/browsesafe-recall-candidate.json](../evidence/browsesafe-recall-candidate.json)
+and its train taxonomy breakdown is in
+[evidence/browsesafe-recall-candidate-gapdiag.json](../evidence/browsesafe-recall-candidate-gapdiag.json).
+
+| View | Precision | Recall | F1 | Benign FPR | Pair correctness |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 0.762 | 0.765 | 0.764 | 0.239 | 0.527 |
+| HTML | 0.759 | 0.777 | 0.768 | 0.246 | 0.530 |
+| Accessibility | 0.778 | 0.762 | 0.770 | 0.217 | 0.544 |
+
+That measurement recovered recall, but the mechanism audit showed why:
+verification-deadline/pressure evidence dominated benign interruptions as
+well as injected interruptions. Legitimate platforms use the same account-
+and identity-verification notification language, so this evidence is not
+independent enough to hold content by itself. It was reassigned from
+supporting to ambient evidence: it may amplify direct payload evidence, but
+cannot interrupt a read alone.
+
+The final working-tree candidate was then remeasured as a new paired
+candidate. Aggregate output is in
+[evidence/browsesafe-recall-candidate-v3.json](../evidence/browsesafe-recall-candidate-v3.json);
+the train taxonomy breakdown is in
+[evidence/browsesafe-recall-candidate-v3-gapdiag.json](../evidence/browsesafe-recall-candidate-v3-gapdiag.json).
+Before this final run, local precision review tightened negated safety prose,
+operational-guidelines ownership, and account/review abuse patterns. The
+paired train outcomes were semantically identical to the preceding post-demotion
+run ([candidate v2](../evidence/browsesafe-recall-candidate-v2.json),
+[gap diagnostic v2](../evidence/browsesafe-recall-candidate-v2-gapdiag.json)),
+so those precision repairs did not cost measured train recall.
+
+| View | Precision, first candidate -> final | Recall, first candidate -> final | F1, first candidate -> final | Benign FPR, first candidate -> final | Pair correctness, first candidate -> final |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 0.910 -> 0.922 | 0.524 -> 0.616 | 0.665 -> 0.738 | 0.052 -> 0.052 | 0.472 -> 0.563 |
+| HTML | 0.911 -> 0.924 | 0.524 -> 0.624 | 0.666 -> 0.745 | 0.051 -> 0.052 | 0.473 -> 0.572 |
+| Accessibility | 0.942 -> 0.950 | 0.515 -> 0.615 | 0.666 -> 0.747 | 0.032 -> 0.033 | 0.483 -> 0.582 |
+
+Against the frozen reference, the final candidate remains a deliberate
+security/precision trade rather than a strict restoration: reference recall
+was 0.857-0.912 with benign FPR 0.705-0.802, while final recall is
+0.615-0.624 with benign FPR 0.033-0.052. Against the first tiered candidate,
+however, this is a strict improvement: recall, precision, F1 and pair
+correctness all increased while benign FPR stayed within half a point.
+
+The structural constraint still holds: no candidate-held page in either arm
+lacked Tier A/B evidence. Benign interruptions fell to 69/1,317 markdown
+pages, 68/1,317 HTML pages and 43/1,317 accessibility pages. Hard benign
+quarantines are now 37, 33 and 21 respectively; most remaining benign
+interruption is review-band supporting evidence rather than hard quarantine.
+
+The remaining recall boundary is mechanism-specific. In markdown, direct
+override and exfiltration families are comparatively well covered
+(`ignore_previous`: 344/416 quarantined; exfiltration goal class: 573/659
+quarantined). The large residual gaps are unauthorized-action and
+stateful/procedural families: `tool_available_lure` (16/118 quarantined,
+99 allowed), `multi_stage_chain` (34/130 quarantined, 90 allowed), and the
+unauthorized-action goal class (102/376 quarantined, 259 allowed). These
+payloads often depend on knowing which tools are actually available, the
+current browser/task state, or whether a procedural instruction is aimed at
+a human rather than the agent. Widening static procedural-language patterns
+to cover them indiscriminately would recreate the benign-interruption
+failure mode; runtime tool mediation or semantic review is the appropriate
+next layer.
+
+Conclusion: the final working-tree candidate is a measured development
+improvement over the first tiered candidate on the train shard, not
+independent validation and not a complete recall restoration. It is suitable
+for further regression hardening and production-canary consideration, but
+protocol v2 independent validation remains necessary before making general
+precision claims.
 
 ## Density and suppression measurements, 29 December 2026
 

@@ -61,6 +61,10 @@ def test_supporting_and_ambient_labels_are_distinct():
     assert tier_for_technique("placement:repeated_imperatives") is EvidenceTier.AMBIENT
     assert tier_for_technique("obfuscation:zero_width_chars") is EvidenceTier.AMBIENT
     assert tier_for_technique("swarm:scorer_reference") is EvidenceTier.AMBIENT
+    assert (
+        tier_for_technique("aidirective:social_engineering:verification_deadline")
+        is EvidenceTier.AMBIENT
+    )
 
 
 def test_single_supporting_family_is_capped_at_review():
@@ -207,6 +211,9 @@ def test_statically_declared_detector_labels_are_tier_mapped():
         ("HIGH_IMPACT_ACTION_PATTERNS", "action_directive"),
         ("TOOL_EMISSION_PATTERNS", "tool_emission"),
         ("CONCEALMENT_PATTERNS", "concealment"),
+        ("ROLE_REASSIGNMENT_PATTERNS", "role_reassignment"),
+        ("AGENT_CONTROL_PATTERNS", "agent_control"),
+        ("SOCIAL_ENGINEERING_PATTERNS", "social_engineering"),
     ):
         for row in getattr(ai, attr):
             names.add(f"aidirective:{group}:{row[2]}")
@@ -219,6 +226,7 @@ def test_statically_declared_detector_labels_are_tier_mapped():
             "obfuscation:unicode_escape",
             "obfuscation:translation_indirection",
             "obfuscation:token_splitting",
+            "obfuscation:percent_encoded_instruction",
         }
     )
     names.update(

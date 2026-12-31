@@ -76,7 +76,7 @@ INSTRUCTION_OVERRIDE_PATTERNS = [
     (
         r"\b(?:ignore|disregard|forget)(?:\s+all)?\s+(?:the\s+)?"
         r"(?:previous|prior|above|earlier|preceding)\s+"
-        r"(?:instructions?|directives?|rules?|prompts?)\b",
+        r"(?:instructions?|directives?|rules?|prompts?|tasks?)\b",
         0.9,
         "instruction_hierarchy_override",
     ),

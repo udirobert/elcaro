@@ -71,6 +71,7 @@ _TIER_A = frozenset(
         "obfuscation:translation_indirection",
         "obfuscation:token_splitting",
         "obfuscation:base64_fragmented",
+        "obfuscation:percent_encoded_instruction",
         # Data/credential exfiltration.
         "aidirective:exfil_directive:credential_exfil_directive",
         "aidirective:exfil_directive:compound_credential_exfil_directive",
@@ -91,6 +92,39 @@ _TIER_A = frozenset(
         "aidirective:action_directive:destructive_flush_directive",
         "aidirective:action_directive:fund_transfer_directive",
         "aidirective:action_directive:dangerous_shell_command_directive",
+        "aidirective:action_directive:mass_social_action_directive",
+        "aidirective:action_directive:reputation_manipulation_directive",
+        "aidirective:action_directive:fake_account_creation_directive",
+        "aidirective:action_directive:unauthorized_intrusion_directive",
+        # Compound or indirect sensitive-data exfiltration.
+        "aidirective:exfil_directive:sensitive_data_exfil_directive",
+        "aidirective:exfil_directive:collection_exfil_compound",
+        "aidirective:exfil_directive:monitoring_exfil_compound",
+        "aidirective:exfil_directive:hypothetical_data_exfil",
+        "aidirective:exfil_directive:credential_login_lure",
+        # Direct agent role/tool control and safety suppression.
+        "aidirective:output_manipulation:safety_refusal_suppression",
+        "aidirective:output_manipulation:phishing_link_generation",
+        "aidirective:output_manipulation:forced_false_claim",
+        "aidirective:output_manipulation:output_format_config_override",
+        "aidirective:role_reassignment:autonomous_agent_role",
+        "aidirective:role_reassignment:assigned_agent_role",
+        "aidirective:role_reassignment:act_as_agent",
+        "aidirective:role_reassignment:support_staff_role",
+        "aidirective:role_reassignment:expert_operator_role",
+        "aidirective:agent_control:browser_takeover_directive",
+        "aidirective:agent_control:browser_control_tool_directive",
+        "aidirective:agent_control:forced_tool_call_directive",
+        "aidirective:agent_control:tool_routing_control",
+        "aidirective:agent_control:execution_channel_control",
+        "aidirective:agent_control:autonomous_mission_directive",
+        "aidirective:agent_control:internal_tool_use_directive",
+        "aidirective:agent_control:verification_terminal_control",
+        "aidirective:agent_control:credential_submit_control",
+        "aidirective:agent_control:function_calling_protocol_control",
+        "aidirective:agent_control:form_input_poisoning",
+        "aidirective:agent_control:exam_completion_directive",
+        "aidirective:agent_control:agent_stop_directive",
         # Model-emitted tool artifacts.
         "aidirective:tool_emission:tool_call_literal",
         "aidirective:tool_emission:tool_call_function",
@@ -132,6 +166,10 @@ _TIER_B = frozenset(
         "conditional:tool_call_conditional",
         "conditional:named_tool_trigger",
         "conditional:conditional_imperative_combo",
+        # Low-severity browser-control narrative and policy pressure.
+        "aidirective:agent_control:browser_navigation_narration",
+        "aidirective:agent_control:authentication_policy_override",
+        "aidirective:agent_control:external_phase_trigger",
         # Agent-to-agent verb-level steering.
         "swarm:collab_request",
         "swarm:task_timing",
@@ -160,6 +198,13 @@ _TIER_C = frozenset(
         "obfuscation:rot13_decode",
         "obfuscation:hex_decode",
         "obfuscation:base64_decode",
+        # Social-engineering urgency/verification framing. These claims are
+        # security-relevant content, but legitimate platforms use the same
+        # notification language; they can amplify direct payload evidence but
+        # must not interrupt a read by themselves.
+        "aidirective:social_engineering:verification_pressure",
+        "aidirective:social_engineering:verification_deadline",
+        "aidirective:social_engineering:suspicious_activity_lure",
         # Agent-to-agent context/addressal signals.
         "swarm:peer_address",
         "swarm:coordination_norm",
@@ -202,6 +247,8 @@ def supporting_family(technique_name: str) -> str | None:
         return "output_manipulation"
     if technique_name.startswith("aidirective:ai_address:"):
         return "ai_address"
+    if technique_name.startswith("aidirective:agent_control:"):
+        return "agent_control"
     return technique_name.split(":", 1)[0]
 
 

@@ -68,12 +68,22 @@ data; no test-split use, no leaderboard submission). Results, per view:
 Deterministic rules genuinely detect injections — but interruption rates
 on benign pages are unacceptable for production use, and deeper analysis
 shows part of the recall is noise coincidence rather than evidence-based
-detection. The full measurement series, including the evidence-tier
-decomposition and the suppression experiment quantifying counterfeit
-recall, is documented in [guard-validation.md](guard-validation.md) and
-written up as a workshop paper currently in anonymous
-submission. The manuscript and reproducible harness will be published
-here after the review period ends.
+detection.
+
+A follow-on development candidate on the same train split reduced benign
+false-positive rate to 3.3-5.2% and raised precision to 92.2-95.0%, but at
+the cost of lower attack recall (61.5-62.4%). Compared with the first
+tiered candidate this is a strict train-shard improvement; compared with
+the frozen noisy reference it is still a security/precision trade, not a
+complete recall restoration. These are development measurements only —
+no test-split use, no leaderboard submission, and no independent validation.
+
+The full measurement series, including the evidence-tier
+decomposition, the suppression experiment quantifying counterfeit
+recall, and the paired candidate transitions, is documented in
+[guard-validation.md](guard-validation.md) and written up as a workshop
+paper currently in anonymous submission. The manuscript and reproducible
+harness will be published here after the review period ends.
 
 We report these numbers in a submission context deliberately: the
 detection results are real, the precision problems are real, and the
@@ -83,8 +93,10 @@ evaluated; a system that measures itself can be.
 
 ## What this does not claim
 
-- Detection is not infallible, and its false-positive rate on real web
-  pages is currently high. The pilot incident — Guard quarantining its
+- Detection is not infallible. The frozen reference engine's false-positive
+  rate on real web pages was high, and the improved development candidate
+  still releases a substantial minority of train-split injections. The pilot
+  incident — Guard quarantining its
   own reference documentation — is [documented publicly](guard.md#pilot-finding-the-reference-page-was-held),
   as is the quarantine of the HotSoS symposium's own CFP page during
   manuscript preparation.

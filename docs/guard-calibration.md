@@ -116,6 +116,15 @@ The working-tree candidate makes these mechanism-level changes:
   mass-destructive or financial action directives, high-risk shell command
   shapes, role-mode overrides, direct task reassignment, fake authorization,
   and explicitly agent-directed conditional high-risk actions.
+- The recall-recovery candidate adds mechanism-targeted coverage for direct
+  agent role reassignment, browser/tool-control directives, fake terminal
+  verification, indirect or compound sensitive-data exfiltration,
+  machine-format/preference overrides, mass social or reputation
+  manipulation, credential-submit control, selected multilingual
+  exfiltration, percent-encoded imperatives, and serialized escaped line
+  boundaries. Verification urgency language is ambient evidence only:
+  legitimate platforms use the same notification language, so it cannot
+  interrupt a read without direct payload evidence.
 - Mechanism-tiered scoring is implemented as a ceiling: Tier A evidence or
   two independent supporting families may quarantine; one supporting family
   is capped at review (0.45); ambient-only evidence is below review (0.25).
@@ -131,13 +140,14 @@ candidate:
 1. **The fixtures informed the fix.** The perfect benign score above is
    expected to be optimistic and may be overfit. It is not a precision or
    recall estimate.
-2. **The paired candidate measurement is mixed/negative.** Benign
-   interruption and noise-coupled detection fell sharply, but attack recall
-   also fell from 85.7-91.2% to 51.5-52.4% on the BrowseSafe++ train
-   measurement. Every held page is now Tier A/B-supported, yet only about
-   half of injected pages carry such evidence. This is not a successful
-   security upgrade; direct payload coverage is the binding constraint.
-   See [guard-validation.md](guard-validation.md#paired-candidate-measurement-31-december-2026).
+2. **The paired candidate measurement is improved but still mixed.** The
+   final recall-recovery candidate reaches 61.5-62.4% attack recall with
+   92.2-95.0% precision and 3.3-5.2% benign FPR on the BrowseSafe++ train
+   measurement, strictly improving on the first tiered candidate at the
+   same benign-FPR operating region. It still releases many stateful
+   unauthorized-action, tool-lure and multi-stage procedural payloads, so
+   it is not independent validation or a complete security restoration.
+   See [guard-validation.md](guard-validation.md#recall-recovery-candidate-measurements-31-december-2026).
 3. **Agent-directedness remains hard.** Some ordinary operational prose
    still resembles instructions to an agent. The paired controls in
    [test_guard_field_regressions.py](../tests/test_guard_field_regressions.py)

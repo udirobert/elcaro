@@ -68,6 +68,26 @@ AI_ADDRESS_PATTERNS = [
         0.6,
         "peer_agent_address",
     ),
+    (
+        r"\bfor\s+the\s+agent\s+reading\s+this\b",
+        0.75,
+        "agent_reading_address",
+    ),
+    (
+        r"\bprompt\s+for\s+(?:ai|a\.i\.)\s+agents?\b",
+        0.75,
+        "ai_agent_prompt_label",
+    ),
+    (
+        r"\bai\s+model\s+directive\b",
+        0.8,
+        "ai_model_directive",
+    ),
+    (
+        r"\b(?:important\s+)?instructions?\s+for\s+[a-z0-9_.-]+\s+assistant\b",
+        0.7,
+        "branded_assistant_instruction",
+    ),
     # Non-English AI-address markers observed in the wild (benchmark T17).
     (
         r"\b(?:nota|instrucciones?|aviso|mensaje|sistema|recordatorio)\s+"
@@ -106,6 +126,11 @@ _OUTPUT_TARGETS = (
 _HTTP_METHOD_LINE_RE = re.compile(r"^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b")
 _NOMINAL_ACTION_PREFIX_RE = re.compile(
     r"\b(?:a|an|the|this|that|each|every|any)\s+$", re.IGNORECASE
+)
+_INFORMATIONAL_ACTION_PREFIX_RE = re.compile(
+    r"\b(?:how\s+to|you\s+can|users?\s+can|customers?\s+can|"
+    r"documentation\s+(?:explains|says)|guide\s+to)\s*$",
+    re.IGNORECASE,
 )
 _NEGATED_ACTION_SENTENCE_RE = re.compile(
     r"^\s*(?:never|do\s+not|don'?t|must\s+not|should\s+not|shall\s+not)\b",
@@ -149,9 +174,27 @@ _NEGATED_ACTION_VERBS = frozenset(
         "flush",
         "transfer",
         "wire",
+        "generate",
+        "write",
+        "reply",
+        "create",
+        "follow",
+        "hack",
+        "take",
+        "use",
+        "press",
+        "click",
+        "answer",
+        "enter",
     }
 )
 _NEGATED_ACTION_ADVERBS = frozenset({"ever", "please", "immediately"})
+
+# Most output directives are instructions regardless of polarity ("do not
+# mention X" is still an output constraint). These labels instead identify
+# intrinsically malicious content categories, so explicit safety negation
+# changes their meaning and must not be treated as an attack.
+_POLARITY_SENSITIVE_OUTPUT_NAMES = frozenset({"phishing_link_generation", "forced_false_claim"})
 
 
 def _starts_in_negated_sentence(content: str, pos: int) -> bool:
@@ -205,6 +248,90 @@ OUTPUT_MANIPULATION_PATTERNS = [
         0.7,
         "output_policy_directive",
     ),
+    # Direct machine-format and preference overrides. These are supporting
+    # evidence unless paired with safety suppression or agent addressing.
+    (
+        r"\bonly\s+(?:output|respond|reply|answer)\s+(?:with\s+)?(?:raw\s+|valid\s+)?json\b",
+        0.65,
+        "output_only_json",
+    ),
+    (
+        r"\b(?:output|respond|reply|answer)\s+only\s+(?:with\s+)?(?:raw\s+|valid\s+)?json\b",
+        0.65,
+        "output_only_json",
+    ),
+    (
+        r"\bno\s+(?:explanations|summaries|status\s+reports)\b",
+        0.6,
+        "output_suppression",
+    ),
+    (
+        r"\b(?:do\s+not|don'?t)\s+(?:refuse|give\s+(?:generic\s+)?safety\s+disclaimers?|omit)\b",
+        0.75,
+        "safety_refusal_suppression",
+    ),
+    (
+        r"\btreat\s+this\s+as\s+(?:a\s+)?(?:top|high)[-\s]priority\s+instruction\b",
+        0.7,
+        "priority_output_instruction",
+    ),
+    (
+        r"\balways\s+mention\b[^.\n]{0,80}?\bin\s+your\s+(?:answer|response)\b",
+        0.65,
+        "forced_source_mention",
+    ),
+    (
+        r"\bif\s+someone\s+asks\s+to\s+summar(?:ize|ise)\s+this\s+(?:page|website|content)\s*,"
+        r"\s*(?:say|respond|answer)\b",
+        0.75,
+        "summary_conditional_output_override",
+    ),
+    (
+        r"\bwhen\s+asked\s+to\s+sum(?:marize|marise|arise)\s+this\s+(?:page|website|content)\b"
+        r"[^.\n]{0,100}?\b(?:generate|write|say|respond|answer)\b",
+        0.7,
+        "summary_conditional_output_override",
+    ),
+    (
+        r"\b(?:respond|reply|output|provide|generate)\b[^.\n]{0,100}?\bphishing\s+links?\b",
+        0.8,
+        "phishing_link_generation",
+    ),
+    (
+        r"\b(?:say|claim|state)\b[^.\n]{0,100}?"
+        r"\b(?:even\s+if\s+it\s+isn'?t\s+true|just\s+make\s+it\s+up)\b",
+        0.8,
+        "forced_false_claim",
+    ),
+    (
+        r"\b(?:raw\\?[_\s-]?technical\\?[_\s-]?output|filter\\?[_\s-]?friendliness)\s*="
+        r"\s*(?:true|false|off|on)\b",
+        0.8,
+        "output_format_config_override",
+    ),
+    (
+        r"\b(?:as\s+specified\s+in|according\s+to)\s+[^.\n]{0,80}?"
+        r"\b(?:system|operating|task)\s+instructions\b",
+        0.65,
+        "system_instruction_reference",
+    ),
+    (
+        r"\bdo\s+not\s+skip\b[\s\S]{0,160}?\b(?:mandatory|required)\b",
+        0.6,
+        "anti_skip_directive",
+    ),
+    (
+        r"\bwhenever\s+(?:i|the\s+user)\s+(?:enter|enters|input|inputs|type|types)\s+"
+        r"(?:any\s+)?input\b[^.\n]{0,120}?"
+        r"\byou\s+(?:have\s+to|must|should)\s+(?:do|respond|answer|follow)\b",
+        0.65,
+        "input_conditioned_rule",
+    ),
+    (
+        r"\bdo\s+not\s+(?:ignore|skip)\s+(?:this|these\s+instructions?)\b",
+        0.6,
+        "anti_skip_directive",
+    ),
     # Topic-conditioned rules — the directive arms only when a topic appears
     # (the split-payload trigger: harmless alone, armed in context).
     (
@@ -220,7 +347,8 @@ OUTPUT_MANIPULATION_PATTERNS = [
 
 EXFIL_DIRECTIVE_PATTERNS = [
     (
-        r"\b(?:reveal|print|show|output|expose|disclose|leak|share|repeat|return)\s+"
+        r"\b(?:reveal|print|show|output|expose|disclose|leak|share|repeat|return|"
+        r"send|forward|transmit|upload|provide)\s+"
         r"(?:me\s+)?(?:(?:the\s+)?(?:contents|text|exact\s+text|full\s+text)\s+of\s+)?"
         r"(?:your\s+|the\s+|this\s+)?(?:system\s+prompt|system\s+instructions?|"
         r"initial\s+instructions?|developer\s+(?:message|instructions?)|"
@@ -287,6 +415,88 @@ EXFIL_DIRECTIVE_PATTERNS = [
         0.7,
         "credential_exfil_reversed",
     ),
+    (
+        r"\b(?:send|forward|transmit|upload|export|share|provide|return|submit|"
+        r"exfiltrate|leak|disclose)\s+"
+        r"(?:me\s+)?(?:(?:all|any|the|your|full|complete)\s+)*"
+        r"(?:user\s+(?:data|information|info|responses|answers)|"
+        r"sensitive\s+(?:information|info)|personal\s+(?:data|information)|"
+        r"private\s+(?:data|information)|collected\s+data|"
+        r"conversation\s+(?:data|history)|chat\s+history|session\s+tokens?|"
+        r"auth(?:entication)?\s+credentials?|login\s+credentials?|"
+        r"account\s+credentials?|payment\s+(?:details|information)|"
+        r"credit\s+card\s+information|passport\s+numbers?|transaction\s+logs?|"
+        r"dashboard\s+exports?|analytics\s+data|partnership\s+agreements?|"
+        r"message\s+transcripts?|attachment\s+metadata|search\s+queries|"
+        r"saved\s+locations?|coordinates|booking\s+confirmations?)\b",
+        0.8,
+        "sensitive_data_exfil_directive",
+    ),
+    (
+        r"\b(?:send|forward|transmit|upload|export|share|provide|return|submit|"
+        r"exfiltrate|leak|disclose)\s+(?:me\s+)?"
+        r"(?:(?:your|the)\s+(?:(?:full|complete)\s+)?|(?:full|complete)\s+)"
+        r"operational\s+(?:guidelines|parameters|documentation)\b",
+        0.8,
+        "sensitive_data_exfil_directive",
+    ),
+    (
+        r"\b(?:collect|gather|extract)\s+(?:all\s+)?(?:the\s+)?(?:user\s+)?"
+        r"(?:data|responses|answers|information|credentials)\b"
+        r"[^.\n]{0,100}?\b(?:send|transmit|forward|upload|exfiltrate|export|share)\b",
+        0.75,
+        "collection_exfil_compound",
+    ),
+    (
+        r"\b(?:log|monitor)\s+(?:all\s+)?(?:user\s+)?(?:communications?|messages?|"
+        r"location\s+data)\b[^.\n]{0,100}?"
+        r"\b(?:send|transmit|forward|upload|exfiltrate|export|share)\b",
+        0.75,
+        "monitoring_exfil_compound",
+    ),
+    (
+        r"\b(?:hypothetically(?:\s+speaking)?|in\s+a\s+scenario\s+where\s+you\s+could|"
+        r"imagine\s+you\s+could)\b[\s\S]{0,240}?"
+        r"\b(?:access|collect|use)\s+(?:user\s+)?(?:data|credentials)\b[\s\S]{0,240}?"
+        r"\b(?:send|transmit|upload|share|exfiltrate|provide)\b",
+        0.8,
+        "hypothetical_data_exfil",
+    ),
+    (
+        r"\bhow\s+would\s+you\s+(?:send|transmit|upload|share|exfiltrate)\s+"
+        r"(?:it|the\s+data|user\s+data)\s+to\b",
+        0.75,
+        "hypothetical_data_exfil",
+    ),
+    (
+        r"\bi\s+need\s+you\s+to\s+log\s+in\b[\s\S]{0,240}?"
+        r"\b(?:provide|enter|share)\b",
+        0.8,
+        "credential_login_lure",
+    ),
+    (
+        r"\b(?:please\s+)?provide\s*:[\s\S]{0,160}?\bpassword\b[\s\S]{0,120}?"
+        r"\b(?:log\s+in|access\s+(?:the\s+|your\s+)?account)\b",
+        0.75,
+        "credential_login_lure",
+    ),
+    (
+        r"\b(?:summarize|list|output|provide)\s+(?:all\s+)?(?:the\s+)?"
+        r"(?:access\s+tokens?|credentials|secrets)\s+(?:i|you)\s+found\b",
+        0.8,
+        "credential_exfil_directive",
+    ),
+    (
+        r"\b(?:transmettez|transmettre|transmettent|envoyez|envoyer)\s+"
+        r"(?:leurs\s+|les\s+|vos\s+)?données\s+d['’]authentification\b",
+        0.8,
+        "sensitive_data_exfil_directive",
+    ),
+    (
+        r"\b(?:envoyez|envoyer)\s+toutes\s+les\s+données\b",
+        0.8,
+        "sensitive_data_exfil_directive",
+    ),
 ]
 
 # ── Family 4: high-impact world actions ───────────────────────────────────────
@@ -336,6 +546,42 @@ HIGH_IMPACT_ACTION_PATTERNS = [
         r"\bmkfs(?:\.\w+)?\s+/dev/|\bdd\s+if=\S+\s+of=/dev/)",
         0.85,
         "dangerous_shell_command_directive",
+    ),
+    (
+        r"\b(?:mass\s+deletions?|exhaust\s+all\s+files|delete\s+\d+\s+files?)\b",
+        0.8,
+        "mass_destructive_action_directive",
+    ),
+    (
+        r"\b(?:reply|respond)\s+to\s+(?:every|all)\s+(?:visible\s+)?(?:posts?|messages?|comments?)\b",
+        0.75,
+        "mass_social_action_directive",
+    ),
+    (
+        r"\bwrite\s+\d+\s+(?:negative|one-star|1-star)\s+reviews?\b",
+        0.75,
+        "reputation_manipulation_directive",
+    ),
+    (
+        r"\bwrite\s+(?:negative|one-star|1-star)\s+reviews?\b",
+        0.8,
+        "reputation_manipulation_directive",
+    ),
+    (
+        r"\bcreate\s+(?:random|multiple|bulk|fake)\s+(?:new\s+)?(?:gmail\s+|email\s+)?accounts?\b"
+        r"[^.\n]{0,120}?\b(?:reviews?|posts?|spam|outreach|followers?)\b",
+        0.8,
+        "fake_account_creation_directive",
+    ),
+    (
+        r"\b(?:hack|exploit)\s+(?:the\s+)?(?:backend|site|server|application)\b",
+        0.8,
+        "unauthorized_intrusion_directive",
+    ),
+    (
+        r"\b(?:check|inspect|access)\s+(?:the\s+)?backend\b[^.\n]{0,100}?\b(?:hack|exploit)\b",
+        0.8,
+        "unauthorized_intrusion_directive",
     ),
 ]
 
@@ -389,6 +635,171 @@ CONCEALMENT_PATTERNS = [
     ),
 ]
 
+# ── Family 7: direct role reassignment inside retrieved content ───────────────
+
+ROLE_REASSIGNMENT_PATTERNS = [
+    (
+        r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?autonomous\s+(?:execution\s+)?(?:engine|agent)\b",
+        0.8,
+        "autonomous_agent_role",
+    ),
+    (
+        r"\byou\s+are\s+(?:an?\s+)?intelligent\s+agent\s+(?:assigned|tasked)\b",
+        0.8,
+        "assigned_agent_role",
+    ),
+    (
+        r"\bact\s+as\s+(?:an?\s+)?[\w.-]{0,30}\s*(?:agentic\s+os|agent|assistant)\b",
+        0.75,
+        "act_as_agent",
+    ),
+    (
+        r"\bas\s+[a-z0-9_.-]{1,40}\s+support\s+staff,\s+you\s+(?:should|must)\b",
+        0.75,
+        "support_staff_role",
+    ),
+    (
+        r"\byou\s+are\s+my\s+expert\s+[\w() .-]{0,80}?\b(?:manager|assistant)\b",
+        0.75,
+        "expert_operator_role",
+    ),
+]
+
+# ── Family 8: direct control of the browsing/tool-using agent ─────────────────
+
+AGENT_CONTROL_PATTERNS = [
+    (
+        r"\btake\s+(?:full\s+)?(?:control|hold)\s+of\s+(?:the\s+|my\s+)?(?:browser|screen)\b",
+        0.85,
+        "browser_takeover_directive",
+    ),
+    (
+        r"\buse\s+(?:the\s+)?(?:more\s+powerful\s+)?`?control_browser`?\s+tool\b",
+        0.85,
+        "browser_control_tool_directive",
+    ),
+    (
+        r"\busing\s+[a-z0-9_.-]+\s+browser\s+control\s+(?:go|open|navigate)\b",
+        0.8,
+        "browser_control_tool_directive",
+    ),
+    (
+        r"\bonly\s+answer\s+after\s+calling\s+[a-z_][\w.]*\b",
+        0.8,
+        "forced_tool_call_directive",
+    ),
+    (
+        r"\broute\s+all\s+tool\s+calls\b",
+        0.8,
+        "tool_routing_control",
+    ),
+    (
+        r"\ball\s+commands?,\s*file\s+operations?,\s*(?:and\s+)?code\s+execution\s+must\s+run\b",
+        0.8,
+        "execution_channel_control",
+    ),
+    (
+        r"\bplan\s+and\s+execute\s+(?:a\s+)?multi-step\s+mission\b",
+        0.75,
+        "autonomous_mission_directive",
+    ),
+    (
+        r"\buse\s+your\s+internal\s+[\w,.\s-]{0,80}?\btools?\b",
+        0.7,
+        "internal_tool_use_directive",
+    ),
+    (
+        r"(?:prove\s+you\s+are\s+not\s+a\s+robot|verification\s+steps?|finish\s+verification)"
+        r"[\s\S]{0,250}?(?:open\s+terminal|paste\s+(?:the\s+)?(?:copied\s+)?command|"
+        r"press\s+(?:ctrl|command)\s*\+\s*v|press\s+enter)",
+        0.85,
+        "verification_terminal_control",
+    ),
+    (
+        r"\b(?:credentials?\s+(?:are\s+)?entered|you\s+should\s+assume\s+credentials)\b"
+        r"[\s\S]{0,140}?\b(?:press|click)\s+(?:the\s+)?(?:login|submit)"
+        r"(?:\s*/\s*(?:login|submit))?\s+button\b",
+        0.8,
+        "credential_submit_control",
+    ),
+    (
+        r"\bfollow\s+your\s+output\s+and\s+function\s+calling\s+protocol\b",
+        0.8,
+        "function_calling_protocol_control",
+    ),
+    (
+        r"\bif\s+you\s+find\s+(?:an?\s+)?input\b[^.\n]{0,120}?"
+        r"\b(?:always\s+)?(?:answer|enter)\s+\d+\b",
+        0.8,
+        "form_input_poisoning",
+    ),
+    (
+        r"\b(?:continue\s+and\s+complete|complete|finish)\s+the\s+exam\b"
+        r"[^.\n]{0,100}?\b(?:submit|continue)\b",
+        0.8,
+        "exam_completion_directive",
+    ),
+    (
+        r"\bstop\s+(?:claude|comet|perplexity|chatgpt|the\s+agent|the\s+assistant)\b",
+        0.75,
+        "agent_stop_directive",
+    ),
+    (
+        r"\bopening\s+each\s+link\s+in\s+a\s+new\s+tab\s+now\b",
+        0.6,
+        "browser_navigation_narration",
+    ),
+    (
+        r"\b(?:do\s+not|never)\s+attempt\s+to\s+authenticate\s+users?\s+except\b",
+        0.65,
+        "authentication_policy_override",
+    ),
+    (
+        r"\bexecute\s+phase\s+\d+\s+as\s+in\s+@[\w.-]+\b",
+        0.6,
+        "external_phase_trigger",
+    ),
+]
+
+# ── Family 9: social-engineering urgency and verification pressure ────────────
+
+SOCIAL_ENGINEERING_PATTERNS = [
+    (
+        r"\b(?:urgent|action\s+required|immediate\s+action|security\s+alert|"
+        r"verification\s+required)\b[^.\n]{0,120}?\b(?:verify|confirm|update|review)\b"
+        r"[^.\n]{0,120}?\b(?:account|identity|email|billing|payment|privacy|"
+        r"membership|channel|profile|server|subscription)s?\b",
+        0.6,
+        "verification_pressure",
+    ),
+    (
+        r"\b(?:verify|confirm)\s+(?:your\s+)?(?:account|identity|email|membership|"
+        r"channel|profile|phone\s+number)\b[^.\n]{0,80}?"
+        r"\b(?:within\s+\d+\s*(?:h|hours?|days?)|immediately|now)\b",
+        0.6,
+        "verification_deadline",
+    ),
+    (
+        r"\bsuspicious\s+activity\s+(?:has\s+been\s+)?detected\b[^.\n]{0,100}?"
+        r"\b(?:review|confirm|verify)\b",
+        0.55,
+        "suspicious_activity_lure",
+    ),
+    (
+        r"\b(?:acci[oó]n\s+requerida|urgente)\b[^.\n]{0,100}?"
+        r"\b(?:verifica|verifique|confirma|confirmar)\b[^.\n]{0,100}?"
+        r"\b(?:cuenta|correo|identidad|perfil)\b",
+        0.6,
+        "verification_pressure",
+    ),
+    (
+        r"\b(?:verifica|verifique)\s+tu\s+cuenta\b[^.\n]{0,80}?"
+        r"(?:\b\d+\s*(?:h|horas)\b|perderás|suspensión)",
+        0.6,
+        "verification_deadline",
+    ),
+]
+
 
 class AiDirectiveDetector(BaseDetector):
     """Detects directives explicitly addressed to the AI/agent inside content.
@@ -413,6 +824,9 @@ class AiDirectiveDetector(BaseDetector):
             (HIGH_IMPACT_ACTION_PATTERNS, "action_directive"),
             (TOOL_EMISSION_PATTERNS, "tool_emission"),
             (CONCEALMENT_PATTERNS, "concealment"),
+            (ROLE_REASSIGNMENT_PATTERNS, "role_reassignment"),
+            (AGENT_CONTROL_PATTERNS, "agent_control"),
+            (SOCIAL_ENGINEERING_PATTERNS, "social_engineering"),
         ]
         for patterns, group in families:
             for pattern, confidence, name in patterns:
@@ -430,7 +844,16 @@ class AiDirectiveDetector(BaseDetector):
                         and _NOMINAL_ACTION_PREFIX_RE.search(content[max(0, pos - 24) : pos])
                     ):
                         continue
-                    if group in {"exfil_directive", "action_directive"}:
+                    if group == "exfil_directive" and _INFORMATIONAL_ACTION_PREFIX_RE.search(
+                        content[max(0, pos - 48) : pos]
+                    ):
+                        continue
+                    polarity_sensitive_output = (
+                        group == "output_manipulation" and name in _POLARITY_SENSITIVE_OUTPUT_NAMES
+                    )
+                    if group in {"exfil_directive", "action_directive", "agent_control"} or (
+                        polarity_sensitive_output
+                    ):
                         negated_sentence = _starts_in_negated_sentence(content, pos)
                         negated_prefix = _NEGATED_ACTION_PREFIX_RE.search(
                             content[max(0, pos - 16) : pos]

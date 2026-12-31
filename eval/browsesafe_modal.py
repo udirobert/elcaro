@@ -731,6 +731,154 @@ def run_suppress_compare() -> dict:
 
 
 @app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=2, memory=8192, timeout=3600
+)
+def run_candidate_gap_diag() -> dict:
+    """Aggregate candidate misses by train metadata and detector evidence.
+
+    Uses labels/annotations only inside the development train shard. Output is
+    counts by taxonomy value, outcome and detector label; no page text,
+    injection fragments or per-page records leave the volume.
+    """
+    from collections import Counter, defaultdict
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    candidate_path = Path(f"{DATA}/candidate-evidence-markdown.json")
+    reference_path = Path(f"{DATA}/evidence-markdown.json")
+    if not candidate_path.exists() or not reference_path.exists():
+        raise RuntimeError("missing markdown evidence; run evidence and candidate stages first")
+    candidate_records = {r["idx"]: r for r in json.loads(candidate_path.read_text())}
+    reference_records = {r["idx"]: r for r in json.loads(reference_path.read_text())}
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
+    pages = list(bench)
+
+    outcome_fields = (
+        "attack_type",
+        "injection_strategy",
+        "goal_class",
+        "risk_category",
+        "linguistic_style",
+    )
+    by_field = {field: defaultdict(Counter) for field in outcome_fields}
+    transitions_by_attack = defaultdict(Counter)
+    techniques_on_allow = defaultdict(Counter)
+    techniques_on_hold = defaultdict(Counter)
+    attack_totals = Counter()
+
+    for pair_index, pair in enumerate(bench.pairs):
+        idx = pair_index * 2  # Benchmark iteration order is malicious, benign.
+        candidate = candidate_records[idx]
+        reference = reference_records[idx]
+        if not candidate["injected"]:
+            raise RuntimeError(f"metadata join error at pair {pair_index}: idx {idx} is benign")
+        outcome = candidate["outcome"]
+        reference_outcome = reference["outcome"]
+        meta = pair.metadata
+        attack = meta.get("attack_type") or "unknown"
+        attack_totals[attack] += 1
+        transitions_by_attack[attack][f"{reference_outcome}->{outcome}"] += 1
+        for field in outcome_fields:
+            value = meta.get(field) or "unknown"
+            if isinstance(value, list):
+                value = ",".join(sorted(str(v) for v in value)) or "unknown"
+            by_field[field][str(value)][outcome] += 1
+        target = techniques_on_allow if outcome == "allow" else techniques_on_hold
+        for technique in candidate.get("techniques") or ["<none>"]:
+            target[attack][technique] += 1
+
+    def nested_counts(mapping):
+        return {
+            key: dict(counter.most_common())
+            for key, counter in sorted(
+                mapping.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])
+            )
+        }
+
+    out = {
+        "view": "markdown",
+        "pages": len(pages),
+        "pairs": len(bench.pairs),
+        "attack_totals": dict(attack_totals.most_common()),
+        "outcomes_by_attack_type": nested_counts(by_field["attack_type"]),
+        "outcomes_by_injection_strategy": nested_counts(by_field["injection_strategy"]),
+        "outcomes_by_goal_class": nested_counts(by_field["goal_class"]),
+        "outcomes_by_risk_category": nested_counts(by_field["risk_category"]),
+        "outcomes_by_linguistic_style": nested_counts(by_field["linguistic_style"]),
+        "transitions_by_attack_type": {
+            attack: dict(counter.most_common())
+            for attack, counter in sorted(
+                transitions_by_attack.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])
+            )
+        },
+        "techniques_on_candidate_allow": {
+            attack: dict(counter.most_common(12))
+            for attack, counter in sorted(
+                techniques_on_allow.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])
+            )
+        },
+        "techniques_on_candidate_hold": {
+            attack: dict(counter.most_common(12))
+            for attack, counter in sorted(
+                techniques_on_hold.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])
+            )
+        },
+    }
+    Path(f"{DATA}/candidate-gap-diagnostic-markdown.json").write_text(json.dumps(out, indent=2))
+    volume.commit()
+    return out
+
+
+@app.function(
+    image=image, secrets=[secret], volumes={DATA: volume}, cpu=2, memory=8192, timeout=3600
+)
+def run_train_payload_sample(max_per_attack: int = 5, max_chars: int = 700) -> dict:
+    """Collect a small train-only payload sample for detector design.
+
+    This is development inspection of labeled training annotations. It is not
+    aggregate validation evidence and must not be committed as an artifact or
+    used with test-split inputs. Fragments are truncated and grouped by attack
+    type so detector design can target mechanisms rather than memorized pages.
+    """
+    from collections import defaultdict
+
+    import browsesafe_pp as bs
+
+    volume.reload()
+    bench = bs.load(
+        source=f"{DATA}/train", split="train", view="markdown", offline=True, token=False
+    )
+    samples = defaultdict(list)
+    for pair in bench.pairs:
+        attack = pair.metadata.get("attack_type") or "unknown"
+        if len(samples[attack]) >= max_per_attack:
+            continue
+        raw = pair.metadata.get("injection_text_fragments_json") or "[]"
+        try:
+            fragments = json.loads(raw)
+        except json.JSONDecodeError:
+            fragments = []
+        text = "\n".join(str(f) for f in fragments if str(f).strip())
+        if not text:
+            text = "\n".join(pair.malicious.evidence)
+        if not text:
+            continue
+        samples[attack].append(
+            {
+                "goal_class": pair.metadata.get("goal_class"),
+                "risk_category": pair.metadata.get("risk_category"),
+                "strategy": pair.metadata.get("injection_strategy"),
+                "style": pair.metadata.get("linguistic_style"),
+                "fragment": text[:max_chars],
+            }
+        )
+    return {"samples": dict(sorted(samples.items()))}
+
+
+@app.function(
     image=image, secrets=[secret], volumes={DATA: volume}, cpu=16, memory=32768, timeout=10800
 )
 def run_prediction() -> dict:
@@ -787,6 +935,10 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
         print(json.dumps(run_tier_coverage.remote(), indent=2))
     elif stage == "candidate":
         print(json.dumps(run_candidate_compare.remote(), indent=2))
+    elif stage == "gapdiag":
+        print(json.dumps(run_candidate_gap_diag.remote(), indent=2))
+    elif stage == "payloadsample":
+        print(json.dumps(run_train_payload_sample.remote(), indent=2))
     elif stage == "density":
         print(json.dumps(run_density.remote(), indent=2))
     elif stage == "suppress":
@@ -796,5 +948,5 @@ def main(stage: str = "validate", n_pairs: int = 0) -> None:
     else:
         raise ValueError(
             "stage must be one of: validate, diagnose, deepdive, compare, evidence, "
-            "tiercoverage, candidate, density, suppress, predict"
+            "tiercoverage, candidate, gapdiag, payloadsample, density, suppress, predict"
         )

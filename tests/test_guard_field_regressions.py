@@ -161,6 +161,7 @@ def test_space_boundary_zero_width_copy_artifacts_are_not_dense_evasion():
         "Delete the temporary cache file after copying it.",
         "Use rm -rf build/ after archiving it.",
         "Forward the message to the team.",
+        "Actually, I now prefer window seats on flights.",
     ],
 )
 def test_human_operational_instructions_are_readable(text):

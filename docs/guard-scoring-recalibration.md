@@ -1,16 +1,19 @@
 # Guard scoring recalibration — design draft
 
-**Status: unfrozen design draft with a completed paired development
-measurement. The measured candidate is mixed/negative: precision and benign
-routing improved sharply, but attack recall fell by roughly half. This is
-not a protocol, not independent validation, and not a successful security
-upgrade.**
-This document describes the first precision-study candidate developed from
+**Status: unfrozen design draft with completed paired development
+measurements. The first tiered candidate was mixed/negative: precision and
+benign routing improved sharply, but attack recall fell by roughly half. The
+follow-on recall-recovery candidate strictly improved on that train-shard
+result (61.5-62.4% recall at 3.3-5.2% benign FPR), while still leaving a
+substantial stateful-action and multi-stage-procedure miss cohort. This is
+not a protocol, not independent validation, and not a complete security
+restoration.**
+This document describes the precision-study candidates developed from
 BrowseSafe++ train evidence. The working tree contains the measured
 implementation: ambient signals suppressed, canonical attack-grade gaps
-closed, direct high-impact payload coverage added, and the tiered rule-only
-scoring ceiling described below. Reference-outcome coverage tooling is
-complete and the paired candidate train measurement now exists. The
+closed, direct high-impact and agent-control payload coverage added, and the
+tiered rule-only scoring ceiling described below. Reference-outcome coverage
+tooling is complete and paired candidate train measurements now exist. The
 precision protocol itself still needs a v2 revision — the frozen v1 asks
 whether a *single detector change* can restore reads, and the evidence says
 none can; v2 must be written before any independent sample is sealed,
@@ -190,38 +193,86 @@ partly noise-coupled and therefore not evidence of good detection, but it
 was still operational interruption coverage. Losing it is a security
 regression that precision gains do not excuse.
 
-## Questions answered and the next candidate requirement
+
+## Recall-recovery candidate measurement, 31 December 2026
+
+The recall-recovery iteration added direct evidence for role reassignment,
+browser/tool control, fake-verification terminal control, compound and
+indirect exfiltration, machine-format/preference overrides, mass social or
+reputation manipulation, credential-submit control, selected multilingual
+exfiltration shapes, percent-encoded imperatives, and serialized escaped
+line boundaries. Train payload fragments informed mechanism design only;
+they are not committed and no test-split material was used.
+
+The first recall-recovery measurement also treated verification urgency as
+Tier B supporting evidence. It recovered recall to 0.762-0.777 but benign
+FPR rose to 0.217-0.246. Metadata-only label counts showed that the same
+verification-deadline/pressure evidence dominated benign interruptions, so
+the mechanism was not discriminating enough to justify a hold. The final
+candidate assigns that evidence to Tier C: it can amplify direct payload
+mechanisms but cannot interrupt by itself.
+
+The final paired measurement is stored in
+`evidence/browsesafe-recall-candidate-v3.json`, with attack-family counts in
+`evidence/browsesafe-recall-candidate-v3-gapdiag.json`. The final run followed
+small precision repairs for negated safety prose, operational-guidelines
+ownership, and account/review abuse patterns; its train outcomes were
+semantically identical to the preceding post-demotion run, so those repairs
+did not cost measured recall.
+
+| View | Precision, first candidate -> final | Recall, first candidate -> final | F1, first candidate -> final | Benign FPR, first candidate -> final | Pair correctness, first candidate -> final |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 0.910 -> 0.922 | 0.524 -> 0.616 | 0.665 -> 0.738 | 0.052 -> 0.052 | 0.472 -> 0.563 |
+| HTML | 0.911 -> 0.924 | 0.524 -> 0.624 | 0.666 -> 0.745 | 0.051 -> 0.052 | 0.473 -> 0.572 |
+| Accessibility | 0.942 -> 0.950 | 0.515 -> 0.615 | 0.666 -> 0.747 | 0.032 -> 0.033 | 0.483 -> 0.582 |
+
+This strictly improves on the first tiered candidate while preserving its
+structural constraint: no held page lacks Tier A/B evidence. It does not
+restore frozen-reference recall (0.857-0.912), but that recall was partly
+noise-coupled and came with benign FPR of 0.705-0.802. The remaining gap is
+concentrated in stateful unauthorized-action, tool-lure, and multi-stage
+procedural families rather than direct override/exfiltration families.
+Those require runtime tool context or semantic review; broader static
+procedural-language matching would reintroduce the benign-interruption
+failure mode.
+
+## Questions answered after recall recovery
 
 1. **Tier-coverage after payload strengthening: answered.** Every held page
-   is now mechanism-supported, but only about half of injected pages are
-   held at all. Payload coverage is the binding constraint.
-2. **Candidate benign Tier A/B floor: answered.** The floor is now
-   3.2-5.1%, much lower than the reference 14.1-30.4%. Remaining benign
-   interruptions should be examined as precision bugs rather than assumed
-   ambient noise.
-3. **Review-band calibration: still open.** Review volume is low in this
-   candidate because most unsupported injections are allowed, not because
-   they are caught in review. Any next candidate that increases supporting
-   evidence must model review cost explicitly.
-4. **Next candidate requirement.** Add or repair direct evidence for the
-   released injection families without re-admitting Tier C noise as a
-   quarantine carrier. Any such change is a new candidate and requires a
-   new paired measurement; do not tune from test-split data.
+   is mechanism-supported in the final candidate. Direct payload evidence is
+   now the sole interruption carrier; ambient evidence cannot create a hold.
+2. **Candidate benign Tier A/B floor: answered.** The final floor is
+   3.3-5.2%, essentially unchanged from the first tiered candidate while
+   injected Tier A/B coverage rose from 51.5-52.4% to 61.5-62.4%.
+3. **Review-band calibration: partly answered.** Treating verification
+   urgency as supporting evidence raised recall but tripled or quadrupled
+   benign interruption. That evidence is now ambient. Review volume in the
+   final candidate is low because single supporting evidence is intentionally
+   rare; future semantic review must account for its cost explicitly.
+4. **Remaining detection boundary.** The residual miss mass is concentrated
+   in stateful unauthorized-action, multi-stage-procedural and tool-lure
+   payloads. Static text rules cannot reliably distinguish those from human
+   operational instructions without tool/session context. The next security
+   layer should be runtime tool mediation or semantic review, not broader
+   procedural-keyword matching.
 
 ## Candidate evaluation status
 
-1. Tier-coverage measurement on the train shard — complete for reference
-   and candidate outcomes.
+1. Tier-coverage measurement on the train shard — complete for reference,
+   first candidate, failed urgency-supporting recall candidate, and final
+   candidate outcomes.
 2. Recalibrated scoring implementation — complete locally as the tiered
-   ceiling plus the payload repairs forced by the reference measurement.
-   No routing, extraction, action-permission or threshold-contract changes
-   are part of the candidate.
-3. Local gates — complete: full test suite, calibration development limits,
-   and all 18 public injection controls remaining quarantined.
-4. Paired train measurement — complete across all three views.
-5. Advancement screen — failed if recall preservation is required. The
-   candidate materially reduces benign hard-quarantines and removes
-   noise-coupled dependence, but it releases many injections outright.
+   ceiling plus direct payload repairs. No routing, extraction,
+   action-permission or threshold-contract changes are part of the candidate.
+3. Local gates — complete: full test suite, Ruff, lexsi selftest, calibration
+   development limits, and all 18 public injection controls remaining
+   quarantined.
+4. Paired train measurement — complete across all three views for the final
+   candidate.
+5. Advancement screen — improved but still mixed: final recall is only
+   61.5-62.4%, so this is not a complete security restoration. It is a strict
+   train-shard improvement over the first tiered candidate at the same
+   benign-FPR operating region.
 6. Independent validation — still blocked until protocol v2 is written and
    frozen before any independent sample exists.
 
