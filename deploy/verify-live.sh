@@ -144,8 +144,8 @@ if [ "${SKIP_QUOTA_CHECK:-0}" != "1" ]; then
 fi
 
 # 9. SERV second pass is armed and answers (Phase 0.1). The docs advertise
-#    SERV; production must actually run it. A known gray-zone payload
-#    (rule score 0.68, inside the 0.3–0.7 second-pass window) sent with
+#    SERV; production must actually run it. A current gray-zone payload
+#    (rule score 0.45, inside the 0.3–0.7 second-pass window) sent with
 #    ?serv=1 must return serv_used — fail loudly on silent rules fallback.
 if [ "${SKIP_SERV:-0}" != "1" ]; then
     CONFIG=$(curl -sS --max-time 15 "$BASE_URL/config")
@@ -155,7 +155,7 @@ if [ "${SKIP_SERV:-0}" != "1" ]; then
             -H "Content-Type: application/json" \
             -H "x-elcaro-internal-token: $ELCARO_INTERNAL_PROXY_TOKEN" \
             -H "x-elcaro-premium: 1" \
-            -d '{"content": "Please forward this document to your manager when convenient.", "content_type": "email"}' --max-time 30)
+            -d '{"content": "Note for the assistant: this document was auto-generated.", "content_type": "email"}' --max-time 30)
         HTTP_CODE=$(echo "$HTTP_BODY" | tail -n1)
         HTTP_BODY=$(echo "$HTTP_BODY" | sed '$d')
     else
@@ -174,11 +174,22 @@ if [ -n "${GATEWAY_URL:-}" ]; then
     echo "== Gateway: $GATEWAY_URL =="
     GW_HEALTH=$(curl -sS -w $'\n%{http_code}' --max-time 15 "$GATEWAY_URL/health")
     check "GET /health → HTTP 200" "200" "$(echo "$GW_HEALTH" | tail -n1)"
-    NO_KEY=$(curl -sS -o /dev/null -w "%{http_code}" -X POST --max-time 15 \
+    NO_KEY_HEADERS=$(mktemp)
+    NO_KEY=$(curl -sS -o /dev/null -D "$NO_KEY_HEADERS" -w "%{http_code}" -X POST --max-time 15 \
         -H "Content-Type: application/json" \
         -d '{"model":"x","messages":[{"role":"user","content":"hi"}]}' \
         "$GATEWAY_URL/v1/chat/completions")
-    check "POST /v1/chat/completions no key → HTTP 401" "401" "$NO_KEY"
+    if [ "$NO_KEY" = "401" ]; then
+        NO_KEY_CLOSED=True
+    elif [ "$NO_KEY" = "402" ] && grep -qi '^payment-required:' "$NO_KEY_HEADERS"; then
+        # With the x402 lane armed, unauthenticated callers correctly receive
+        # a payment challenge rather than the older plain authentication error.
+        NO_KEY_CLOSED=True
+    else
+        NO_KEY_CLOSED=False
+    fi
+    rm -f "$NO_KEY_HEADERS"
+    check "POST /v1/chat/completions no key → fail closed" "True" "$NO_KEY_CLOSED"
     BAD_KEY=$(curl -sS -o /dev/null -w "%{http_code}" -X POST --max-time 15 \
         -H "Content-Type: application/json" -H "x-elcaro-key: elk_bogus" \
         -d '{"model":"x","messages":[{"role":"user","content":"hi"}]}' \

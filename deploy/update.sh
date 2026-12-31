@@ -12,6 +12,8 @@
 #      changes in the file take effect (a plain `pm2 restart` would keep the
 #      env frozen in pm2's dump)
 #   6. Smoke-check /health
+#   7. pm2 save — only after the health check, so a reboot restores the
+#      verified process/environment rather than pm2's stale dump
 #
 # Rollback if anything goes wrong after a successful update:
 #   git checkout <anchor hash printed below> && pm2 restart elcaro-miner
@@ -103,10 +105,15 @@ if ! echo "$RESPONSE" | grep -q "healthy"; then
     exit 1
 fi
 
+# 7. Persist the process state only after the replacement is healthy. Without
+#    this, pm2 resurrect can restore the pre-startOrRestart environment dump.
+echo "→ Saving PM2 process state..."
+pm2 save
+
 echo ""
 echo "=== Update complete: $PREV_COMMIT → $(git rev-parse --short HEAD) ==="
 
-# 7. Quota arming is part of the contract, and it is the one thing a restart can
+# 8. Quota arming is part of the contract, and it is the one thing a restart can
 #    silently undo: `pm2 restart` reuses the env frozen in pm2's dump, so limits
 #    added to the ecosystem file stay dead until a startOrRestart. The free-scan
 #    quota once ran idle in production for exactly that reason. Read it back
