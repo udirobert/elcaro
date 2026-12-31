@@ -60,6 +60,16 @@ and will be published here after notification (26 Feb 2027); see the note
 in the repository `.gitignore`. Do not reuse held-out material to meet a
 deadline.
 
+## Security research participation sequence
+
+The broader January–February plan for hackathons, bug bounties and research
+venues is in the [security research participation roadmap](security-research-roadmap.md).
+Its ordering deliberately subordinates new external activity to the existing
+validation obligations: final Drawerrr revisions, sealing the protocol-v2
+sample and submitting the already-prepared HotSoS manuscript. The Frontier
+hackathon, ViKernel red-team exercise, any bug-bounty target and SAIS '27 are
+research inputs or stretch goals, not substitutes for independent validation.
+
 ## Replay the invoice demo
 
 With project dependencies installed, run from the repository root:

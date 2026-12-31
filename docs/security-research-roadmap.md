@@ -1,0 +1,194 @@
+# Security research participation roadmap
+
+Status as of 31 December 2026. This is the public operating plan for external
+security research, hackathons, bug bounties and validation venues. It is not a
+commitment to enter every listed program, and it does not change the frozen
+[protocol-v2 independent operating-point study](guard-precision-v2.md).
+
+## Product thesis under test
+
+Elcaro's strongest research contribution is not another prompt-injection
+classifier. It is **measured mediation for tool-using agents**:
+
+1. route untrusted content before reasoning (`allow` / `review` / `quarantine`);
+2. treat that routing as evidence, never as downstream action authorization;
+3. mediate consequential actions separately at the exact tool-call boundary;
+4. measure attack failure, benign utility, false refusals, review burden and
+   approval burden together.
+
+Runtime action mediation is an active research area, not a novel category
+Elcaro can claim alone. Adjacent systems and benchmarks already examine
+tool-call kernels, action auditors and two-layer defenses. The contribution to
+prove is therefore comparative and operational: provenance-aware mediation,
+calibrated operator review, exact-action approval semantics, and honest
+security/utility measurement in a working open system.
+
+## Sequencing constraints
+
+The next month has several hard dependencies:
+
+1. **Do not weaken the validation boundary.** The production canary remains a
+   train-split-informed deployment, not independent validation. Protocol v2 is
+   frozen, but its sample is not sealed.
+2. **Drawerrr first.** The existing Drawerrr entry can be revised until 4
+   January 2027. Do not displace that deadline.
+3. **HotSoS before Frontier if they conflict.** The HotSoS manuscript is
+   submission-ready but blocked on OpenReview profile activation; its deadline
+   is 17 January, the same weekend as Frontier. Frontier participation is
+   conditional on HotSoS being submitted or otherwise no longer blocked.
+4. **No overlapping submissions.** A SAIS paper must not substantially overlap
+   the HotSoS manuscript or violate either venue's dual-submission rules.
+5. **No hackathon pre-build.** Frontier requires the submitted project to be
+   built during the 48-hour event. Design and validation work may be prepared;
+   implementation of the hackathon artifact may not.
+
+## Priority order
+
+### 1. Seal the protocol-v2 independent sample
+
+This remains the methodological prerequisite for stronger claims. Before any
+SAIS submission or broad detector claim:
+
+- recruit the curator, attack author and reviewers specified by protocol v2;
+- collect the 120 items without running any engine on candidates;
+- seal the manifest digest before unblinding;
+- freeze the runner and scan once under the frozen arms;
+- publish only the permitted aggregate outcomes.
+
+A hackathon prototype or bug-bounty case study must not be presented as a
+substitute for this study.
+
+### 2. Frontier Security Hackathon 2027 — conditional entry
+
+- **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows)
+- **Format:** online, 48 hours, solo or teams of up to four
+- **Dates:** 15–17 January 2027; confirm the exact kickoff/submission times in
+  the organizer's kickoff materials because the public page displays multiple
+  timezone conventions
+- **Tracks:** Break, Defend, Agents for security, Agent supply chain
+- **Judging:** impact/effectiveness 40%, technical depth 30%, code quality and
+  docs 20%, originality 10%
+- **Rules constraint:** build during the 48 hours. Open-source libraries,
+  frameworks and APIs are allowed; submitting an existing project or adding to
+  one is not. Offensive work is limited to the participant's own code or
+  in-scope submissions.
+- **Status:** intended but not confirmed. Registration was not completed by
+  the automated browser attempt; do not treat the entry as registered until
+  the signed-in user confirms it in Luma. The dependency-rule question below
+  was sent to the host through Luma on 31 December; answer pending.
+
+The suitable entry is a **clean-room runtime action-mediation prototype** in
+the Defend track, not Elcaro itself. The working concept is:
+
+- intercept mock MCP/tool calls;
+- canonicalize the exact action shape and arguments;
+- bind the action to user intent, source-content hash and content verdict;
+- decide allow / require exact-action approval / deny;
+- make approvals single-use and bound to the normalized exact action;
+- use mock email, filesystem, shell and payment tools;
+- report attack success, benign completion, false refusals and approval
+  burden over a small scripted scenario harness.
+
+Elcaro may be used only as an external library/API dependency if the
+organizers confirm that this does not violate the existing-project rule.
+Otherwise the hackathon artifact must use a minimal fresh scanner interface or
+mock content verdicts. The question sent to the organizers is:
+
+> Can a new project built during the hackathon use Elcaro, an existing
+> MIT-licensed project authored by a participant, as an external library or
+> API dependency if the submitted application code is new and no hackathon
+> implementation is added to Elcaro itself?
+
+Do not write the hackathon implementation before kickoff. Preparing test
+scenarios, reading rules and doing independent validation work are separate;
+copying a prebuilt artifact into the event would violate the stated rule.
+
+### 3. ViKernel RedTeam — adversarial research input
+
+- **Program:** [ViKernel RedTeam / AI Model Hacking Hackathon](https://huggingface.co/blog/FINAL-Bench/ai-model-hacking-hackathon-safe-ai-is-built-by-eve)
+- **Format:** browser-only attack research against a sanctioned mock agent and
+  action-boundary security kernel
+- **Current value:** learn how a runtime action kernel fails; not a validation
+  of Elcaro and not primarily a prize strategy
+
+Use it to study mechanism classes: canonicalization mismatch, approval
+fatigue, false refusals, multi-step benign-looking actions, race conditions,
+audit-chain gaps and tool-composition attacks. Findings may inform Elcaro's
+mediation design at mechanism level. Do not copy benchmark-specific payloads
+into detectors as a substitute for general mechanisms.
+
+### 4. Select one bug-bounty target
+
+Do not test multiple production agent products casually. Pick one target only
+after reading its current scope and rules, then use owned test accounts,
+harmless canaries and reproducible methodology.
+
+| Candidate | Why it fits | Main caution |
+| --- | --- | --- |
+| [Mozilla 0DIN](https://0din.ai/scope) | Explicitly expanded to agentic AI vulnerabilities: exfiltration, arbitrary writes, code/command execution across agentic products. Rewards can be material. | Findings must be original, current and within its scope; follow confidentiality and coordinated disclosure. |
+| [OpenAI Safety Bug Bounty](https://openai.com/index/safety-bug-bounty/) | Explicitly covers third-party prompt injection and data exfiltration in agentic products, including MCP, when reproducible at least 50% of the time and materially harmful. | A model merely following malicious text is not enough; show a product-control failure and material harm. |
+| [GitHub Copilot bounty](https://bounty.github.com/targets/github-copilot.html) | Coding-agent boundary, mediation bypass, unauthorized action and missing confirmation are directly aligned. | Several obvious comment-injection paths are known or mitigated; use owned repositories and show impact outside the assigned boundary. |
+| [Google AI VRP](https://bughunters.google.com/about/rules/google-friends/ai-vulnerability-reward-program-rules) | Explicit rogue-action and sensitive-data-exfiltration categories. | Requires clear victim impact; use only controlled test accounts and data. |
+| [Microsoft Copilot bounty](https://www.microsoft.com/en-us/msrc/bounty-ai) | Enterprise agent impact would be highly relevant. | Prompt injection generally needs security impact on users other than the attacker; test-tenant setup is heavier. |
+
+A valid research loop is:
+
+1. define the boundary the product should enforce;
+2. build two owned victim/attacker contexts or test tenants as required;
+3. use synthetic secrets and harmless destinations;
+4. measure reproducibility across fresh sessions;
+5. record product, model, version, timestamps and exact action traces;
+6. report through the program before public disclosure;
+7. after coordinated disclosure, publish the defensive comparison showing how
+   content mediation and exact-action mediation interrupt the trajectory.
+
+Do not treat "the model did something bad" as sufficient. The report must
+identify the product control that should have prevented the outcome.
+
+### 5. SAIS '27 — stretch research target
+
+- **Venue:** [USENIX Conference on Secure Agentic-AI Systems](https://www.usenix.org/conference/sais27/call-for-papers)
+- **Submission deadline:** 4 February 2027, 23:59 AoE
+- **Fit:** prompt injection, secure tool integration, capability confinement,
+  policy/planning guards, evaluation and benchmarking
+- **Status:** stretch goal, not a commitment
+
+A plausible contribution is a comparative study of content mediation only,
+action mediation only and joint content+action mediation. Required metrics
+include attack success, legitimate task completion, false refusals,
+over-defense cost, review burden, approval burden and latency. Public or
+reproducible benchmarks such as AgentDojo-style tool-use tasks can complement,
+but not replace, the sealed protocol-v2 operating-point study.
+
+Submit only if the independent sample is sealed, the runner is frozen, the
+results are inspectable in aggregate, and overlap with the HotSoS manuscript
+is acceptable under both venues' rules. Otherwise skip rather than weakening
+the validation.
+
+### 6. Continuous watchlist
+
+These are useful inputs or later opportunities, not immediate commitments:
+
+- [Gray Swan indirect prompt-injection research](https://grayswan.ai/hazards/prompt-injection):
+  monitor recurring Arena events and released benchmark methodology. Treat as
+  adversarial evidence, not proof of defense.
+- [AgentDojo](https://agentdojo.spylab.ai/) and related tool-use benchmarks:
+  use for task-completion and attack-trajectory comparisons; self-run results
+  are not third-party validation.
+- [x402 Payload](https://events.linuxfoundation.org/x402-payload-north-america/)
+  and agentic-commerce events: relevant once exact-action payment mediation
+  exists as a working artifact.
+- Colosseum/Solana agent hackathons: reconsider only if the project chooses
+  the agent-payments startup route; do not displace the security-validation
+  sequence.
+
+## Non-goals and guardrails
+
+- Do not test real third-party systems outside an explicit program scope.
+- Do not use real secrets, personal inboxes or uncontrolled victim accounts.
+- Do not publish exploit payloads before coordinated disclosure.
+- Do not convert attack-competition results into detector overfitting.
+- Do not claim independent validation from hackathon judging, benchmark
+  self-runs, production-canary behavior or a successful demo.
+- Do not imply that content scanning authorizes downstream actions.
+- Do not build the Frontier artifact before the event window.

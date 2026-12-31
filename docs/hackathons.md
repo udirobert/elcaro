@@ -2,6 +2,40 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
+## Frontier Security Hackathon 2027 — intended, not confirmed
+
+- **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows) ·
+  online · 15–17 January 2027 · teams of 1–4
+- **Tracks:** Break, Defend, Agents for security, Agent supply chain
+- **Prizes:** $3,000+ across grand prize, track winners and Best Break
+- **Status (2026-12-31):** intended but **not registered/confirmed**. The
+  signed-in Luma page showed a registration control, but the automated browser
+  click did not complete registration. Treat participation as uncommitted
+  until the user confirms registration manually. The dependency-rule question
+  was sent to the host through Luma; answer pending.
+- **Entry constraint:** the published rules require the project to be built
+  during the 48-hour event. Open-source libraries, frameworks and APIs are
+  allowed, but submitting an existing project or adding to one is not.
+  Therefore Elcaro itself is not a valid submission. A clean-room runtime
+  action-mediation prototype is the intended Defend-track concept; using
+  Elcaro even as a dependency requires explicit organizer clarification.
+- **Dependency:** the event overlaps the HotSoS deadline weekend. Do not let
+  it displace the already-prepared HotSoS submission or the protocol-v2
+  independent-validation work.
+- **Operational plan and guardrails:** [security-research-roadmap.md](security-research-roadmap.md).
+
+## ViKernel RedTeam — adversarial research watchlist
+
+- **Program:** [AI Model Hacking Hackathon / ViKernel RedTeam](https://huggingface.co/blog/FINAL-Bench/ai-model-hacking-hackathon-safe-ai-is-built-by-eve)
+- **Status (2026-12-31):** watchlist / bounded participation only. The value
+  is learning how a live action-boundary security kernel fails under sanctioned
+  attack, not benchmarking Elcaro or optimizing for the small prizes.
+- **Use:** extract mechanism-level requirements for exact-action mediation:
+  canonicalization mismatch, false refusal, approval fatigue, multi-step
+  benign-looking actions, race conditions and audit-chain gaps.
+- **Guardrail:** stay inside the sanctioned mock target; do not use the
+  exercise as a pretext to test real third-party systems.
+
 ## Drawerrr AI prompt injection safety challenge - submitted 29 December 2026
 
 Elcaro Guard was submitted to the [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
