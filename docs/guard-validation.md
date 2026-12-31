@@ -436,6 +436,16 @@ sealed study shows more injection releases, more benign interruption or more
 benign hard quarantines than the first tiered candidate, the canary should
 be rolled back or corrected before broader use.
 
+Follow-on production revision `1bb81b648e8d09a418ce1c63f5fac19bccee7d23`
+was deployed the same day. It preserved the measured scoring candidate and
+thresholds while changing operator/agent-facing mediation copy, scan-result
+hierarchy, integration doctrine, and review-band human summaries. The remote
+pre-restart gate passed 1,054 tests, both services restarted, PM2 state was
+saved, the anonymous quota was armed, and the full live verification suite
+passed 30/30 checks. Netlify published that exact frontend revision. This
+follow-on deployment remains the same measured canary, not independent
+validation.
+
 ## Density and suppression measurements, 29 December 2026
 
 Two further train-shard measurements closed the precision-separation
