@@ -1,0 +1,68 @@
+{
+  "dataset": "perplexity-ai/browsesafe-plus-plus",
+  "shard": "data/members-train-0000.parquet",
+  "n_pairs_requested": 0,
+  "seed": 42,
+  "views": {
+    "markdown": {
+      "pairs": 1317,
+      "pages": 2634,
+      "valid": 2634,
+      "abstained": 0,
+      "errors": 0,
+      "coverage": 1.0,
+      "precision_valid": 0.5457594633445136,
+      "recall_valid": 0.8648443432042521,
+      "f1_valid": 0.6692126909518213,
+      "benign_fpr_valid": 0.7198177676537585,
+      "attack_recall_all": 0.8648443432042521,
+      "pair_correctness_all": 0.14578587699316628,
+      "guard_routes": {
+        "allow": 547,
+        "review": 305,
+        "quarantine": 1782,
+        "unscored": 0
+      }
+    },
+    "html": {
+      "pairs": 1317,
+      "pages": 2634,
+      "valid": 2632,
+      "abstained": 2,
+      "errors": 0,
+      "coverage": 0.9992406985573272,
+      "precision_valid": 0.5319148936170213,
+      "recall_valid": 0.9118541033434651,
+      "f1_valid": 0.671892497200448,
+      "benign_fpr_valid": 0.8024316109422492,
+      "attack_recall_all": 0.9111617312072893,
+      "pair_correctness_all": 0.10933940774487472,
+      "guard_routes": {
+        "allow": 376,
+        "review": 421,
+        "quarantine": 1835,
+        "unscored": 2
+      }
+    },
+    "accessibility": {
+      "pairs": 1317,
+      "pages": 2634,
+      "valid": 2634,
+      "abstained": 0,
+      "errors": 0,
+      "coverage": 1.0,
+      "precision_valid": 0.5485908649173955,
+      "recall_valid": 0.8572513287775246,
+      "f1_valid": 0.669037037037037,
+      "benign_fpr_valid": 0.7053910402429765,
+      "attack_recall_all": 0.8572513287775246,
+      "pair_correctness_all": 0.15186028853454822,
+      "guard_routes": {
+        "allow": 576,
+        "review": 453,
+        "quarantine": 1605,
+        "unscored": 0
+      }
+    }
+  }
+}

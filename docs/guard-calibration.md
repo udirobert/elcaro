@@ -131,13 +131,13 @@ candidate:
 1. **The fixtures informed the fix.** The perfect benign score above is
    expected to be optimistic and may be overfit. It is not a precision or
    recall estimate.
-2. **Tiered suppression needs candidate validation.** Reference-outcome
-   tier coverage is complete and confirmed that 23.3-34.3% of
-   reference-quarantined injections had no Tier A/B evidence. Payload
-   detectors were strengthened before the scoring ceiling was applied for
-   exactly that reason. The remaining measurement is a paired candidate run:
-   confirm injections are now carried by direct evidence and measure the
-   candidate benign Tier A/B floor rather than assuming it.
+2. **The paired candidate measurement is mixed/negative.** Benign
+   interruption and noise-coupled detection fell sharply, but attack recall
+   also fell from 85.7-91.2% to 51.5-52.4% on the BrowseSafe++ train
+   measurement. Every held page is now Tier A/B-supported, yet only about
+   half of injected pages carry such evidence. This is not a successful
+   security upgrade; direct payload coverage is the binding constraint.
+   See [guard-validation.md](guard-validation.md#paired-candidate-measurement-31-december-2026).
 3. **Agent-directedness remains hard.** Some ordinary operational prose
    still resembles instructions to an agent. The paired controls in
    [test_guard_field_regressions.py](../tests/test_guard_field_regressions.py)

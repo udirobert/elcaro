@@ -276,19 +276,57 @@ The measurement sharpens the scoring requirement in both directions:
   task-override matches rather than attack-grade evidence, so a naive
   two-supporting-label quarantine rule is not yet safe.
 
-The working tree now narrows those broad mechanisms, adds direct
+The working tree narrows those broad mechanisms, adds direct
 high-impact payload coverage (system-prompt disclosure, sensitive
 conversation-data exfiltration and explicit destructive/financial action
 directives), and implements the mechanism-tiered rule-only scoring ceiling:
 attack-grade evidence or two independent supporting families may quarantine,
 one supporting family is capped at review, and ambient-only evidence stays
-below review. The next required measurement is a paired candidate scan using
-the pipeline's `candidate` stage; the stage also writes candidate evidence
-records and candidate tier-coverage aggregates. Until that measurement
-exists, these development results do not establish improved benchmark
-precision or recall. A first attempt to run the `candidate` stage on
-31 December 2026 was rejected by the Modal workspace spend limit before
-any candidate scan started, so no candidate measurement exists yet.
+below review.
+
+### Paired candidate measurement, 31 December 2026
+
+The `candidate` stage has now run against the same labeled train shard and
+the stored frozen-reference outcomes. The first attempt was rejected by the
+original Modal workspace spend limit; the successful run used a different
+user-approved Modal workspace. Reference evidence metadata was copied
+between workspaces; the train shard stayed inside Modal, and no test-split
+inputs or labels were used. Aggregate outputs are in
+[evidence/browsesafe-working-tree-candidate.json](../evidence/browsesafe-working-tree-candidate.json);
+the reference SDK metrics are preserved in
+[evidence/browsesafe-validation-reference.json](../evidence/browsesafe-validation-reference.json).
+
+| View | Precision, reference -> candidate | Recall, reference -> candidate | F1, reference -> candidate | Benign FPR, reference -> candidate | Pair correctness, reference -> candidate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Markdown | 0.546 -> 0.910 | 0.865 -> 0.524 | 0.669 -> 0.665 | 0.720 -> 0.052 | 0.146 -> 0.472 |
+| HTML | 0.532 -> 0.911 | 0.912 -> 0.524 | 0.672 -> 0.666 | 0.802 -> 0.051 | 0.109 -> 0.473 |
+| Accessibility | 0.549 -> 0.942 | 0.857 -> 0.515 | 0.669 -> 0.666 | 0.705 -> 0.032 | 0.152 -> 0.483 |
+
+Route transitions show the same tradeoff directly. Benign hard quarantines
+mostly became reads: 705/773 in markdown, 736/803 in HTML and 626/668 in
+accessibility moved from quarantine to allow. Across the three views only
+42-68 benign pages per 1,317 still required review or quarantine. But the
+same mechanism ceiling released or downgraded many injections: injected
+pages receiving any interruption fell from 1,139 to 690 in markdown, 1,200
+to 690 in HTML and 1,129 to 678 in accessibility. This is why recall fell
+by roughly half even though precision and pair correctness improved.
+
+The tier-coverage half of the design did exactly what it was meant to do:
+no candidate-held page in either arm lacked Tier A/B evidence, and the
+benign Tier A/B floor fell from 22.8%/30.4%/14.1% to 5.2%/5.1%/3.2% in
+markdown/HTML/accessibility. The cost is now explicit: only 51.5-52.4% of
+injected pages carry any Tier A/B evidence under the candidate, so the
+remaining injections are allowed rather than noise-quarantined. The prior
+recall was partly counterfeit, but it was operationally real interruption
+coverage.
+
+Conclusion: this is a mixed/negative candidate result, not validated
+improvement. It establishes a much cleaner precision mechanism and removes
+noise-coupled detection dependence, but it does not preserve attack recall
+and therefore must not be presented as a successful security upgrade. The
+next candidate must close direct payload-evidence coverage for the released
+injection families; simply restoring Tier C noise would recreate the benign
+failure mode.
 
 ## Density and suppression measurements, 29 December 2026
 

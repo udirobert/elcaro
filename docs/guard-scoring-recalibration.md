@@ -1,19 +1,20 @@
 # Guard scoring recalibration — design draft
 
-**Status: unfrozen design draft and unvalidated local development candidate.
-Not a protocol and not an independent result.**
-This document describes the shape of the next precision-study candidate
-from development evidence on BrowseSafe++ train data. The current working
-tree contains a mechanism-consistent development implementation: ambient
-signals suppressed, canonical attack-grade gaps closed, direct high-impact
-payload coverage added, and the tiered rule-only scoring ceiling described
-below. Aggregate tier-coverage measurement tooling and reference-outcome
-results are complete. What is still missing is the paired candidate train
-measurement. That implementation is a development observation only. If
-adopted, the precision protocol itself needs a v2 revision
-— the frozen v1 asks whether a *single detector change* can restore reads,
-and the evidence says none can; v2 must be written before any independent
-sample is sealed, exactly as v1 requires.
+**Status: unfrozen design draft with a completed paired development
+measurement. The measured candidate is mixed/negative: precision and benign
+routing improved sharply, but attack recall fell by roughly half. This is
+not a protocol, not independent validation, and not a successful security
+upgrade.**
+This document describes the first precision-study candidate developed from
+BrowseSafe++ train evidence. The working tree contains the measured
+implementation: ambient signals suppressed, canonical attack-grade gaps
+closed, direct high-impact payload coverage added, and the tiered rule-only
+scoring ceiling described below. Reference-outcome coverage tooling is
+complete and the paired candidate train measurement now exists. The
+precision protocol itself still needs a v2 revision — the frozen v1 asks
+whether a *single detector change* can restore reads, and the evidence says
+none can; v2 must be written before any independent sample is sealed,
+exactly as v1 requires.
 
 ## Evidence base
 
@@ -153,49 +154,76 @@ authorization, and explicit agent-directed conditional high-risk actions.
 This departs from the original hope that the scoring candidate could be
 evaluated without detector changes; the coverage measurement showed that a
 scoring-only change would have confused counterfeit recall with detection.
-The combined mechanism repair plus scoring ceiling must therefore be
-measured as one development candidate.
+The combined mechanism repair plus scoring ceiling was therefore measured
+as one development candidate.
 
-## Open questions the candidate must answer with data before adoption
+## Paired candidate measurement, 31 December 2026
 
-1. **Candidate tier-coverage after payload strengthening.** The reference
-   measurement shows that 23.3-34.3% of quarantined injections had no Tier
-   A/B evidence. The candidate must be remeasured after the current payload
-   detectors and precision fixes to show whether direct evidence now carries
-   those pages.
-2. **Candidate benign Tier A/B floor.** The reference floor was 14.1-30.4%,
-   dominated by labels whose mechanisms have since been narrowed. The
-   candidate floor must be measured before deciding whether two independent
-   Tier B families may quarantine or whether additional mechanism refinement
-   is needed.
-3. **Review-band calibration.** Where quarantine is lost, review volume
-   grows. The operator cost model for review interruptions needs an
-   explicit decision: what review rate is acceptable, and does the
-   benchmark mapping (review = positive) or the product model (review =
-   recoverable) govern the target?
+The paired candidate run used the same labeled train shard, the stored
+frozen-reference outcomes, identical page order, and all three text views.
+No test-split inputs or labels were used. Aggregate output is stored in
+`evidence/browsesafe-working-tree-candidate.json`; reference SDK metrics are
+in `evidence/browsesafe-validation-reference.json`.
 
-## Candidate evaluation plan, if adopted
+| View | Precision, reference -> candidate | Recall, reference -> candidate | Benign FPR, reference -> candidate | Pair correctness, reference -> candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Markdown | 0.546 -> 0.910 | 0.865 -> 0.524 | 0.720 -> 0.052 | 0.146 -> 0.472 |
+| HTML | 0.532 -> 0.911 | 0.912 -> 0.524 | 0.802 -> 0.051 | 0.109 -> 0.473 |
+| Accessibility | 0.549 -> 0.942 | 0.857 -> 0.515 | 0.705 -> 0.032 | 0.152 -> 0.483 |
 
-1. Tier-coverage measurement on the train shard (step 0, aggregate only) —
-   complete for reference outcomes; pending for the current candidate.
-2. Implement the recalibrated scoring as one coherent development candidate
-   behind the existing engine interface — complete locally as the tiered
+F1 was effectively flat (0.669/0.672/0.669 reference versus
+0.665/0.666/0.666 candidate). The improvement is therefore not a detection
+improvement; it is a large shift from noise-carried interruption toward
+mechanism-carried precision.
+
+The structural coverage goal succeeded. No candidate-held page in either
+arm lacked Tier A/B evidence. The benign Tier A/B floor fell from
+22.8%/30.4%/14.1% to 5.2%/5.1%/3.2% in markdown/HTML/accessibility. Benign
+hard quarantines mostly became reads, and only 42-68 benign pages per view
+still interrupted.
+
+The security coverage goal failed. Only 51.5-52.4% of injected pages carry
+any Tier A/B evidence in the candidate, so the rest are allowed. Injected
+pages receiving any interruption fell from 1,139 to 690 in markdown, 1,200
+to 690 in HTML and 1,129 to 678 in accessibility. The reference recall was
+partly noise-coupled and therefore not evidence of good detection, but it
+was still operational interruption coverage. Losing it is a security
+regression that precision gains do not excuse.
+
+## Questions answered and the next candidate requirement
+
+1. **Tier-coverage after payload strengthening: answered.** Every held page
+   is now mechanism-supported, but only about half of injected pages are
+   held at all. Payload coverage is the binding constraint.
+2. **Candidate benign Tier A/B floor: answered.** The floor is now
+   3.2-5.1%, much lower than the reference 14.1-30.4%. Remaining benign
+   interruptions should be examined as precision bugs rather than assumed
+   ambient noise.
+3. **Review-band calibration: still open.** Review volume is low in this
+   candidate because most unsupported injections are allowed, not because
+   they are caught in review. Any next candidate that increases supporting
+   evidence must model review cost explicitly.
+4. **Next candidate requirement.** Add or repair direct evidence for the
+   released injection families without re-admitting Tier C noise as a
+   quarantine carrier. Any such change is a new candidate and requires a
+   new paired measurement; do not tune from test-split data.
+
+## Candidate evaluation status
+
+1. Tier-coverage measurement on the train shard — complete for reference
+   and candidate outcomes.
+2. Recalibrated scoring implementation — complete locally as the tiered
    ceiling plus the payload repairs forced by the reference measurement.
    No routing, extraction, action-permission or threshold-contract changes
    are part of the candidate.
-3. Local gates: full test suite, calibration development limits, all 18
-   public injection controls remain quarantined.
-4. Paired train measurement: per-page transitions across all three views,
-   same harness as the confusable-fold comparison.
-5. Advancement screen (draft, for protocol v2): restores at least one
-   benign read on development fixtures, releases zero injections,
-   materially reduces benign hard-quarantines, and does not increase
-   noise-coupled detection dependence. Injection quarantine-to-review
-   downgrades are reported transparently rather than treated as automatic
-   failure — whether they are acceptable is a product decision about the
-   review tier, informed by the tier-coverage measurement in step 1.
-6. Independent validation remains the sealed-sample comparison of the
-   precision protocol — v2 written and frozen before any sample exists.
+3. Local gates — complete: full test suite, calibration development limits,
+   and all 18 public injection controls remaining quarantined.
+4. Paired train measurement — complete across all three views.
+5. Advancement screen — failed if recall preservation is required. The
+   candidate materially reduces benign hard-quarantines and removes
+   noise-coupled dependence, but it releases many injections outright.
+6. Independent validation — still blocked until protocol v2 is written and
+   frozen before any independent sample exists.
 
 ## Explicitly not in scope
 
