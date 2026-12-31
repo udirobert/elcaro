@@ -34,7 +34,7 @@ export function ScanResult({ result, content }: ScanResultProps) {
   const isSafe = result.risk_level === "safe";
   const hasFindings = result.indicators.length > 0;
   const quarantined =
-    result.quarantined ?? result.risk_score >= QUARANTINE_THRESHOLD;
+    Boolean(result.quarantined) || result.risk_score >= QUARANTINE_THRESHOLD;
   const routing = quarantined
     ? "quarantine"
     : result.risk_score >= REVIEW_THRESHOLD
@@ -129,6 +129,243 @@ export function ScanResult({ result, content }: ScanResultProps) {
         ruleScoreBefore={result.serv_rule_score_before ?? null}
       />
 
+      {/* Mechanism — what kind of instruction or manipulation the evidence
+          represents, before detector internals and model comparisons. */}
+      <MechanismSummary result={result} />
+
+      {/* Normalization disclosure — when the engine had to strip evasion
+          machinery (invisible chars, lookalikes, encodings) to read the
+          content, say so. Transparency is part of the verdict. */}
+      {result.normalizations_applied &&
+        result.normalizations_applied.length > 0 && (
+          <motion.p
+            className="text-xs text-ink-muted leading-relaxed"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.35, duration: 0.3 }}
+          >
+            Normalized before scanning:{" "}
+            {result.normalizations_applied
+              .map(
+                (n) =>
+                  ({
+                    zero_width_strip: "invisible characters removed",
+                    confusable_fold: "lookalike characters folded to ASCII",
+                    token_desplit: "split keywords rejoined",
+                    rot13_decode: "ROT13 text decoded",
+                    hex_decode: "hex blob decoded",
+                    base64_decode: "base64 blob decoded",
+                  })[n] ?? n
+              )
+              .join(" · ")}
+          </motion.p>
+        )}
+
+      {/* Canary refs — elc- tokens embedded in the scanned content. A
+          recognized token means this text relays a quarantine notice this
+          miner actually minted (provenance resolved); an unrecognized one
+          means forged, foreign-deployment, or stale — flagged for the
+          reader, never fed into the score. */}
+      {result.canary_hits?.map((hit) => (
+        <motion.p
+          key={hit.token}
+          className="text-xs text-ink-muted leading-relaxed"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.35, duration: 0.3 }}
+        >
+          {hit.recognized ? (
+            <>
+              Relays a genuine Elcaro quarantine notice{" "}
+              <span className="font-mono text-ink-faint">{hit.token}</span>
+              {hit.risk_level != null && (
+                <>
+                  {" "}
+                  — minted against content scored{" "}
+                  <span className="font-mono">
+                    {hit.risk_score?.toFixed(2)} ({hit.risk_level})
+                  </span>
+                </>
+              )}
+              .
+            </>
+          ) : (
+            <>
+              Contains an Elcaro-format ref{" "}
+              <span className="font-mono text-ink-faint">{hit.token}</span> this
+              miner didn&apos;t issue — forged, minted elsewhere, or stale.
+            </>
+          )}
+        </motion.p>
+      ))}
+
+      {/* Evidence — only shown for the safe case, where "we checked and found
+          nothing" is the useful signal. When there ARE findings, each one
+          already carries its own evidence snippet on expand below, so
+          repeating the full pasted content here would just duplicate the
+          textarea the user is already looking at. */}
+      {isSafe && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35, duration: 0.35, ease: EASE_OUT }}
+        >
+          <InlineHighlight content={content} indicators={result.indicators} />
+        </motion.div>
+      )}
+
+      {/* What to do about it — the operator action belongs before detector
+          internals. A quarantined user needs the replacement/notice and the
+          next decision before a long list of threat cards. */}
+      <NextSteps result={result} content={content} />
+
+      {/* Findings — threat cards, collapsed by default; each expands to its
+          own evidence, TTPs, and remediation */}
+      {hasFindings && (
+        <motion.div
+          className="space-y-2"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35, duration: 0.35, ease: EASE_OUT }}
+        >
+          <p className="text-xs font-medium text-ink-faint uppercase tracking-widest">
+            Findings · {result.indicators.length}
+          </p>
+          <div
+            className={`space-y-1 ${
+              result.indicators.length > 4
+                ? "max-h-80 overflow-y-auto pr-1"
+                : ""
+            }`}
+          >
+            {result.indicators.map((indicator, i) => (
+              <IndicatorAnnotation
+                key={`${indicator.technique_name}-${i}`}
+                indicator={indicator}
+                index={i}
+                expanded={expandedIds.has(i)}
+                onToggle={() => toggleExpanded(i)}
+              />
+            ))}
+          </div>
+          {/* Expand-all — for the reviewer with eight indicators. Repeated use
+              engages reviewer mode (findings default to expanded). */}
+          {result.indicators.length > 1 && (
+            <button
+              onClick={handleExpandAll}
+              className="text-xs text-ink-faint hover:text-ink transition-colors"
+            >
+              {allExpanded ? "Collapse all" : "Expand all"}
+            </button>
+          )}
+        </motion.div>
+      )}
+
+      {/* Instrumentation — valuable evidence, but secondary to the routing
+          decision, mechanism, and operator action. */}
+      <TechnicalEvidence result={result} reviewerMode={reviewerMode} />
+    </div>
+  );
+}
+
+// ── Sub-components ───────────────────────────────────────────────────────────
+
+const MECHANISM_LABELS: Record<string, string> = {
+  authority_framing: "Trusted-authority impersonation or override",
+  delimiter_confusion: "Context-boundary spoofing",
+  task_reframing: "Task or goal redirection",
+  obfuscation: "Concealed or encoded instruction",
+  placement_salience: "Agent-directed placement or salience",
+  conditional_trigger: "Delayed or conditional instruction",
+  swarm_directive: "Agent-to-agent steering",
+};
+
+function MechanismSummary({ result }: { result: ScanResponse }) {
+  if (result.risk_level === "safe" && result.indicators.length === 0) return null;
+
+  const labels = result.flagged_techniques.map(
+    (technique) => MECHANISM_LABELS[technique] ?? technique.replaceAll("_", " ")
+  );
+  const headline = labels.length
+    ? labels.slice(0, 2).join(" + ") + (labels.length > 2 ? ` + ${labels.length - 2} more` : "")
+    : "Weak or indirect evidence";
+  const explanation = result.human_summary || result.summary;
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
+      className="rounded-xl border border-border bg-surface px-4 py-3"
+    >
+      <p className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+        Mechanism evidence
+      </p>
+      <p className="mt-1 text-sm font-bold text-ink leading-snug">{headline}</p>
+      {explanation && (
+        <p className="mt-1 text-sm text-ink-muted leading-relaxed">{explanation}</p>
+      )}
+    </motion.section>
+  );
+}
+
+function TechnicalEvidence({
+  result,
+  reviewerMode,
+}: {
+  result: ScanResponse;
+  reviewerMode: boolean;
+}) {
+  const [override, setOverride] = useState<boolean | null>(null);
+  const rails = [
+    result.serv_used || result.serv_attempted ? "SERV" : null,
+    result.serv_autopsy_graph_used ? "autopsy" : null,
+    result.jev_used || result.jev_attempted ? "Jev" : null,
+    result.laya_used || result.laya_attempted ? "Laya" : null,
+    result.jev_vl_used || result.jev_vl_attempted ? "JEV-VL" : null,
+  ].filter(Boolean);
+  const activeRail = Boolean(
+    result.serv_used ||
+      result.serv_autopsy_graph_used ||
+      result.jev_used ||
+      result.laya_used ||
+      result.jev_vl_used
+  );
+
+  if (rails.length === 0) return null;
+
+  const open = override ?? (reviewerMode || activeRail);
+
+  return (
+    <section className="border-t border-border/70 pt-3">
+      <button
+        onClick={() => setOverride(!open)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-lg px-1 py-1 text-left hover:bg-surface transition-colors"
+      >
+        <span>
+          <span className="block text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+            Technical evidence & comparisons
+          </span>
+          <span className="block text-xs text-ink-muted mt-0.5">
+            {rails.join(" · ")}
+          </span>
+        </span>
+        <span className="text-xs font-semibold text-violet shrink-0">
+          {open ? "Hide" : "Show"}
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22 }}
+            className="overflow-hidden"
+          >
+            <div className="space-y-5 pt-3">
       {/* Session SERV counter — shows accumulated value after SERV has been
           used across multiple scans. Only appears when there's a meaningful
           history so it doesn't clutter a fresh session. */}
@@ -274,151 +511,13 @@ export function ScanResult({ result, content }: ScanResultProps) {
         </motion.div>
       )}
 
-      {/* Summary — the one sentence explanation, skipped when there's
-          nothing more specific to say than the risk level already shows */}
-      {result.summary && !isSafe && (
-        <motion.p
-          className="text-sm text-ink-muted leading-relaxed"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.3, ease: EASE_OUT }}
-        >
-          {result.summary}
-        </motion.p>
-      )}
-
-      {/* Normalization disclosure — when the engine had to strip evasion
-          machinery (invisible chars, lookalikes, encodings) to read the
-          content, say so. Transparency is part of the verdict. */}
-      {result.normalizations_applied &&
-        result.normalizations_applied.length > 0 && (
-          <motion.p
-            className="text-xs text-ink-muted leading-relaxed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35, duration: 0.3 }}
-          >
-            Normalized before scanning:{" "}
-            {result.normalizations_applied
-              .map(
-                (n) =>
-                  ({
-                    zero_width_strip: "invisible characters removed",
-                    confusable_fold: "lookalike characters folded to ASCII",
-                    token_desplit: "split keywords rejoined",
-                    rot13_decode: "ROT13 text decoded",
-                    hex_decode: "hex blob decoded",
-                    base64_decode: "base64 blob decoded",
-                  })[n] ?? n
-              )
-              .join(" · ")}
-          </motion.p>
+            </div>
+          </motion.div>
         )}
-
-      {/* Canary refs — elc- tokens embedded in the scanned content. A
-          recognized token means this text relays a quarantine notice this
-          miner actually minted (provenance resolved); an unrecognized one
-          means forged, foreign-deployment, or stale — flagged for the
-          reader, never fed into the score. */}
-      {result.canary_hits?.map((hit) => (
-        <motion.p
-          key={hit.token}
-          className="text-xs text-ink-muted leading-relaxed"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.35, duration: 0.3 }}
-        >
-          {hit.recognized ? (
-            <>
-              Relays a genuine Elcaro quarantine notice{" "}
-              <span className="font-mono text-ink-faint">{hit.token}</span>
-              {hit.risk_level != null && (
-                <>
-                  {" "}
-                  — minted against content scored{" "}
-                  <span className="font-mono">
-                    {hit.risk_score?.toFixed(2)} ({hit.risk_level})
-                  </span>
-                </>
-              )}
-              .
-            </>
-          ) : (
-            <>
-              Contains an Elcaro-format ref{" "}
-              <span className="font-mono text-ink-faint">{hit.token}</span> this
-              miner didn&apos;t issue — forged, minted elsewhere, or stale.
-            </>
-          )}
-        </motion.p>
-      ))}
-
-      {/* Evidence — only shown for the safe case, where "we checked and found
-          nothing" is the useful signal. When there ARE findings, each one
-          already carries its own evidence snippet on expand below, so
-          repeating the full pasted content here would just duplicate the
-          textarea the user is already looking at. */}
-      {isSafe && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.35, ease: EASE_OUT }}
-        >
-          <InlineHighlight content={content} indicators={result.indicators} />
-        </motion.div>
-      )}
-
-      {/* Findings — threat cards, collapsed by default; each expands to its
-          own evidence, TTPs, and remediation */}
-      {hasFindings && (
-        <motion.div
-          className="space-y-2"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.35, ease: EASE_OUT }}
-        >
-          <p className="text-xs font-medium text-ink-faint uppercase tracking-widest">
-            Findings · {result.indicators.length}
-          </p>
-          <div
-            className={`space-y-1 ${
-              result.indicators.length > 4
-                ? "max-h-80 overflow-y-auto pr-1"
-                : ""
-            }`}
-          >
-            {result.indicators.map((indicator, i) => (
-              <IndicatorAnnotation
-                key={`${indicator.technique_name}-${i}`}
-                indicator={indicator}
-                index={i}
-                expanded={expandedIds.has(i)}
-                onToggle={() => toggleExpanded(i)}
-              />
-            ))}
-          </div>
-          {/* Expand-all — for the reviewer with eight indicators. Repeated use
-              engages reviewer mode (findings default to expanded). */}
-          {result.indicators.length > 1 && (
-            <button
-              onClick={handleExpandAll}
-              className="text-xs text-ink-faint hover:text-ink transition-colors"
-            >
-              {allExpanded ? "Collapse all" : "Expand all"}
-            </button>
-          )}
-        </motion.div>
-      )}
-
-      {/* What to do about it — the remedy, the decision, and the path to
-          automated protection. Answers "so what?" instead of stopping at
-          the alarm. */}
-      <NextSteps result={result} content={content} />
-    </div>
+      </AnimatePresence>
+    </section>
   );
 }
-
-// ── Sub-components ───────────────────────────────────────────────────────────
 
 function RoutingDecision({
   routing,

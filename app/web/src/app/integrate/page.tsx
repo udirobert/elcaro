@@ -149,16 +149,16 @@ const CODE_MCP = `// claude_desktop_config.json (or your MCP client's equivalent
 
 const PRINCIPLES = [
   {
-    rule: "Scan before act, not after.",
-    why: "The injection has already influenced the agent if you scan the output. The only safe point is between retrieval and reasoning.",
+    rule: "Scan before reasoning, not after.",
+    why: "The injection has already influenced the agent if you scan the output. Content mediation belongs between retrieval and reasoning; consequential actions still require a separate authorization boundary.",
   },
   {
     rule: "Treat email as highest-risk.",
     why: "Untrusted sender, structured enough to carry injection reliably, real-world consequences. Email content should always be scanned — no exceptions.",
   },
   {
-    rule: "Threshold at 0.5 to block, 0.3 to flag.",
-    why: "Score ≥ 0.5 is suspicious or dangerous — quarantine it. Score ≥ 0.3 warrants a second look but not necessarily a full block. Never let score 0.7+ through.",
+    rule: "Threshold at 0.5 to quarantine, 0.3 to review.",
+    why: "Score ≥ 0.5 is quarantined. Score ≥ 0.3 warrants review or a configured second pass. Neither outcome is authorization for downstream tool use.",
   },
   {
     rule: "Pass content_type explicitly.",
@@ -281,6 +281,39 @@ export default function IntegratePage() {
               </span>
             </div>
           </PageHeader>
+
+          {/* Two boundaries — the architectural doctrine before the integration
+              ladder. Elcaro mediates content today; consequential action
+              remains a separate authorization problem. */}
+          <section className="mb-10 grid sm:grid-cols-2 gap-3">
+            <div className="rounded-xl border border-violet/25 bg-violet/5 p-4">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-violet">
+                Boundary 01 · content mediation
+              </p>
+              <h2 className="mt-1 text-base font-bold text-ink">Scan before reasoning</h2>
+              <p className="mt-1 text-sm text-ink-muted leading-relaxed">
+                Elcaro routes retrieved text to allow, review, or quarantine
+                before it reaches the model. This is the boundary the gateway,
+                API, MCP and middleware paths below implement.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+                Boundary 02 · action authorization
+              </p>
+              <h2 className="mt-1 text-base font-bold text-ink">Authorize actions separately</h2>
+              <p className="mt-1 text-sm text-ink-muted leading-relaxed">
+                A scan verdict is evidence about text, not permission to send,
+                pay, execute, delete or message. Consequential tools still need
+                runtime policy, exact-action approval, or operator review.
+              </p>
+            </div>
+            <p className="sm:col-span-2 text-xs text-ink-faint leading-relaxed">
+              Strict agent-facing MCP views withhold review-band content entirely:
+              an autonomous agent cannot be its own reviewer. Human/operator API
+              consumers can choose the review workflow their integration supports.
+            </p>
+          </section>
 
           {/* OB1 — value before commitment: the first thing a stranger can
               do is run this, nothing to create/install/decide. Keep it the

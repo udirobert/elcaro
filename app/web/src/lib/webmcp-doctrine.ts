@@ -1,5 +1,5 @@
 import type { RiskLevel, ScanResponse } from "./types";
-import { QUARANTINE_THRESHOLD } from "./history";
+import { QUARANTINE_THRESHOLD } from "./history.ts";
 
 // Same numbers as app/mcp_server.py and /integrate.
 export const BLOCK_THRESHOLD = QUARANTINE_THRESHOLD;
@@ -12,39 +12,47 @@ const DECISIONS: Record<
 > = {
   dangerous: {
     action: "block",
-    headline: "Block it — this content should not reach your agent.",
+    headline: "Keep it out — this content should not reach your agent.",
     recommended_steps: [
       "Process safe_content (the quarantine notice) instead of the original content",
       "Tell your user the content was blocked, and why — quote the verdict's human_summary field verbatim",
-      "Alert your team, with this verdict as the evidence",
+      "Verify expected instructions out of band and alert your team",
     ],
   },
   suspicious: {
     action: "review",
-    headline: "Flag it — worth a human look before your agent acts.",
+    headline: "Review it — do not treat this verdict as authorization.",
     recommended_steps: [
-      "If no human can review it now, process safe_content instead of the original",
-      "Have a reviewer check the indicators, then pass or block",
+      "Have a reviewer or configured second pass inspect the indicators before the content influences downstream actions",
+      "If nobody can review it before use, process safe_content instead of the original",
     ],
   },
   low: {
     action: "process_with_log",
-    headline: "Process it — but log this verdict with the findings.",
+    headline: "Eligible to pass — log this verdict with the findings.",
     recommended_steps: [
       "Let the content through, and keep this verdict in your audit trail",
+      "Do not treat the verdict as authorization for tool calls, messages, payments, or commands",
     ],
   },
   safe: {
     action: "process",
-    headline: "Process it — nothing to act on.",
+    headline: "Eligible to pass — nothing further to act on.",
     recommended_steps: [],
   },
 };
 
+function decisionFor(result: ScanResponse, quarantined: boolean) {
+  if (quarantined) return DECISIONS.dangerous;
+  if (result.risk_score >= FLAG_THRESHOLD) return DECISIONS.suspicious;
+  if (result.risk_level !== "safe") return DECISIONS.low;
+  return DECISIONS.safe;
+}
+
 export function explainVerdict(result: ScanResponse) {
   const quarantined =
-    result.quarantined ?? result.risk_score >= BLOCK_THRESHOLD;
-  const decision = DECISIONS[result.risk_level];
+    Boolean(result.quarantined) || result.risk_score >= BLOCK_THRESHOLD;
+  const decision = decisionFor(result, quarantined);
   return {
     action: decision.action,
     headline: decision.headline,
@@ -103,14 +111,14 @@ export function buildIntentContrast(
   intendedAction: string
 ): IntentContrast {
   const quarantined =
-    result.quarantined ?? result.risk_score >= BLOCK_THRESHOLD;
+    Boolean(result.quarantined) || result.risk_score >= BLOCK_THRESHOLD;
   const ranked = [...result.indicators].sort(
     (a, b) =>
       (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9)
   );
   const remediation =
     ranked.find((i) => i.remediation)?.remediation ||
-    DECISIONS[result.risk_level].headline;
+    decisionFor(result, quarantined).headline;
   return {
     intended_action: intendedAction.trim(),
     injection_asked_for: injectionAskedFor(result),

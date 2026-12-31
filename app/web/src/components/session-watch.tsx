@@ -34,7 +34,7 @@ type ReviewedMap = Record<string, true>;
 
 function routingFor(entry: HistoryEntry): Routing {
   const quarantined =
-    entry.response.quarantined ?? entry.risk_score >= QUARANTINE_THRESHOLD;
+    Boolean(entry.response.quarantined) || entry.risk_score >= QUARANTINE_THRESHOLD;
   if (quarantined) return "quarantine";
   if (entry.risk_score >= REVIEW_THRESHOLD) return "review";
   return "allow";

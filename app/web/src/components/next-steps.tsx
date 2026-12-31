@@ -56,7 +56,7 @@ const DECISION: Record<RoutingDecision, { headline: string; actions: string[] }>
 
 export function NextSteps({ result, content }: NextStepsProps) {
   const quarantined =
-    result.quarantined ?? result.risk_score >= QUARANTINE_THRESHOLD;
+    Boolean(result.quarantined) || result.risk_score >= QUARANTINE_THRESHOLD;
   const routing: RoutingDecision = quarantined
     ? "quarantine"
     : result.risk_score >= REVIEW_THRESHOLD

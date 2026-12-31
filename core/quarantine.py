@@ -125,6 +125,12 @@ def build_human_summary(
             return (
                 f"Elcaro scanned {desc} and found no hidden instructions (risk {score:.2f} — safe)."
             )
+        if score >= REVIEW_THRESHOLD:
+            return (
+                f"Elcaro scanned {desc} and found inconclusive warning signs "
+                f"(risk {score:.2f} — {level_value}). It is not quarantined, "
+                "but review is recommended before the content influences downstream actions."
+            )
         return (
             f"Elcaro scanned {desc} and found only weak warning signs — "
             f"nothing that needs blocking (risk {score:.2f} — {level_value}). "

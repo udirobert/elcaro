@@ -11,7 +11,7 @@
     "test:webmcp-browser": "webmcp-evals browser -u http://localhost:3000/scan -e evals/webmcp/evals.json --open",
     "test:webmcp-local": "webmcp-evals local -t evals/webmcp/schema.json -e evals/webmcp/evals.json",
     "test:analytics": "node --test src/app/api/analytics/route.test.ts",
-    "test:unit": "node --test src/app/api/analytics/route.test.ts src/lib/miner-proxy.test.ts"
+    "test:unit": "node --test src/app/api/analytics/route.test.ts src/lib/miner-proxy.test.ts src/lib/webmcp-doctrine.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

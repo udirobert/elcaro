@@ -112,10 +112,20 @@ def test_human_summary_blocked_register_is_plain_language():
 
 
 def test_human_summary_not_blocked_register():
-    """Low-risk-but-flagged content: calm, logging-oriented register."""
-    summary = build_human_summary(0.35, RiskLevel.LOW, [], "webpage", False)
+    """Sub-review low-risk content: calm, logging-oriented register."""
+    summary = build_human_summary(0.25, RiskLevel.LOW, [], "webpage", False)
     assert "this web page" in summary
     assert "nothing that needs blocking" in summary
+
+
+def test_human_summary_review_band_is_not_safe_to_process():
+    """The review band must not be relayed as permission to process."""
+    summary = build_human_summary(0.45, RiskLevel.LOW, [], "webpage", False)
+    assert "this web page" in summary
+    assert "not quarantined" in summary
+    assert "review is recommended" in summary
+    assert "downstream actions" in summary
+    assert "safe to process" not in summary
 
 
 def test_human_summary_appends_content_type_guidance():
