@@ -72,10 +72,9 @@ substitute for this study.
   frameworks and APIs are allowed; submitting an existing project or adding to
   one is not. Offensive work is limited to the participant's own code or
   in-scope submissions.
-- **Status:** intended but not confirmed. Registration was not completed by
-  the automated browser attempt; do not treat the entry as registered until
-  the signed-in user confirms it in Luma. The dependency-rule question below
-  was sent to the host through Luma on 31 December; answer pending.
+- **Status:** **registered** through Luma on 31 December. The
+  dependency-rule question below was sent to the host through Luma the same
+  day; answer pending.
 
 The suitable entry is a **clean-room runtime action-mediation prototype** in
 the Defend track, not Elcaro itself. The working concept is:

@@ -8,11 +8,8 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   online · 15–17 January 2027 · teams of 1–4
 - **Tracks:** Break, Defend, Agents for security, Agent supply chain
 - **Prizes:** $3,000+ across grand prize, track winners and Best Break
-- **Status (2026-12-31):** intended but **not registered/confirmed**. The
-  signed-in Luma page showed a registration control, but the automated browser
-  click did not complete registration. Treat participation as uncommitted
-  until the user confirms registration manually. The dependency-rule question
-  was sent to the host through Luma; answer pending.
+- **Status (2026-12-31):** **registered** through Luma. The dependency-rule
+  question was sent to the host through Luma; answer pending.
 - **Entry constraint:** the published rules require the project to be built
   during the 48-hour event. Open-source libraries, frameworks and APIs are
   allowed, but submitting an existing project or adding to one is not.
