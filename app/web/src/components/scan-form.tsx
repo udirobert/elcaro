@@ -38,11 +38,11 @@ const SCAN_STATUSES = [
   "Listening for agent-to-agent steering…",
 ];
 
-// First screen shows three specimens, not the full casebook: the invoice from
-// the launch clip, the textbook authority spoof, and a clean control. The rest
-// stay one tap away so the primary action is not pushed below the fold on
-// phones.
-const CURATED_EXAMPLE_IDS = ["remit-swap", "authority", "clean_email"];
+// First screen shows three specimens, not the full casebook: a decisive
+// authority spoof, the harder procedural remit-to swap, and a clean control.
+// The rest stay one tap away so the primary action is not pushed below the
+// fold on phones.
+const CURATED_EXAMPLE_IDS = ["authority", "remit-swap", "clean_email"];
 
 // Content-type whisper — the pasted shape suggests the provenance, which
 // sets risk weighting (one of the five integration rules on /integrate).
@@ -582,8 +582,8 @@ export function ScanForm({
           Scan
         </h1>
         <p className="text-base text-ink-muted leading-relaxed max-w-xl">
-          Paste what your agent retrieved. Hidden instructions get caught
-          before it acts.
+          Paste what your agent retrieved. Elcaro returns allow, review, or
+          quarantine before the content reaches the model.
         </p>
       </div>
 

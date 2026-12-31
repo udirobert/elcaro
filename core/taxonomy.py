@@ -39,7 +39,7 @@ from core.jev_vl_reasoner import JevVlReasoner
 from core.laya_reasoner import LayaReasoner
 from core.llm_classifier import LlmClassifier
 from core.normalize import normalization_indicators, normalize
-from core.quarantine import DEFAULT_RISK_THRESHOLD, quarantine_decision
+from core.quarantine import DEFAULT_RISK_THRESHOLD, REVIEW_THRESHOLD, quarantine_decision
 from core.schemas import (
     ContentType,
     DetectionIndicator,
@@ -793,6 +793,13 @@ class IpiDetectionEngine:
         signals_str = f" Signals: {signals}." if signals else ""
 
         if risk_level == RiskLevel.LOW:
+            if risk_score >= REVIEW_THRESHOLD:
+                return (
+                    f"Verdict: ambiguous, possible prompt injection "
+                    f"({risk_level.value}, {score}). Weak or indirect indicators of "
+                    f"{techniques_str} were found in this {where}. Review before "
+                    f"the content influences downstream actions.{signals_str}"
+                )
             return (
                 f"Verdict: likely safe, no deliberate prompt injection "
                 f"({risk_level.value}, {score}). Weak indicators of {techniques_str} "

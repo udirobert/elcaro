@@ -7,6 +7,7 @@ import { MinerStatus } from "./miner-status";
 
 export type NavKey =
   | "scan"
+  | "evidence"
   | "evaluate"
   | "swarm"
   | "integrate"
@@ -20,19 +21,18 @@ export type NavKey =
 
 const NAV_ITEMS: { key: NavKey; href: string; label: string }[] = [
   { key: "scan", href: "/scan", label: "Scan" },
-  { key: "evaluate", href: "/evaluate/gauntlet", label: "Evaluate" },
-  { key: "swarm", href: "/swarm", label: "Swarm" },
-  { key: "integrate", href: "/integrate#gateway", label: "Gateway" },
+  { key: "evidence", href: "/evidence", label: "Evidence" },
+  { key: "integrate", href: "/integrate#gateway", label: "Integrate" },
+  { key: "supervise", href: "/supervise", label: "Supervise" },
 ];
 
-// Utility surfaces that still exist as routes but don't earn a top-nav
-// slot — specimen kit (agent-facing test endpoint), session watch
-// (browser-local), and the design-for-agents essay. Linked from the footer
-// on every page instead.
+// Utility, evaluation, and research surfaces that still exist as routes but
+// don't earn a top-nav slot. Linked from the footer on every page instead.
 const FOOTER_LINKS: { key: NavKey; href: string; label: string }[] = [
+  { key: "evaluate", href: "/evaluate/gauntlet", label: "Proving ground" },
   { key: "specimen", href: "/specimen", label: "Specimen kit" },
   { key: "canary", href: "/canary", label: "Canary lookup" },
-  { key: "supervise", href: "/supervise", label: "Session watch" },
+  { key: "swarm", href: "/swarm", label: "Swarm case file" },
   { key: "paybox", href: "/paybox", label: "PayBox gauntlet" },
   { key: "hermes", href: "/hermes", label: "Hermes plugin" },
   { key: "for-agents", href: "/for-agents", label: "For agents" },

@@ -21,6 +21,7 @@ export type FunnelEventType =
   | "scan.error"
   | "scan.shared"
   | "scan.copied"
+  | "evidence.viewed"
   | "integrate.viewed"
   | "keys.viewed"
   | "key.minted";

@@ -11,7 +11,7 @@ import { AnalyticsPageView } from "@/components/analytics-page-view";
 export const metadata: Metadata = {
   title: "Integrate",
   description:
-    "Add Elcaro to your agent's retrieval pipeline. Gateway URL swap for OpenAI/Anthropic/Vercel SDKs, direct /scan API, MCP tools, WebMCP, or Telegraph routing.",
+    "Add calibrated content mediation to your agent's retrieval pipeline. Gateway URL swap for OpenAI/Anthropic/Vercel SDKs, direct /scan API, MCP tools, WebMCP, or Telegraph routing.",
 };
 
 const CODE_GATEWAY = `import OpenAI from "openai";
@@ -166,7 +166,7 @@ const PRINCIPLES = [
   },
   {
     rule: "Log every quarantined result.",
-    why: "The flagged_techniques and indicators fields are structured and machine-readable. Log them — they're the audit trail that proves your agent was protected.",
+    why: "The flagged_techniques and indicators fields are structured and machine-readable. Log them — they're the audit trail that records why content was allowed, reviewed, or held.",
   },
   {
     rule: "Verify signed verdicts — in-band notices are display text.",
@@ -257,10 +257,10 @@ export default function IntegratePage() {
           <PageHeader eyebrow="Gateway · SERV-powered" title="Add Elcaro to your agent">
             <p className="text-base text-ink-muted leading-relaxed max-w-lg">
               One unauthenticated POST scans whatever your agent just
-              retrieved and tells you what it found — no key, no account, under
-              2ms for the rules path. Already calling OpenAI or Anthropic
-              through an SDK? Path 01 points that SDK at the gateway instead,
-              and every retrieved part is scanned in-line.
+              retrieved and returns an allow, review, or quarantine decision —
+              no key, no account, under 2ms for the rules path. Already calling
+              OpenAI or Anthropic through an SDK? Path 01 points that SDK at
+              the gateway instead, scanning supported retrieved parts in-line.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
@@ -444,10 +444,11 @@ export default function IntegratePage() {
           <Section number="01" title="Gateway — URL swap (needs a key)">
             <p className="text-sm text-ink-muted leading-relaxed">
               If your agent already calls OpenAI or Anthropic through an SDK,
-              you don&apos;t need a scan step at all — point the SDK at the
-              Elcaro Gateway and every retrieved part is scanned in-line,
-              before the model sees it. SERV is the default upstream; verdicts
-              ride back as headers and Ed25519-signed receipts.
+              you don&apos;t need a separate scan step — point the SDK at the
+              Elcaro Gateway and supported tool results, function outputs, and
+              retrieved parts are scanned in-line before the model sees them.
+              SERV is the default upstream; verdicts ride back as headers and
+              Ed25519-signed receipts.
             </p>
 
             <ol className="space-y-2 text-sm text-ink-muted leading-relaxed list-decimal pl-5">

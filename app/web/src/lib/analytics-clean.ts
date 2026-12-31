@@ -15,6 +15,7 @@ const ALLOWED_EVENTS = new Set([
   "scan.error",
   "scan.shared",
   "scan.copied",
+  "evidence.viewed",
   "integrate.viewed",
   "keys.viewed",
   "key.minted",

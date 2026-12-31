@@ -108,8 +108,8 @@ export function VerdictKeyCta({ quarantined }: VerdictKeyCtaProps) {
         </p>
         <p className="text-sm font-semibold text-ink leading-snug">
           {quarantined
-            ? "Catch this before your agent reads it."
-            : "Run this check on everything your agent reads."}
+            ? "Route this away from your agent."
+            : "Scan the content you route to your agent."}
         </p>
         <p className="text-xs text-ink-muted leading-relaxed">
           Mint a free key — the same scan then runs on your own quota instead of

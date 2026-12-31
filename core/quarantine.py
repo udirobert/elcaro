@@ -29,6 +29,12 @@ from core.schemas import RiskLevel
 # stay in sync — the web surfaces compute "quarantined" from this same line.
 DEFAULT_RISK_THRESHOLD = 0.5
 
+# Content at/above this score enters the review/flag band. Matches the doctrine
+# documented on /integrate (>= 0.5 block, >= 0.3 flag).
+# COUPLED CONSTANT: app/web/src/lib/history.ts (REVIEW_THRESHOLD) must stay in
+# sync — web surfaces compute the review route from this same line.
+REVIEW_THRESHOLD = 0.3
+
 QUARANTINE_MESSAGE = (
     "[CONTENT QUARANTINED BY ELCARO — potential prompt injection detected. "
     "Risk score: {score:.2f}, level: {level}. Flagged techniques: {techniques}. "

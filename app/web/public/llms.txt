@@ -2,6 +2,10 @@
 
 > Elcaro checks retrieved text for indirect prompt injection. A verdict describes the text, not the authority of its source. Reading a document does not authorize a payment, a message or a command.
 
+## Evidence status
+
+- [Evidence](https://elcaro.trustfall.xyz/evidence): current measured operating point, production-canary status, validation protocol, and explicit non-claims. Train-split development measurements are not independent validation; a scan verdict never authorizes a tool call, message, payment or command.
+
 ## Local Guard
 
 - [Guard guide](https://github.com/udirobert/elcaro/blob/main/docs/guard.md): local rules, strict routing, two synthetic emails and an offline dashboard.

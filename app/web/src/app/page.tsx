@@ -51,14 +51,15 @@ export default function HomePage() {
           <div className="order-3 space-y-6 max-w-md">
             <p className="text-base text-ink-muted leading-relaxed">
               Your agent reads emails, pages, and documents. Some of them
-              contain hidden instructions trying to hijack it. Elcaro scans
-              everything your agent retrieves and catches them before it acts —
-              in milliseconds, with a signed verdict. Use it free in the
-              browser, or drop it in as a gateway for your agent.
+              contain hidden instructions trying to hijack it. Elcaro sits
+              between retrieval and reasoning: scan the content you route
+              through it and receive allow, review, or quarantine — in
+              milliseconds, with a signed verdict. Use it free in the browser,
+              or drop it in as a gateway for your agent.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
-              <Link href="/scan?example=remit-swap" className={PRIMARY_BTN}>
+              <Link href="/scan?example=authority" className={PRIMARY_BTN}>
                 Scan something
                 <span className="text-canvas/60">→</span>
               </Link>
@@ -74,9 +75,12 @@ export default function HomePage() {
             </div>
 
             <p className="text-xs text-ink-faint">
-              No account, no install — paste content, get a verdict. ·{" "}
+              No account, no install — paste content, get a routing verdict. ·{" "}
               <Link href="/integrate#gateway" className="hover:text-ink underline underline-offset-2">
                 How the gateway works
+              </Link>{" "}·{" "}
+              <Link href="/evidence" className="hover:text-ink underline underline-offset-2">
+                Measured operating point
               </Link>
             </p>
 

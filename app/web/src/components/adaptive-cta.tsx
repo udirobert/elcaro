@@ -40,19 +40,19 @@ const COPY: Record<
   fresh: {
     headline: "Your agent is reading",
     subtext:
-      "See what it can\u2019t \u2014 then make sure nothing whispers to it unscanned.",
+      "See what it can\u2019t \u2014 then decide what should reach it.",
     primary: { label: "Run the Gauntlet", href: "/evaluate/gauntlet" },
     secondary: { label: "Scan something", href: "/scan" },
   },
   gauntlet: {
     headline: "Now try your own content",
     subtext:
-      "The Gauntlet proved the engine. Paste what your agent actually retrieves.",
+      "The Gauntlet probed the engine. Paste what your agent actually retrieves.",
     primary: { label: "Scan your own content", href: "/scan" },
     secondary: { label: "Add to your agent", href: "/integrate" },
   },
   scanned: {
-    headline: "Ready to protect your agent?",
+    headline: "Ready to mediate your agent's inputs?",
     subtext:
       "You\u2019ve seen the verdicts. Now put Elcaro in your retrieval pipeline.",
     primary: { label: "Add to your agent", href: "/integrate" },

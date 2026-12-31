@@ -35,11 +35,11 @@ export const metadata: Metadata = {
     template: "%s · Elcaro",
   },
   description:
-    "Detect indirect prompt injection in content retrieved by AI agents. Scan emails, search results, documents, and web pages before your agent processes them.",
+    "Mediate indirect prompt-injection risk in content retrieved by AI agents. Route emails, search results, documents, and web pages to allow, review, or quarantine before your agent processes them.",
   openGraph: {
     title: "Elcaro — see what your agent can't",
     description:
-      "Prompt injection detection for autonomous agents. Seven technique classes. Sub-10ms response. Open source.",
+      "Prompt-injection mediation for autonomous agents. Seven technique classes, signed verdicts, sub-10ms rules path, open source.",
     type: "website",
     siteName: "Elcaro by Trustfall",
     locale: "en_US",

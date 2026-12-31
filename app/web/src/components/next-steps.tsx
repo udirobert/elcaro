@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { VerdictKeyCta } from "@/components/verdict-key-cta";
-import type { RiskLevel, ScanResponse } from "@/lib/types";
+import type { ScanResponse } from "@/lib/types";
 import { encodeVerdict } from "@/lib/share";
 import { buildVerdictReport, type ReportLabel } from "@/lib/report";
-import { QUARANTINE_THRESHOLD } from "@/lib/history";
+import { QUARANTINE_THRESHOLD, REVIEW_THRESHOLD } from "@/lib/history";
 import { trackFunnel } from "@/lib/analytics";
 
 const SPRING = { type: "spring", stiffness: 400, damping: 30 } as const;
@@ -25,29 +25,31 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 // Risk-conditioned guidance — answers "so what do I do?" in the user's terms,
 // using the same thresholds the integration docs teach (≥0.5 block, ≥0.3 flag).
-const DECISION: Record<RiskLevel, { headline: string; actions: string[] }> = {
-  dangerous: {
-    headline: "Block it — this content should not reach your agent.",
+type RoutingDecision = "quarantine" | "review" | "log" | "allow";
+
+const DECISION: Record<RoutingDecision, { headline: string; actions: string[] }> = {
+  quarantine: {
+    headline: "Keep it out — this content should not reach your agent.",
     actions: [
-      "Quarantine it — the notice above is exactly what your agent receives instead",
-      "Alert your team, with this scan as the evidence",
+      "Keep the original out of the agent's context — the notice above is what it receives instead",
+      "Verify expected instructions out of band and alert your team",
     ],
   },
-  suspicious: {
-    headline: "Flag it — worth a human look before your agent acts.",
+  review: {
+    headline: "Review it — do not treat this scan as authorization.",
     actions: [
-      "Quarantine it if nobody can review it now (notice shown above)",
-      "Have a reviewer check the findings below, then pass or block",
+      "Have a reviewer or configured second pass inspect the findings",
+      "Quarantine it if nobody can review it before the content is used",
     ],
   },
-  low: {
-    headline: "Process it — but log this scan with the findings below.",
+  log: {
+    headline: "Eligible to pass — log this scan with the findings below.",
     actions: [
       "Let the content through, and keep this scan in your audit trail",
     ],
   },
-  safe: {
-    headline: "Process it — nothing to act on.",
+  allow: {
+    headline: "Eligible to pass — nothing further to act on.",
     actions: [],
   },
 };
@@ -55,7 +57,14 @@ const DECISION: Record<RiskLevel, { headline: string; actions: string[] }> = {
 export function NextSteps({ result, content }: NextStepsProps) {
   const quarantined =
     result.quarantined ?? result.risk_score >= QUARANTINE_THRESHOLD;
-  const decision = DECISION[result.risk_level];
+  const routing: RoutingDecision = quarantined
+    ? "quarantine"
+    : result.risk_score >= REVIEW_THRESHOLD
+      ? "review"
+      : result.risk_score >= 0.2
+        ? "log"
+        : "allow";
+  const decision = DECISION[routing];
   const [copied, setCopied] = useState(false);
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -178,8 +187,9 @@ export function NextSteps({ result, content }: NextStepsProps) {
           </>
         ) : (
           <div className="rounded-xl bg-surface border border-border p-4 text-sm text-ink-muted leading-relaxed">
-            Passes through unchanged — the score is below the 0.5 quarantine
-            threshold. In production you&apos;d still log this scan.
+            {routing === "review"
+              ? "Not quarantined by the API — the original is below the 0.5 hard-hold threshold, but review is recommended before it influences downstream actions."
+              : "Passes through unchanged — the score is below the 0.5 quarantine threshold. In production you'd still log this scan; the verdict does not authorize downstream actions."}
           </div>
         )}
       </div>

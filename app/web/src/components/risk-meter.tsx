@@ -28,14 +28,16 @@ const LEVEL_BG: Record<RiskLevel, string> = {
   dangerous: "bg-dangerous-bg",
 };
 
-// What the level means for the caller, folded into the same badge as the
-// level itself rather than a second "verdict" block repeating it below.
-const LEVEL_ACTION: Record<RiskLevel, string> = {
-  safe: "safe to process",
-  low: "likely safe",
-  suspicious: "review recommended",
-  dangerous: "quarantined",
-};
+// What the score means for the caller, folded into the same badge as the
+// level itself. Risk level is a coarse display bucket; routing doctrine is
+// numeric (0.5 quarantine, 0.3 review), so the action must derive from the
+// score rather than the bucket. Otherwise score 0.45 can read simultaneously
+// as "low / likely safe" and "review".
+function actionForScore(score: number): string {
+  if (score >= 0.5) return "quarantine";
+  if (score >= 0.3) return "review";
+  return "allow eligible";
+}
 
 export function RiskMeter({ score, level, latencyMs, ruleScoreBefore }: RiskMeterProps) {
   const motionScore = useMotionValue(0);
@@ -104,7 +106,7 @@ export function RiskMeter({ score, level, latencyMs, ruleScoreBefore }: RiskMete
         }}
       >
         <span className="uppercase tracking-widest">{level}</span>
-        <span className="opacity-60 font-medium"> · {LEVEL_ACTION[level]}</span>
+        <span className="opacity-60 font-medium"> · {actionForScore(score)}</span>
       </motion.span>
 
       {/* Bar */}

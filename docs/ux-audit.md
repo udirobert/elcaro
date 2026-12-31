@@ -1,6 +1,6 @@
 # UX Audit — Adaptive & Agentic Lenses
 
-> Date: 2026-08-28 · Status: audit complete — **all twelve roadmap items are implemented**, and R9 has moved from “tool-declarable form” to a live imperative WebMCP registration on `/scan` (2026-09-01; [docs/webmcp.md](webmcp.md)): R1 (MCP server), R2 (agent-legible layer), R3 (relay contract), R4 (correction surface), R5 (signed verdicts), R6 (reviewer mode), R7 (threshold replay), R8 (content-type-aware notices), R9 (WebMCP tools on `/scan`), R10 (supervision surface — session watch), R11 (warn-salience experiment — executed 2026-08-30: 81 completions across 3 model families, judge-rescored compliance prefix 0/27, sandwich 0/27, suffix 3/27; prefix remains the default, results published in `docs/warn-salience-experiment.md` and on /for-agents), R12 ("designing for agents" page).
+> Date: 2026-08-28 · Status: audit complete — **all twelve original roadmap items are implemented**; see the 2026-12-31 measured-mediation addendum below for the current priority reset. R9 has moved from “tool-declarable form” to a live imperative WebMCP registration on `/scan` (2026-09-01; [docs/webmcp.md](webmcp.md)): R1 (MCP server), R2 (agent-legible layer), R3 (relay contract), R4 (correction surface), R5 (signed verdicts), R6 (reviewer mode), R7 (threshold replay), R8 (content-type-aware notices), R9 (WebMCP tools on `/scan`), R10 (supervision surface — session watch), R11 (warn-salience experiment — executed 2026-08-30: 81 completions across 3 model families, judge-rescored compliance prefix 0/27, sandwich 0/27, suffix 3/27; prefix remains the default, results published in `docs/warn-salience-experiment.md` and on /for-agents), R12 ("designing for agents" page).
 > Scope: the whole product surface — web app (`app/web`), miner API, Python middleware (`app/middleware.py`), quarantine policy (`core/quarantine.py`), Kiro guard hook (`.kiro/hooks/`) — audited through two lenses:
 >
 > - **Adaptive UX** — the interface responds to who the user is, what they've done, and the current risk state.
@@ -19,6 +19,40 @@
 | 5 | Agent-legible site layer: `llms.txt`, specimen discovery, WebMCP-ready scan form | Agentic | An agent fetching /scan today gets an empty client-rendered form. `/specimen/raw` is the only natively agent-consumable artifact. Cheap, immediate. |
 
 Everything else is sequencing. Full roadmap in §6.
+
+## 2026-12-31 addendum — measured-mediation reset
+
+The original audit remains useful, but the recall-recovery engine changes the
+next product-design priority. Elcaro should not be presented as a detector
+that catches every injection. It is a calibrated mediation layer that routes
+retrieved content to `allow`, `review`, or `quarantine`, with signed evidence
+and explicit uncertainty.
+
+Design consequences now reflected in the first implementation pass:
+
+1. **Product truth before visual refresh.** Public copy must not imply total
+   retrieval coverage, guaranteed prevention, or downstream action authority.
+   The production canary is a train-split development improvement, not
+   independent validation.
+2. **Decision-first scan UX.** The operational route (`allow` / `review` /
+   `quarantine`) belongs before the numeric score. Scores, detector labels,
+   comparison rails, TTPs and offsets remain evidence details rather than the
+   primary answer.
+3. **Evidence is a first-class surface.** `/evidence` carries the measured
+   operating point, production-canary state, frozen protocol-v2 status and
+   explicit non-claims. This is a trust surface, not a benchmark leaderboard.
+4. **Supervision becomes core navigation.** Lower benign interruption makes
+   each hold more meaningful, so review/correction workflows matter more than
+   additional demo surfaces. The miner remains stateless: supervision stays
+   local-first or operator-owned.
+5. **Research surfaces move down the hierarchy.** Swarm, PayBox, Hermes and
+   other hackathon artifacts remain valuable case files, but they should not
+   compete with Scan, Evidence, Integrate and Supervise as the product path.
+
+Next design debt, in order: simplify scan-result evidence hierarchy further;
+turn session watch into a real local review queue; make integration guidance
+explicitly separate content mediation from runtime action authorization; and
+user-test whether evaluators understand that `review` is not permission.
 
 ## 1. Frame — three user classes, one product
 

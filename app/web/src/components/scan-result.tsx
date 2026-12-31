@@ -8,7 +8,7 @@ import { InlineHighlight } from "./inline-highlight";
 import { IndicatorAnnotation } from "./indicator-annotation";
 import { NextSteps } from "./next-steps";
 import { getReviewerMode, recordExpandAll, setReviewerMode } from "@/lib/reviewer";
-import { countServRefined, countJevCompared, countLayaCompared, countJevVlCompared, getHistory } from "@/lib/history";
+import { countServRefined, countJevCompared, countLayaCompared, countJevVlCompared, getHistory, QUARANTINE_THRESHOLD, REVIEW_THRESHOLD } from "@/lib/history";
 
 interface ScanResultProps {
   result: ScanResponse;
@@ -33,6 +33,13 @@ function getReviewerModeServerSnapshot(): boolean {
 export function ScanResult({ result, content }: ScanResultProps) {
   const isSafe = result.risk_level === "safe";
   const hasFindings = result.indicators.length > 0;
+  const quarantined =
+    result.quarantined ?? result.risk_score >= QUARANTINE_THRESHOLD;
+  const routing = quarantined
+    ? "quarantine"
+    : result.risk_score >= REVIEW_THRESHOLD
+      ? "review"
+      : "allow";
 
   const reviewerMode = useSyncExternalStore(
     subscribeNoop,
@@ -106,6 +113,11 @@ export function ScanResult({ result, content }: ScanResultProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Routing decision — the operational answer comes before the numeric
+          score. A verdict mediates content only; it is not authorization for
+          any downstream action. */}
+      <RoutingDecision routing={routing} />
 
       {/* Risk meter — score, level, verdict, and latency in one row */}
       <RiskMeter
@@ -407,6 +419,56 @@ export function ScanResult({ result, content }: ScanResultProps) {
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
+
+function RoutingDecision({
+  routing,
+}: {
+  routing: "allow" | "review" | "quarantine";
+}) {
+  const copy = {
+    allow: {
+      label: "Allow",
+      title: "No content interruption warranted",
+      body: "This scan does not require the content to be held. It still does not authorize tool calls, messages, payments, or commands.",
+      classes: "border-safe/25 bg-safe-bg/50 text-safe-strong",
+      dot: "bg-safe",
+    },
+    review: {
+      label: "Review",
+      title: "Ambiguous — route to review",
+      body: "Do not treat this as authorization. Have a reviewer or configured second pass inspect the evidence before the content influences downstream actions.",
+      classes: "border-suspicious/25 bg-suspicious-bg/60 text-suspicious",
+      dot: "bg-suspicious",
+    },
+    quarantine: {
+      label: "Quarantine",
+      title: "Original content withheld",
+      body: "Use the safe replacement content or quarantine notice instead. Verify the source out of band if the content was expected.",
+      classes: "border-dangerous/25 bg-dangerous-bg/60 text-dangerous-strong",
+      dot: "bg-dangerous",
+    },
+  }[routing];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
+      className={`rounded-xl border px-4 py-3 ${copy.classes}`}
+    >
+      <div className="flex items-start gap-3">
+        <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${copy.dot}`} />
+        <div className="space-y-1">
+          <p className="text-[10px] font-mono uppercase tracking-widest opacity-80">
+            Routing decision · {copy.label}
+          </p>
+          <p className="text-sm font-bold text-ink">{copy.title}</p>
+          <p className="text-xs leading-relaxed text-ink-muted">{copy.body}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 function IncidentAutopsyCard({ autopsy }: { autopsy: NonNullable<ScanResponse["serv_autopsy"]> }) {
   const tier = autopsy.escalation_tier ?? "low_noise";

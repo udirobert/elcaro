@@ -20,6 +20,11 @@ const MAX_ENTRIES = 50;
 // sync — the server computes the actual quarantine decision from that line.
 export const QUARANTINE_THRESHOLD = 0.5;
 
+// The review/flag band starts here. Shared so every surface computes the
+// routing decision identically. COUPLED CONSTANT: core/quarantine.py
+// (REVIEW_THRESHOLD) must stay in sync.
+export const REVIEW_THRESHOLD = 0.3;
+
 // Cached by raw string so repeated calls (e.g. useSyncExternalStore's
 // getSnapshot, which must return a stable reference when nothing changed)
 // don't re-parse and hand back a new array/object graph every call — that
