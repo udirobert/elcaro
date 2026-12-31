@@ -2,7 +2,7 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
-## Frontier Security Hackathon 2027 — intended, not confirmed
+## Frontier Security Hackathon 2027 — registered
 
 - **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows) ·
   online · 15–17 January 2027 · teams of 1–4
@@ -16,9 +16,12 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   Therefore Elcaro itself is not a valid submission. A clean-room runtime
   action-mediation prototype is the intended Defend-track concept; using
   Elcaro even as a dependency requires explicit organizer clarification.
-- **Dependency:** the event overlaps the HotSoS deadline weekend. Do not let
-  it displace the already-prepared HotSoS submission or the protocol-v2
-  independent-validation work.
+- **Schedule:** the event overlaps the HotSoS deadline weekend. The operator
+  has chosen parallel participation rather than dropping either commitment:
+  complete the OpenReview identity-verification path and submit HotSoS as
+  early as activation allows, while using the remaining event window for the
+  clean-room Frontier build. Neither event may weaken the protocol-v2
+  independent-validation boundary.
 - **Operational plan and guardrails:** [security-research-roadmap.md](security-research-roadmap.md).
 
 ## ViKernel RedTeam — adversarial research watchlist

@@ -4,8 +4,9 @@ Status as of 31 December 2026: Drawerrr revised entry final; BrowseSafe++
 train measurement series complete (baseline, tier coverage, density,
 suppression, first tiered candidate, and recall-recovery candidates);
 the recall-recovery candidate is deployed as a production canary; HotSoS
-manuscript compiled and submission-ready, pending OpenReview profile
-activation. No judging result, test-split submission or external benchmark
+manuscript compiled and submission-ready, with the OpenReview profile
+resubmitted and in the moderation queue while secure identity verification is
+arranged. No judging result, test-split submission or external benchmark
 score yet. Keep drafts, private contact details and third-party data out of
 the public repository.
 
@@ -15,7 +16,7 @@ the public repository.
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
 | [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured; protocol v2 is frozen but its independent sample is not sealed; improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
-| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. Blocked only on OpenReview profile activation (manual review requested 29 Dec). Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
+| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. OpenReview profile resubmitted on 31 Dec and is in moderation; secure identity-document verification was requested through the support thread. Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the final record (resubmitted 29 Dec) links the
 [evidence summary](guard-evidence.md), which presents the three-decision
@@ -60,15 +61,25 @@ and will be published here after notification (26 Feb 2027); see the note
 in the repository `.gitignore`. Do not reuse held-out material to meet a
 deadline.
 
+OpenReview activation path, 31 December: support explained that the personal-
+email profile requires either an eligible voucher, a confirmed alumni address,
+or resubmission followed by secure identity-document verification. The profile
+was resubmitted through the official flow and the support thread was answered
+requesting the secure link. No identity document has been transmitted. When
+the link arrives, use only that official flow; keep documents, document
+numbers and private identity data out of this repository and public artifacts.
+
 ## Security research participation sequence
 
 The broader January–February plan for hackathons, bug bounties and research
 venues is in the [security research participation roadmap](security-research-roadmap.md).
-Its ordering deliberately subordinates new external activity to the existing
-validation obligations: final Drawerrr revisions, sealing the protocol-v2
-sample and submitting the already-prepared HotSoS manuscript. The Frontier
-hackathon, ViKernel red-team exercise, any bug-bounty target and SAIS '27 are
-research inputs or stretch goals, not substitutes for independent validation.
+The operator has chosen parallel participation across the active opportunities
+rather than dropping events because their schedules overlap. That scheduling
+decision does not relax the validation obligations: final Drawerrr revisions,
+sealing the protocol-v2 sample and submitting the already-prepared HotSoS
+manuscript remain methodological gates. The Frontier hackathon, ViKernel
+red-team exercise, any bug-bounty target and SAIS '27 are research inputs or
+stretch goals, not substitutes for independent validation.
 
 ## Replay the invoice demo
 

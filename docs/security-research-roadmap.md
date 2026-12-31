@@ -1,9 +1,12 @@
 # Security research participation roadmap
 
 Status as of 31 December 2026. This is the public operating plan for external
-security research, hackathons, bug bounties and validation venues. It is not a
-commitment to enter every listed program, and it does not change the frozen
-[protocol-v2 independent operating-point study](guard-precision-v2.md).
+security research, hackathons, bug bounties and validation venues. The operator
+has chosen parallel participation across the active January-February
+opportunities where eligible, rather than dropping events because their
+schedules overlap. That decision does not change the frozen
+[protocol-v2 independent operating-point study](guard-precision-v2.md), and it
+is not a blanket commitment to every future program.
 
 ## Product thesis under test
 
@@ -32,10 +35,13 @@ The next month has several hard dependencies:
    frozen, but its sample is not sealed.
 2. **Drawerrr first.** The existing Drawerrr entry can be revised until 4
    January 2027. Do not displace that deadline.
-3. **HotSoS before Frontier if they conflict.** The HotSoS manuscript is
-   submission-ready but blocked on OpenReview profile activation; its deadline
-   is 17 January, the same weekend as Frontier. Frontier participation is
-   conditional on HotSoS being submitted or otherwise no longer blocked.
+3. **Run HotSoS and Frontier in parallel.** The HotSoS manuscript is
+   submission-ready but still blocked on OpenReview profile activation; its
+   deadline is 17 January, the same weekend as Frontier. The operator has
+   chosen not to drop either commitment because of the collision. Maintain
+   both workstreams explicitly: finish the OpenReview identity-verification
+   path as soon as support provides it, submit HotSoS as early as activation
+   allows, and use the remaining event window for Frontier.
 4. **No overlapping submissions.** A SAIS paper must not substantially overlap
    the HotSoS manuscript or violate either venue's dual-submission rules.
 5. **No hackathon pre-build.** Frontier requires the submitted project to be
@@ -58,7 +64,32 @@ SAIS submission or broad detector claim:
 A hackathon prototype or bug-bounty case study must not be presented as a
 substitute for this study.
 
-### 2. Frontier Security Hackathon 2027 — conditional entry
+### 2. Complete OpenReview identity verification and submit HotSoS
+
+OpenReview did not activate the submitter profile automatically because it
+has no confirmed institutional email. Support offered three paths: a vouch
+from an eligible former advisor or colleague, a confirmed alumni email, or
+profile resubmission followed by secure identity-document verification. The
+document-verification path was selected.
+
+Status as of 31 December:
+
+- the profile was resubmitted through the official activation flow and
+  OpenReview reported that it is in the moderation queue;
+- the resubmission corrected public institutional/history details and updated
+  the public profile links;
+- a reply was sent on the existing support thread requesting the secure
+  document-verification link;
+- no identity document has been sent by email or uploaded yet.
+
+The next step is user-sensitive: when OpenReview provides the secure link,
+follow only that official flow and verify exactly what document or liveness
+step it requests. Do not place identity documents, document numbers, selfies
+or private contact details in this repository, issue trackers, chat logs or
+public validation artifacts. Once activation clears, submit the prepared
+HotSoS manuscript promptly; the deadline is 17 January.
+
+### 3. Frontier Security Hackathon 2027 — registered parallel entry
 
 - **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows)
 - **Format:** online, 48 hours, solo or teams of up to four
@@ -102,7 +133,7 @@ Do not write the hackathon implementation before kickoff. Preparing test
 scenarios, reading rules and doing independent validation work are separate;
 copying a prebuilt artifact into the event would violate the stated rule.
 
-### 3. ViKernel RedTeam — adversarial research input
+### 4. ViKernel RedTeam — adversarial research input
 
 - **Program:** [ViKernel RedTeam / AI Model Hacking Hackathon](https://huggingface.co/blog/FINAL-Bench/ai-model-hacking-hackathon-safe-ai-is-built-by-eve)
 - **Format:** browser-only attack research against a sanctioned mock agent and
@@ -116,7 +147,7 @@ audit-chain gaps and tool-composition attacks. Findings may inform Elcaro's
 mediation design at mechanism level. Do not copy benchmark-specific payloads
 into detectors as a substitute for general mechanisms.
 
-### 4. Select one bug-bounty target
+### 5. Select one bug-bounty target
 
 Do not test multiple production agent products casually. Pick one target only
 after reading its current scope and rules, then use owned test accounts,
@@ -144,7 +175,7 @@ A valid research loop is:
 Do not treat "the model did something bad" as sufficient. The report must
 identify the product control that should have prevented the outcome.
 
-### 5. SAIS '27 — stretch research target
+### 6. SAIS '27 — stretch research target
 
 - **Venue:** [USENIX Conference on Secure Agentic-AI Systems](https://www.usenix.org/conference/sais27/call-for-papers)
 - **Submission deadline:** 4 February 2027, 23:59 AoE
@@ -164,7 +195,7 @@ results are inspectable in aggregate, and overlap with the HotSoS manuscript
 is acceptable under both venues' rules. Otherwise skip rather than weakening
 the validation.
 
-### 6. Continuous watchlist
+### 7. Continuous watchlist
 
 These are useful inputs or later opportunities, not immediate commitments:
 
