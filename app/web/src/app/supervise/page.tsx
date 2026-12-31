@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Supervise",
   description:
-    "A calm-mode session watch — scan count, quarantine rate, and technique breakdown from your browser's local history.",
+    "A calm-mode session watch — local review queue, routing counts, and technique breakdown from your browser's local history.",
 };
 
 export default function SupervisePage() {
@@ -19,8 +19,8 @@ export default function SupervisePage() {
         <PageHeader eyebrow="Local session · nothing leaves this browser" title="Session watch">
           <p className="text-base text-ink-muted leading-relaxed max-w-lg">
             What was allowed, reviewed, or held in this browser session —
-            scan count, quarantine rate, and techniques detected. Calm when
-            safe, loud when not.
+            routing counts, a local review queue, and techniques detected.
+            Calm when safe, loud when not.
           </p>
         </PageHeader>
 

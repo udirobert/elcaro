@@ -305,8 +305,9 @@ The core scanner and integration surfaces are live; experimental or fleet capabi
   bridge, so the extension needs no wallet. Test drive:
   `cd app/extension/tests && npm install && npm test`.
 - **[Session watch](https://elcaro.trustfall.xyz/supervise)** — a calm-mode
-  supervision panel over your browser's local scan history (quarantine rate,
-  technique breakdown). Stateless by construction: nothing leaves the browser.
+  supervision panel over your browser's local scan history: outstanding
+  review/quarantine items, local triage marks, correction reports, and a
+  technique breakdown. Stateless by construction: nothing leaves the browser.
 - **[Designing for agents](https://elcaro.trustfall.xyz/for-agents)** — how
   (and why) we treat agents as first-class users.
 - **[llms.txt](https://elcaro.trustfall.xyz/llms.txt)** — the machine-readable

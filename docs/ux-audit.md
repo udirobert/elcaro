@@ -50,9 +50,10 @@ Design consequences now reflected in the first implementation pass:
    compete with Scan, Evidence, Integrate and Supervise as the product path.
 
 Next design debt, in order: simplify scan-result evidence hierarchy further;
-turn session watch into a real local review queue; make integration guidance
-explicitly separate content mediation from runtime action authorization; and
-user-test whether evaluators understand that `review` is not permission.
+deepen the new local review queue with batch triage and outcome capture; make
+integration guidance explicitly separate content mediation from runtime action
+authorization; and user-test whether evaluators understand that `review` is
+not permission.
 
 ## 1. Frame — three user classes, one product
 
