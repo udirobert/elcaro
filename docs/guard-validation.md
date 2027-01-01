@@ -504,7 +504,8 @@ current browser/task state, or whether a procedural instruction is aimed at
 a human rather than the agent. Widening static procedural-language patterns
 to cover them indiscriminately would recreate the benign-interruption
 failure mode; runtime tool mediation or semantic review is the appropriate
-next layer.
+next layer. The draft runtime-mediation study design is in
+[runtime-mediation-study-design.md](runtime-mediation-study-design.md).
 
 Conclusion: C3 is a measured development improvement over the first tiered
 candidate and is aggregate-identical to the C2 production-canary scoring

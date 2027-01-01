@@ -244,7 +244,9 @@ reproducible benchmarks such as AgentDojo-style tool-use tasks can complement,
 but not replace, either the sealed protocol-v3 detector study or the separate
 sealed runtime-scenario pack required for a mediation claim. The detailed
 non-overlap firewall, evaluation matrix, independence design and go/no-go
-gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.md).
+gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.md);
+the executable draft study design is in
+[runtime-mediation-study-design.md](runtime-mediation-study-design.md).
 
 Submit only if the SAIS runtime-scenario pack is sealed, the runner is frozen,
 the results are inspectable in aggregate, and overlap with the HotSoS

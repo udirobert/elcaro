@@ -10,7 +10,9 @@ deadline.
 This outline is deliberately distinct from the HotSoS manuscript. HotSoS is a
 measurement-methodology note about noise inflation in deterministic content
 scanning. SAIS, if attempted, must be about runtime action authorization and
-comparative security/utility outcomes.
+comparative security/utility outcomes. The executable study design is now in
+[runtime-mediation-study-design.md](runtime-mediation-study-design.md); it is
+still a draft, not a frozen protocol.
 
 ## Non-overlap firewall
 
@@ -245,6 +247,9 @@ Submit only if all are true by the internal freeze point:
 
 - [ ] OpenReview/HotSoS status is resolved enough to assess overlap honestly.
 - [ ] A working mediation harness exists and runs all four modes.
+- [ ] The deterministic conformance gate in
+      [runtime-mediation-study-design.md](runtime-mediation-study-design.md)
+      passes completely.
 - [ ] The scenario pack is sealed before outcome inspection.
 - [ ] The evaluation includes benign utility and approval burden, not only
       attack prevention.
