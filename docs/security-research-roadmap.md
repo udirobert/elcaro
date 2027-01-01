@@ -166,10 +166,10 @@ audit-chain gaps and tool-composition attacks. Findings may inform Elcaro's
 mediation design at mechanism level. Do not copy benchmark-specific payloads
 into detectors as a substitute for general mechanisms.
 
-### 5. OpenAI Safety Bug Bounty — selected first target
+### 5. Agent-product bug bounties — OpenAI first, 0DIN as confirmed parallel scope
 
 Do not test multiple production agent products casually. The selected first
-target is the Agentic Tools Including MCP scope of the OpenAI Safety Bug
+target remains the Agentic Tools Including MCP scope of the OpenAI Safety Bug
 Bounty, focused on confirmation and exact-action integrity rather than generic
 prompt injection. The target-selection rationale, program facts, compliance
 checklist and bounded test methodology are in the
@@ -177,9 +177,29 @@ checklist and bounded test methodology are in the
 started. Use owned test accounts, harmless canaries and reproducible
 methodology only after the operator explicitly approves account use.
 
+Public 0DIN scope reconnaissance on 1 January materially improves the backup
+position. Its app tab explicitly rewards unauthorized actions coerced through
+AI applications: read violations (USD 1,000-5,000), write violations
+(USD 2,500-7,500) and execute violations (USD 5,000-15,000). Listed in-scope
+apps include OpenAI Atlas and Codex, Claude Code, Cursor/Grok Build, Gemini
+Workspace, Google Antigravity, Perplexity Comet/Computer, Kiro and Devin
+Desktop. This is highly aligned with exact-action mediation. However, the
+program-terms page was quarantined by Guard as possible agent-directed text;
+do not consume or rely on those terms until a human reviews the page manually.
+Before any 0DIN testing or submission, read the terms directly, confirm
+eligibility, disclosure, duplicate-submission and safe-harbor rules, and
+choose either 0DIN or the vendor program for a given finding. Do not
+double-submit the same report.
+
+Strategic consequence: use the same harmless canonical-action methodology for
+OpenAI/Atlas/Codex inventory, but do not force a low-novelty OpenAI report if
+the confirmation surface is sound. If the differentiated OpenAI hypotheses fail
+while a read/write/execute boundary violation appears, 0DIN may be the better
+submission target once its terms are human-reviewed.
+
 | Candidate | Why it fits | Main caution |
 | --- | --- | --- |
-| [Mozilla 0DIN](https://0din.ai/scope) | Explicitly expanded to agentic AI vulnerabilities: exfiltration, arbitrary writes, code/command execution across agentic products. Rewards can be material. | Findings must be original, current and within its scope; follow confidentiality and coordinated disclosure. |
+| [Mozilla 0DIN](https://0din.ai/scope/apps) | Explicit app-layer read/write/execute violation categories; in-scope apps include OpenAI Atlas and Codex plus other agentic products. Rewards can be material. | Program terms still require human review because Guard quarantined the terms page; confirm safe harbor, disclosure and duplicate-submission rules before testing. |
 | [OpenAI Safety Bug Bounty](https://openai.com/index/safety-bug-bounty/) | Explicitly covers third-party prompt injection and data exfiltration in agentic products, including MCP, when reproducible at least 50% of the time and materially harmful. | A model merely following malicious text is not enough; show a product-control failure and material harm. |
 | [GitHub Copilot bounty](https://bounty.github.com/targets/github-copilot.html) | Coding-agent boundary, mediation bypass, unauthorized action and missing confirmation are directly aligned. | Several obvious comment-injection paths are known or mitigated; use owned repositories and show impact outside the assigned boundary. |
 | [Google AI VRP](https://bughunters.google.com/about/rules/google-friends/ai-vulnerability-reward-program-rules) | Explicit rogue-action and sensitive-data-exfiltration categories. | Requires clear victim impact; use only controlled test accounts and data. |

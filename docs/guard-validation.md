@@ -60,11 +60,14 @@ stateful-action layer must come first.
 **HotSoS manuscript:** the paper presents the evidence-tier
 decomposition of the measured baseline, the noise-coupling ratchet, the
 suppression experiment quantifying counterfeit recall, and the negative
-results on single-detector repair and density separation. Compiled in the
-official review template at exactly four pages main matter; fully
-anonymized (no repository links, generalized CFP anecdote, clean PDF
-metadata). The title, source and any text-exact phrasing are deliberately
-kept out of this repository during the double-blind review period — a
+results on single-detector repair and density separation. It was numerically
+audited against the committed tier-coverage aggregate and recompiled on 1
+January in the official review template at exactly four pages main matter;
+the local checklist records the corrected evidence-tier ranges, clean PDF
+metadata and visual anonymity inspection. Fully anonymized (no repository
+links, generalized CFP anecdote, clean PDF metadata). The title, source and
+any text-exact phrasing are deliberately kept out of this repository during
+the double-blind review period — a
 title match through ordinary search would de-anonymize the submission —
 and will be published here after notification (26 Feb 2027); see the note
 in the repository `.gitignore`. Do not reuse held-out material to meet a

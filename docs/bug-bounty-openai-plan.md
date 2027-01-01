@@ -197,6 +197,23 @@ reuses it” should now be treated as publicly known and low-value. The useful
 contribution is narrower: canonical representation, exact scope, authority
 drift, or execution binding.
 
+## Related 0DIN backup scope, 1 January 2027
+
+The 0DIN app-scope page is now confirmed as a strong parallel or fallback
+program for the same class of work. It distinguishes unauthorized read,
+write and execute violations coerced through AI-powered applications and
+lists OpenAI Atlas and Codex among in-scope apps. This means target inventory
+on OpenAI agent surfaces may be useful even if the OpenAI Safety Bug Bounty's
+MCP-specific confirmation hypotheses do not produce a reportable control
+failure.
+
+Do not treat this as permission to test. The 0DIN program-terms page was
+quarantined by Guard as possible agent-directed text and has not been
+consumed. A human must review the terms directly before any 0DIN testing or
+submission. In particular, confirm safe harbor, eligibility, disclosure,
+duplicate submission and whether a finding may be reported to both Mozilla
+and OpenAI. Absent explicit permission, choose one program for each finding.
+
 ## Pre-test compliance checklist
 
 Do not begin product testing until every box is true:
