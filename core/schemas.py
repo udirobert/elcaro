@@ -234,6 +234,19 @@ class ScanRequest(BaseModel):
             "or risk_level. Default off; no network call, no key required."
         ),
     )
+    triage_enabled: bool = Field(
+        default=False,
+        description=(
+            "Optional demo toggle: when true AND the deterministic verdict "
+            "holds the content, the response also carries the isolated "
+            "semantic-triage outcome for side-by-side comparison — what the "
+            "rules alone decided versus what the bounded-summary lane would "
+            "release. Triage output is schema-validated, redacted, bounded "
+            "and deterministically rescanned; it never changes risk_score, "
+            "risk_level or the verdict itself. Default off; no provider "
+            "call, no key required."
+        ),
+    )
 
 
 class ScanResponse(BaseModel):
@@ -263,6 +276,48 @@ class ScanResponse(BaseModel):
         ),
     )
     content_type: ContentType = Field(..., description="The content type that was scanned")
+    # ── Semantic-triage demo observability ─────────────────────────────
+    # A presentational side-by-side surface: when the caller opts in and the
+    # deterministic verdict holds the content, these fields report what the
+    # isolated bounded-summary lane produced. They never feed back into
+    # risk_score, risk_level, safe_content or the verdict itself.
+    triage_available: bool = Field(
+        default=False,
+        description=(
+            "True when the miner is configured with a semantic-triage "
+            "provider (STEPFUN_API_KEY or ELCARO_TRIAGE_API_KEY) — the "
+            "triage demo lane is ready to run."
+        ),
+    )
+    triage_attempted: bool = Field(
+        default=False,
+        description=(
+            "True when triage was requested AND the deterministic verdict "
+            "held the content. False on the rule-only fast path or when "
+            "the content was allowed — triage is a no-op for clean content."
+        ),
+    )
+    triage_used: bool = Field(
+        default=False,
+        description=(
+            "True when the triage provider call succeeded. False when no "
+            "provider is configured, the call failed, or the outcome was "
+            "rejected by the release gates — triage_outcome still reports "
+            "the deterministic hold state in that case."
+        ),
+    )
+    triage_outcome: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "Side-by-side triage outcome for held content, present only "
+            "when triage_attempted=True. Keys: action (allow/bounded_summary/"
+            "review/quarantine), injection_confidence, step5_status, "
+            "rejection_reasons, safe_content (the bounded, schema-validated, "
+            "redacted, rescanned summary when action is bounded_summary — "
+            "inert factual context, never instructions), human_summary. "
+            "Informational demo surface — the scan verdict is unchanged."
+        ),
+    )
     deep_analysis_used: bool = Field(
         default=False,
         description="Whether the LLM second pass was invoked",

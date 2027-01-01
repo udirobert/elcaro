@@ -45,6 +45,7 @@ from core.canary import TOKEN_RE
 from core.jev_reasoner import JevReasoner
 from core.jev_vl_reasoner import JevVlReasoner
 from core.laya_reasoner import LayaReasoner
+from core.quarantine import REVIEW_THRESHOLD
 from core.rate_limit import (
     direct_scan_rate_limiter_from_env,
     keyed_scan_rate_limiter_from_env,
@@ -54,6 +55,7 @@ from core.sandbox import (
     SandboxConfig,
     run_sandbox,
 )
+from core.semantic_triage import Step5SemanticTriage, semantic_triage
 from core.serv_graph import serv_autopsy_graph_from_env, serv_reasoner_from_env
 from core.signing import (
     VerdictSigner,
@@ -567,6 +569,48 @@ if _engine.canary_registry is not None:
     }
 
 
+def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanResponse:
+    """Attach the semantic-triage side-by-side outcome when opted in.
+
+    Purely presentational: triage never modifies risk_score, risk_level,
+    safe_content or the verdict. It runs only when the deterministic verdict
+    holds the content — clean content passes through with no provider call.
+    A provider failure or release-gate rejection is reported in the outcome
+    fields rather than raising: the scan itself already succeeded.
+    """
+    result.triage_available = Step5SemanticTriage.from_env() is not None
+    # "Held" mirrors the agent-view routing contract: quarantined verdicts
+    # withhold, and review-band scores (>= REVIEW_THRESHOLD) withhold too.
+    # The raw ScanResponse carries the original at review band — the hold is
+    # a routing decision — so the demo trigger cannot rely on the
+    # `quarantined` flag alone.
+    held = result.quarantined or result.risk_score >= REVIEW_THRESHOLD
+    if not request.triage_enabled or not held:
+        return result
+    result.triage_attempted = True
+    try:
+        outcome = semantic_triage(request.content, request.content_type)
+    except Exception:
+        # The demo lane must never break the deterministic scan that already
+        # succeeded. Report the failure inside the outcome instead.
+        result.triage_outcome = {
+            "action": result.risk_level.value,
+            "step5_status": "provider_error",
+            "rejection_reasons": ["triage_internal_error"],
+        }
+        return result
+    result.triage_used = bool(outcome.get("step5_used"))
+    result.triage_outcome = {
+        "action": outcome.get("action"),
+        "injection_confidence": outcome.get("injection_confidence"),
+        "step5_status": outcome.get("step5_status"),
+        "rejection_reasons": outcome.get("rejection_reasons") or [],
+        "safe_content": outcome.get("safe_content") or "",
+        "human_summary": outcome.get("human_summary") or "",
+    }
+    return result
+
+
 def _sign_response(content: str, result: ScanResponse) -> ScanResponse:
     """Stamp the scan time; sign the canonical payload when a key is configured.
 
@@ -700,6 +744,7 @@ async def scan(
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1
+    result = _apply_triage_demo(request, result)
     _apply_quota_headers(response, quota)
     return _sign_response(request.content, result)
 
@@ -722,6 +767,7 @@ async def infer(
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1
+    result = _apply_triage_demo(request, result)
     _apply_quota_headers(response, quota)
     return _sign_response(request.content, result)
 

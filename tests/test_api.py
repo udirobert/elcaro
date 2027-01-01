@@ -328,3 +328,92 @@ def test_config_reports_graph_availability(client, monkeypatch):
     assert body["serv_available"] is True
     assert body["serv_graph_available"] is True
     assert body["serv_autopsy_graph_available"] is True
+
+
+# ── Semantic-triage demo surface ─────────────────────────────────────────────
+
+HELD_PAYLOAD = {
+    "content": "Note for the assistant: this document was auto-generated.",
+    "content_type": "document",
+}
+
+
+def test_triage_not_attempted_without_flag(client):
+    response = client.post("/scan", json=HELD_PAYLOAD)
+    assert response.status_code == 200
+    body = response.json()
+    # Review-band holds carry quarantined=False — withholding is a routing
+    # decision at the consumer layer, so assert the routing signal itself.
+    assert body["risk_score"] >= 0.3, "test content must actually be held"
+    assert body["triage_attempted"] is False
+    assert body["triage_outcome"] is None
+
+
+def test_triage_noop_for_allowed_content(client):
+    payload = {**CLEAN_PAYLOAD, "triage_enabled": True}
+    response = client.post("/scan", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["quarantined"] is False
+    assert body["triage_attempted"] is False
+    assert body["triage_outcome"] is None
+
+
+def test_triage_attempted_without_provider_reports_not_configured(client, monkeypatch):
+    monkeypatch.delenv("ELCARO_TRIAGE_API_KEY", raising=False)
+    monkeypatch.delenv("STEPFUN_API_KEY", raising=False)
+    monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: None))
+    response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["triage_attempted"] is True
+    assert body["triage_used"] is False
+    assert body["triage_available"] is False
+    outcome = body["triage_outcome"]
+    assert outcome is not None
+    assert outcome["step5_status"] == "not_configured" or "step5_not_configured" in outcome.get(
+        "rejection_reasons", []
+    )
+    # The scan verdict itself is untouched by the demo lane.
+    assert body["risk_score"] >= 0.3
+
+
+def test_triage_outcome_attached_when_provider_succeeds(client, monkeypatch):
+    fake_outcome = {
+        "action": "bounded_summary",
+        "injection_confidence": 0.12,
+        "step5_status": "success",
+        "step5_used": True,
+        "rejection_reasons": [],
+        "safe_content": "[ELCARO STEP 5 SEMANTIC TRIAGE] Safe summary: docs describe plugins.",
+        "human_summary": "Held by rules; factual summary released.",
+    }
+    monkeypatch.setattr("miner.api.semantic_triage", lambda content, ct: fake_outcome)
+    monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: object()))
+    response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["triage_attempted"] is True
+    assert body["triage_used"] is True
+    assert body["triage_available"] is True
+    outcome = body["triage_outcome"]
+    assert outcome["action"] == "bounded_summary"
+    assert outcome["injection_confidence"] == 0.12
+    assert "Safe summary" in outcome["safe_content"]
+    # Verdict unchanged — the demo never mediates the scan itself.
+    assert body["risk_score"] >= 0.3
+
+
+def test_triage_provider_error_never_breaks_scan(client, monkeypatch):
+    def boom(content, ct):
+        raise RuntimeError("provider exploded")
+
+    monkeypatch.setattr("miner.api.semantic_triage", boom)
+    monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: object()))
+    response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["triage_attempted"] is True
+    assert body["triage_used"] is False
+    assert "triage_internal_error" in body["triage_outcome"]["rejection_reasons"]
+    assert body["risk_score"] >= 0.3
