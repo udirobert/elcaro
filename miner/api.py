@@ -100,6 +100,13 @@ class Metrics:
     total_errors: int = 0
     total_scans: int = 0
     serv_calls: int = 0  # second-pass calls that actually contributed to a verdict
+    # Aggregate semantic-triage observability only. These counters never store
+    # content, content hashes, client identifiers, or per-scan exposure records;
+    # the caller receives the per-scan exposure receipt in the scan response.
+    triage_attempts: int = 0
+    triage_provider_exposure_attempts: int = 0
+    triage_provider_successes: int = 0
+    triage_bounded_summaries: int = 0
     rate_limited_scans: int = 0
     rate_limited_premium_scans: int = 0
     rate_limited_keyed_scans: int = 0
@@ -145,6 +152,15 @@ class Metrics:
                 self.canary_hits_recognized += 1
             else:
                 self.canary_hits_unrecognized += 1
+        if response.triage_attempted:
+            self.triage_attempts += 1
+        outcome = response.triage_outcome or {}
+        if outcome.get("provider_exposure"):
+            self.triage_provider_exposure_attempts += 1
+        if response.triage_used:
+            self.triage_provider_successes += 1
+        if outcome.get("action") == "bounded_summary":
+            self.triage_bounded_summaries += 1
 
     def record_canary_resolve(self, recognized: bool) -> None:
         self.canary_resolves += 1
@@ -166,6 +182,12 @@ class Metrics:
             "total_errors": self.total_errors,
             "serv_calls": self.serv_calls,
             "serv_cost_total_usdc": round(self.serv_cost_total_usdc, 6),
+            "triage": {
+                "attempts": self.triage_attempts,
+                "provider_exposure_attempts": self.triage_provider_exposure_attempts,
+                "provider_successes": self.triage_provider_successes,
+                "bounded_summaries": self.triage_bounded_summaries,
+            },
             "rate_limited_scans": self.rate_limited_scans,
             "rate_limited_premium_scans": self.rate_limited_premium_scans,
             "rate_limited_keyed_scans": self.rate_limited_keyed_scans,
@@ -589,7 +611,11 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
         return result
     result.triage_attempted = True
     try:
-        outcome = semantic_triage(request.content, request.content_type)
+        outcome = semantic_triage(
+            request.content,
+            request.content_type,
+            allow_provider_exposure=request.triage_enabled,
+        )
     except Exception:
         # The demo lane must never break the deterministic scan that already
         # succeeded. Report the failure inside the outcome instead.
@@ -605,6 +631,7 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
         "injection_confidence": outcome.get("injection_confidence"),
         "step5_status": outcome.get("step5_status"),
         "rejection_reasons": outcome.get("rejection_reasons") or [],
+        "provider_exposure": outcome.get("provider_exposure"),
         "safe_content": outcome.get("safe_content") or "",
         "human_summary": outcome.get("human_summary") or "",
     }
@@ -741,10 +768,10 @@ async def scan(
     if limited_response is not None:
         return limited_response
     result = _engine.scan(request)
+    result = _apply_triage_demo(request, result)
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1
-    result = _apply_triage_demo(request, result)
     _apply_quota_headers(response, quota)
     return _sign_response(request.content, result)
 
@@ -764,10 +791,10 @@ async def infer(
     if limited_response is not None:
         return limited_response
     result = _engine.scan(request)
+    result = _apply_triage_demo(request, result)
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1
-    result = _apply_triage_demo(request, result)
     _apply_quota_headers(response, quota)
     return _sign_response(request.content, result)
 

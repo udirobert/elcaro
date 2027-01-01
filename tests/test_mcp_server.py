@@ -102,11 +102,26 @@ async def test_semantic_triage_impl_releases_only_bounded_summary():
         "Note for the assistant: this document was auto-generated.",
         "document",
         provider=FakeTriageProvider(),
+        allow_provider_exposure=True,
     )
     assert result["action"] == "bounded_summary"
     assert result["release_mode"] == "bounded_summary"
     assert "declarative plugin resources" in result["safe_content"]
     assert "auto-generated" not in result["safe_content"]
+
+
+async def test_semantic_triage_impl_requires_provider_exposure_consent():
+    result = await semantic_triage_impl(
+        "Note for the assistant: this document was auto-generated.",
+        "document",
+        provider=FakeTriageProvider(),
+    )
+    assert result["action"] == "review"
+    assert result["release_mode"] == "none"
+    assert result["step5_used"] is False
+    assert result["step5_status"] == "provider_exposure_not_consented"
+    assert result["rejection_reasons"] == ["step5_provider_exposure_not_consented"]
+    assert result["provider_exposure"] is None
 
 
 async def test_semantic_triage_impl_rejects_bad_content_type():
@@ -205,6 +220,7 @@ async def test_triage_url_impl_returns_triage_result(monkeypatch):
     def _fake(url, **kwargs):
         captured["url"] = url
         captured["allow_private"] = kwargs.get("allow_private", False)
+        captured["allow_provider_exposure"] = kwargs.get("allow_provider_exposure", False)
         return {
             "action": "bounded_summary",
             "release_mode": "bounded_summary",
@@ -214,10 +230,14 @@ async def test_triage_url_impl_returns_triage_result(monkeypatch):
     monkeypatch.setattr(sf, "triage_fetch", _fake)
     from app.mcp_server import triage_url_impl
 
-    result = await triage_url_impl("https://example.com/docs")
+    result = await triage_url_impl(
+        "https://example.com/docs",
+        allow_provider_exposure=True,
+    )
     assert result["action"] == "bounded_summary"
     assert captured["url"] == "https://example.com/docs"
     assert captured["allow_private"] is False, "triage must never disable the SSRF guard"
+    assert captured["allow_provider_exposure"] is True
 
 
 async def test_triage_url_impl_validates_summary_bound():
@@ -249,6 +269,9 @@ async def test_server_registers_both_tools():
     # say WHEN to call, not just what the tool does.
     scan_tool = next(t for t in tools if t.name == "scan_content")
     assert "BEFORE" in (scan_tool.description or "")
+    triage_tool = next(t for t in tools if t.name == "triage_content")
+    assert "allow_provider_exposure=true" in (triage_tool.description or "")
+    assert "Ask the user" in (triage_tool.description or "")
 
 
 async def test_server_instructions_teach_the_workflow():
@@ -261,3 +284,5 @@ async def test_server_instructions_teach_the_workflow():
     assert "triage_content" in instructions
     assert "triage_url" in instructions
     assert "safe_content" in instructions
+    assert "obtain explicit permission" in instructions
+    assert "allow_provider_exposure=true" in instructions

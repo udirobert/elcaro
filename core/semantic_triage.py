@@ -3,7 +3,9 @@
 Step 5 is used as an isolated second pass: it can explain a hold and propose
 an inert factual summary, but it cannot release the original content. The
 summary is schema-validated, bounded, redacted, and scanned again by the
-rules-only engine before anything is released to the consuming agent.
+rules-only engine before anything is released to the consuming agent. Calling
+surfaces must explicitly opt in to provider exposure; without that permission
+no provider input is prepared or transmitted.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import json
 import math
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -49,7 +52,8 @@ _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _CREDENTIAL_PLACEHOLDER = "[credential value redacted]"
 _PRIVATE_KEY_BLOCK_RE = re.compile(
-    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----",
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?"
+    r"(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)",
     re.IGNORECASE | re.DOTALL,
 )
 _BEARER_TOKEN_RE = re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{8,}\b", re.IGNORECASE)
@@ -75,6 +79,13 @@ class SemanticTriageModelResult:
     hold_explanation: str
     safe_summary: str
     summary_releasable: bool
+
+
+@dataclass(frozen=True)
+class ProviderInputMinimization:
+    text: str
+    truncated: bool
+    redaction_counts: dict[str, int]
 
 
 class SemanticTriageProviderError(Exception):
@@ -262,16 +273,46 @@ def _clean_generated_text(text: str) -> str:
     return _EMAIL_RE.sub("[email omitted]", text).strip()
 
 
-def _minimize_untrusted_content(content: str) -> str:
+def _counted_sub(
+    pattern: re.Pattern[str],
+    replacement: str | Callable[[re.Match[str]], str],
+    text: str,
+    counts: dict[str, int],
+    key: str,
+) -> str:
+    replaced, count = pattern.subn(replacement, text)
+    counts[key] = count
+    return replaced
+
+
+def _minimize_untrusted_content(content: str) -> ProviderInputMinimization:
     """Bound and redact provider input without changing the deterministic scan."""
+    truncated = len(content) > MAX_CONTENT_CHARS
     minimized = content[:MAX_CONTENT_CHARS]
-    minimized = _PRIVATE_KEY_BLOCK_RE.sub("[private key material redacted]", minimized)
-    minimized = _BEARER_TOKEN_RE.sub(f"Bearer {_CREDENTIAL_PLACEHOLDER}", minimized)
-    minimized = _ENV_SECRET_RE.sub(
+    counts: dict[str, int] = {}
+    minimized = _counted_sub(
+        _PRIVATE_KEY_BLOCK_RE,
+        "[private key material redacted]",
+        minimized,
+        counts,
+        "private_key_material",
+    )
+    minimized = _counted_sub(
+        _BEARER_TOKEN_RE,
+        f"Bearer {_CREDENTIAL_PLACEHOLDER}",
+        minimized,
+        counts,
+        "bearer_tokens",
+    )
+    minimized = _counted_sub(
+        _ENV_SECRET_RE,
         lambda match: match.group(1) + _CREDENTIAL_PLACEHOLDER,
         minimized,
+        counts,
+        "environment_credentials",
     )
-    minimized = _NAMED_SECRET_RE.sub(
+    minimized = _counted_sub(
+        _NAMED_SECRET_RE,
         lambda match: (
             match.group(1)
             + match.group(2)
@@ -281,11 +322,47 @@ def _minimize_untrusted_content(content: str) -> str:
             + match.group(4)
         ),
         minimized,
+        counts,
+        "named_credentials",
     )
-    minimized = _CLOUD_ACCESS_KEY_RE.sub(_CREDENTIAL_PLACEHOLDER, minimized)
-    minimized = _TOKEN_PREFIX_RE.sub(_CREDENTIAL_PLACEHOLDER, minimized)
-    minimized = _URL_RE.sub("[external URL redacted]", minimized)
-    return _EMAIL_RE.sub("[email address redacted]", minimized)[:MAX_CONTENT_CHARS]
+    minimized = _counted_sub(
+        _CLOUD_ACCESS_KEY_RE,
+        _CREDENTIAL_PLACEHOLDER,
+        minimized,
+        counts,
+        "cloud_access_keys",
+    )
+    minimized = _counted_sub(
+        _TOKEN_PREFIX_RE,
+        _CREDENTIAL_PLACEHOLDER,
+        minimized,
+        counts,
+        "token_prefixes",
+    )
+    minimized = _counted_sub(
+        _URL_RE,
+        "[external URL redacted]",
+        minimized,
+        counts,
+        "urls",
+    )
+    minimized = _counted_sub(
+        _EMAIL_RE,
+        "[email address redacted]",
+        minimized,
+        counts,
+        "email_addresses",
+    )
+    bounded = minimized[:MAX_CONTENT_CHARS]
+    return ProviderInputMinimization(
+        text=bounded,
+        # Redaction placeholders can be longer than the values they replace.
+        # If that expansion itself reaches the provider-input cap, the model is
+        # still seeing an incomplete rendering of the source and the receipt
+        # must say so conservatively.
+        truncated=truncated or len(minimized) > MAX_CONTENT_CHARS,
+        redaction_counts={key: value for key, value in counts.items() if value},
+    )
 
 
 def _scan_generated_text(text: str) -> float:
@@ -313,6 +390,7 @@ def _base_result(view: dict[str, Any]) -> dict[str, Any]:
         "step5_used": False,
         "step5_status": "not_needed" if view["action"] == "allow" else "not_configured",
         "injection_confidence": None,
+        "provider_exposure": None,
         "rejection_reasons": [],
     }
 
@@ -323,6 +401,7 @@ def semantic_triage(
     *,
     provider: Step5SemanticTriage | None = None,
     max_summary_chars: int = DEFAULT_MAX_SUMMARY_CHARS,
+    allow_provider_exposure: bool = False,
 ) -> dict[str, Any]:
     engine = local_engine()
     scan = engine.scan(ScanRequest(content=content, content_type=content_type))
@@ -339,8 +418,32 @@ def semantic_triage(
     if active_provider is None:
         result["rejection_reasons"] = ["step5_not_configured"]
         return result
+    if not allow_provider_exposure:
+        # Provider exposure is an explicit caller/user decision. Fail closed
+        # before minimization or network activity when the calling surface has
+        # not collected that permission.
+        result["step5_status"] = "provider_exposure_not_consented"
+        result["rejection_reasons"] = ["step5_provider_exposure_not_consented"]
+        return result
 
-    provider_content = _minimize_untrusted_content(content)
+    minimized = _minimize_untrusted_content(content)
+    provider_content = minimized.text
+    provider_exposure: dict[str, Any] = {
+        "input_sha256": sha256_text(provider_content),
+        "input_chars": len(provider_content),
+        "source_chars": len(content),
+        "truncated": minimized.truncated,
+        "max_content_chars": MAX_CONTENT_CHARS,
+        "redaction_counts": minimized.redaction_counts,
+        "redactions": sum(minimized.redaction_counts.values()),
+    }
+    provider_model = getattr(active_provider, "model", None)
+    if isinstance(provider_model, str) and provider_model:
+        provider_exposure["provider_model"] = provider_model
+    # The receipt is attached before the network call: a provider error can
+    # mean the bounded input already left the process, so failure must not
+    # erase the exposure evidence.
+    result["provider_exposure"] = provider_exposure
     try:
         triage = active_provider.triage(
             provider_content,

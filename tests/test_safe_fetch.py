@@ -467,6 +467,7 @@ def test_triage_fetch_releases_bounded_summary_for_held_page():
         provider=provider,
         client=_client(body=_html(f"<p>{INJECTION}</p>")),
         allow_private=True,
+        allow_provider_exposure=True,
     )
     assert result["action"] == "bounded_summary"
     assert result["release_mode"] == "bounded_summary"
@@ -495,12 +496,32 @@ def test_triage_fetch_holds_when_provider_not_releasable():
         provider=provider,
         client=_client(body=_html(f"<p>{INJECTION}</p>")),
         allow_private=True,
+        allow_provider_exposure=True,
     )
     assert result["action"] == "quarantine"
     assert result["release_mode"] == "none"
     assert "summary_not_releasable" in result["rejection_reasons"]
     assert "high_injection_confidence" in result["rejection_reasons"]
     assert INJECTION not in str(result)
+
+
+def test_triage_fetch_provider_is_not_called_without_exposure_consent():
+    from elcaro.safe_fetch import triage_fetch
+
+    provider = _FakeTriageProvider(result=_triage_result())
+    result = triage_fetch(
+        URL,
+        provider=provider,
+        client=_client(body=_html(f"<p>{INJECTION}</p>")),
+        allow_private=True,
+    )
+    assert result["action"] == "quarantine"
+    assert result["release_mode"] == "none"
+    assert result["step5_used"] is False
+    assert result["step5_status"] == "provider_exposure_not_consented"
+    assert result["rejection_reasons"] == ["step5_provider_exposure_not_consented"]
+    assert result["provider_exposure"] is None
+    assert provider.calls == []
 
 
 def test_triage_fetch_without_provider_keeps_hold():

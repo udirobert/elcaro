@@ -122,3 +122,5 @@ def test_skill_teaches_non_bypass_boundary():
     ):
         assert phrase in skill, f"skill must teach: {phrase}"
     assert "Do not bypass" in skill or "never" in skill.lower()
+    assert "allow_provider_exposure=true" in skill
+    assert "explicit user approval" in skill

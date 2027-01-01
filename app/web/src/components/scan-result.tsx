@@ -914,6 +914,22 @@ function TriageOutcomeCard({ result }: { result: ScanResponse }) {
         </div>
       )}
 
+      {outcome.provider_exposure ? (
+        <div
+          className="border-t border-border px-3 py-1.5 text-xs text-ink-faint font-mono"
+          title={`Bounded provider-input SHA-256: ${outcome.provider_exposure.input_sha256}`}
+        >
+          provider exposure receipt — {outcome.provider_exposure.input_chars} chars
+          {" · "}{outcome.provider_exposure.redactions} redaction
+          {outcome.provider_exposure.redactions === 1 ? "" : "s"}
+          {" · sha256 "}{outcome.provider_exposure.input_sha256.slice(0, 12)}…
+          {outcome.provider_exposure.truncated ? " · source truncated" : ""}
+          {outcome.provider_exposure.provider_model
+            ? ` · ${outcome.provider_exposure.provider_model}`
+            : ""}
+        </div>
+      ) : null}
+
       <div className="border-t border-teal/10 px-3 py-1.5 text-xs text-ink-faint leading-relaxed">
         Side-by-side demo — the verdict above is decided by deterministic rules alone and never changes.
       </div>

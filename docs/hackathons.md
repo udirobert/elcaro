@@ -55,6 +55,12 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   before the semantic-triage call. Demo specimens open the advanced rail but
   never pre-enable the provider lane; when enabled, the scan page keeps a
   visible provider-exposure notice even if the rail is collapsed again.
+  Follow-up hardening makes provider exposure explicit across the MCP lane
+  (`allow_provider_exposure=true`), returns a self-reported
+  `provider_exposure` receipt with the bounded-input hash, size, truncation
+  and redaction counts, keeps the miner stateless with aggregate-only
+  triage metrics, and closes a truncation edge case that could have left
+  partial private-key material unredacted at the 12k boundary.
 - **Production deploy (2027-01-01):** the miner is live with the
   triage-enabled scan endpoint — deployed `1bb81b6 → 91c0422` through the
   self-protecting update script (1171 tests gating green on the VPS), with

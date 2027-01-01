@@ -420,10 +420,20 @@ and triage inside the retrieval boundary, so raw held page markup never
 enters the agent's context at all. Configuration: `STEPFUN_API_KEY` (or
 `ELCARO_TRIAGE_API_KEY`), with `ELCARO_TRIAGE_BASE_URL` /
 `ELCARO_TRIAGE_MODEL` overriding the `step-5` defaults. Without a key the
-lane is inert and deterministic holds stand unchanged. Triage sends a
-bounded copy of held content to the configured endpoint after redacting
-URLs, email addresses and credential-shaped material — never use it for
-secrets or private content without operator approval.
+lane is inert and deterministic holds stand unchanged.
+
+Provider exposure is explicit. The scan API/demo runs triage only for a
+request with `triage_enabled=true`; the MCP tools require
+`allow_provider_exposure=true` after user approval. When exposure is
+permitted, triage sends at most 12,000 characters to the configured endpoint
+after redacting URLs, email addresses and credential-shaped material —
+never use it for secrets or private content without operator approval. The
+returned `provider_exposure` object is the self-reported per-call exposure
+record: bounded-input SHA-256, character counts, truncation flag, redaction
+counts, and provider model when known. It never contains the provider input.
+The miner remains stateless: it does not keep a per-scan server-side exposure
+log. `/metrics` exposes only aggregate triage counters; the caller retains
+the per-scan receipt if it needs an audit trail.
 
 **Step Code plugin.** `stepcode-plugin/` packages this server as a
 declarative Step Code plugin (`step.plugin.json`): the MCP server launched

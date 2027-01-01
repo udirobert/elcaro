@@ -408,13 +408,16 @@ def triage_fetch(
     allow_private: bool = False,
     max_bytes: int = MAX_BYTES,
     max_summary_chars: int = 700,
+    allow_provider_exposure: bool = False,
 ) -> dict[str, Any]:
     """Fetch url and run isolated semantic triage inside the retrieval
     boundary. Raw page text never enters the caller's context. When a
-    provider is configured, semantic_triage sends only a bounded, redacted
-    copy upstream; this function returns only the triage verdict (bounded
-    summary, review, or quarantine). Fetch failures degrade to the same
-    fail-closed held() envelope as safe_fetch."""
+    provider is configured and allow_provider_exposure is true,
+    semantic_triage sends only a bounded, redacted copy upstream; this
+    function returns only the triage verdict (bounded summary, review, or
+    quarantine). Without that explicit permission the deterministic hold
+    stands and no provider input is prepared. Fetch failures degrade to the
+    same fail-closed held() envelope as safe_fetch."""
     extracted = _fetch_text(
         url,
         client=client,
@@ -428,6 +431,7 @@ def triage_fetch(
         ContentType.WEBPAGE,
         max_summary_chars=max_summary_chars,
         provider=provider,
+        allow_provider_exposure=allow_provider_exposure,
     )
     result.update(
         {

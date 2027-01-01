@@ -191,6 +191,16 @@ export interface ScanResponse {
     injection_confidence?: number | null;
     step5_status?: string;
     rejection_reasons?: string[];
+    provider_exposure?: {
+      input_sha256: string;
+      input_chars: number;
+      source_chars: number;
+      truncated: boolean;
+      max_content_chars: number;
+      redaction_counts: Record<string, number>;
+      redactions: number;
+      provider_model?: string;
+    } | null;
     safe_content?: string;
     human_summary?: string;
   } | null;

@@ -241,11 +241,15 @@ class ScanRequest(BaseModel):
             "holds the content, the response also carries the isolated "
             "semantic-triage outcome for side-by-side comparison — what the "
             "rules alone decided versus what the bounded-summary lane would "
-            "release. Provider input is bounded and redacted for URLs, email "
-            "addresses and credential-shaped material. Triage output is "
-            "schema-validated, redacted, bounded and deterministically "
-            "rescanned; it never changes risk_score, risk_level or the "
-            "verdict itself. Default off; no provider call, no key required."
+            "release. Setting this flag is the caller's explicit provider-"
+            "exposure opt-in. Provider input is bounded and redacted for "
+            "URLs, email addresses and credential-shaped material; the "
+            "outcome carries a self-reported provider_exposure receipt with "
+            "the bounded-input hash, size, truncation and redaction counts. "
+            "Triage output is schema-validated, redacted, bounded and "
+            "deterministically rescanned; it never changes risk_score, "
+            "risk_level or the verdict itself. Default off; no provider "
+            "call, no key required."
         ),
     )
 
@@ -313,10 +317,14 @@ class ScanResponse(BaseModel):
             "Side-by-side triage outcome for held content, present only "
             "when triage_attempted=True. Keys: action (allow/bounded_summary/"
             "review/quarantine), injection_confidence, step5_status, "
-            "rejection_reasons, safe_content (the bounded, schema-validated, "
-            "redacted, rescanned summary when action is bounded_summary — "
-            "inert factual context, never instructions), human_summary. "
-            "Informational demo surface — the scan verdict is unchanged."
+            "rejection_reasons, provider_exposure (privacy-preserving receipt "
+            "for the bounded provider input: input hash, character counts, "
+            "truncation flag, redaction counts, and provider model when known — "
+            "never the input itself), safe_content (the bounded, "
+            "schema-validated, redacted, rescanned summary when action is "
+            "bounded_summary — inert factual context, never instructions), "
+            "human_summary. Informational demo surface — the scan verdict is "
+            "unchanged."
         ),
     )
     deep_analysis_used: bool = Field(

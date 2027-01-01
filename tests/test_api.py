@@ -385,10 +385,25 @@ def test_triage_outcome_attached_when_provider_succeeds(client, monkeypatch):
         "step5_status": "success",
         "step5_used": True,
         "rejection_reasons": [],
+        "provider_exposure": {
+            "input_sha256": "a" * 64,
+            "input_chars": 58,
+            "source_chars": 58,
+            "truncated": False,
+            "max_content_chars": 12000,
+            "redaction_counts": {"urls": 1},
+            "redactions": 1,
+            "provider_model": "step-5",
+        },
         "safe_content": "[ELCARO STEP 5 SEMANTIC TRIAGE] Safe summary: docs describe plugins.",
         "human_summary": "Held by rules; factual summary released.",
     }
-    monkeypatch.setattr("miner.api.semantic_triage", lambda content, ct: fake_outcome)
+
+    def fake_triage(content, ct, *, allow_provider_exposure=False):
+        assert allow_provider_exposure is True
+        return fake_outcome
+
+    monkeypatch.setattr("miner.api.semantic_triage", fake_triage)
     monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: object()))
     response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
     assert response.status_code == 200
@@ -399,13 +414,22 @@ def test_triage_outcome_attached_when_provider_succeeds(client, monkeypatch):
     outcome = body["triage_outcome"]
     assert outcome["action"] == "bounded_summary"
     assert outcome["injection_confidence"] == 0.12
+    assert outcome["provider_exposure"]["input_sha256"] == "a" * 64
+    assert outcome["provider_exposure"]["redaction_counts"] == {"urls": 1}
     assert "Safe summary" in outcome["safe_content"]
     # Verdict unchanged — the demo never mediates the scan itself.
     assert body["risk_score"] >= 0.3
 
+    metrics = client.get("/metrics").json()["triage"]
+    assert metrics["attempts"] >= 1
+    assert metrics["provider_exposure_attempts"] >= 1
+    assert metrics["provider_successes"] >= 1
+    assert metrics["bounded_summaries"] >= 1
+
 
 def test_triage_provider_error_never_breaks_scan(client, monkeypatch):
-    def boom(content, ct):
+    def boom(content, ct, *, allow_provider_exposure=False):
+        assert allow_provider_exposure is True
         raise RuntimeError("provider exploded")
 
     monkeypatch.setattr("miner.api.semantic_triage", boom)

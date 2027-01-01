@@ -725,7 +725,8 @@ export default function IntegratePage() {
             (turn a verdict into a recommended action), the triage lane
             (isolated Step 5 semantic review of held content — only a
             schema-validated, bounded, deterministic-rescanned summary can
-            ever be released, never the original), plus fetch_url and
+            ever be released, never the original; provider exposure requires
+            explicit opt-in), plus fetch_url and
             lint_response_tool. Requires{" "}
             <code className="font-mono bg-surface border border-border px-1 rounded text-ink-muted">
               {'pip install "mcp>=2"'}

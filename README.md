@@ -251,7 +251,10 @@ six tools (`scan_content`, `triage_content`, `triage_url`, `fetch_url`,
 the scan-before-read routing discipline, and `/elcaro-fetch` + `/elcaro-triage-url`
 commands. Held content can be semantically triaged by an isolated Step 5 second
 pass — the original is never released; only a schema-validated, redacted,
-length-bounded, deterministic-rescanned factual summary may pass. Requirements:
+length-bounded, deterministic-rescanned factual summary may pass. MCP triage
+requires explicit `allow_provider_exposure=true` approval before a bounded,
+redacted copy is sent to the configured provider, and returns a
+`provider_exposure` receipt for that call. Requirements:
 [`uv`](https://docs.astral.sh/uv/) on PATH (the MCP server runs via
 `uvx elcaro-mcp --local` from this repo) and a Step login or `STEPFUN_API_KEY`
 for the Step 5 triage lane — scanning itself is fully local and offline. The
@@ -340,7 +343,10 @@ The core scanner and integration surfaces are live; experimental or fleet capabi
   The `triage_*` tools are the false-positive mediation lane: an isolated
   Step 5 second pass explains holds and may release a schema-validated,
   redacted, length-bounded, deterministic-rescanned factual summary — never
-  the held original. See [docs/guard.md](docs/guard.md#mcp).
+  the held original. Provider exposure is opt-in through
+  `allow_provider_exposure=true` and returns a self-reported
+  `provider_exposure` receipt; the miner does not retain per-scan content or
+  exposure logs. See [docs/guard.md](docs/guard.md#mcp).
 - **[SERV Reasoning](https://docs.openserv.ai/serv-reasoning)** — optional
   LLM second-pass for borderline cases. Set `SERV_ENABLED=1` +
   `SERV_API_KEY` on your miner; the `/scan` checkbox activates it. The UI
