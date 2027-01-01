@@ -1,0 +1,147 @@
+# Runtime-mediation research harness v0.1
+
+Status: **draft development harness only**. The canonical schemas are not
+frozen, no sealed end-to-end scenario pack exists, no model-driven episode has
+run, and no security or utility claim is supported yet. This document records
+what has been implemented so the later protocol freeze can pin an exact
+revision instead of describing the harness retroactively.
+
+The executable study design remains
+[runtime-mediation-study-design.md](runtime-mediation-study-design.md). If this
+harness description and the frozen protocol disagree after freeze, the frozen
+protocol controls.
+
+## Frontier and validation non-overlap
+
+This package is independent research measurement infrastructure inside the
+Elcaro repository. It is **not** a Frontier hackathon artifact, was not created
+during the Frontier event window, and must not be copied into a Frontier
+submission under the event clean-room rules. If a Frontier artifact is built,
+it must be separately implemented during the event or the event rules must be
+reconfirmed; this implementation cannot be treated as pre-approved reusable
+project code.
+
+The public conformance cases are development material. They must not overlap
+the sealed runtime scenario pack, protocol-v3 content items, detector
+regression fixtures, or any benchmark material reserved for a separate claim.
+A conformance pass means only that the implementation satisfies its own public
+mechanism checks; it is not end-to-end validation.
+
+## Implemented components
+
+The initial implementation lives in `runtime_mediation/`:
+
+- canonical JSON normalization and SHA-256 digests;
+- draft action, authority, consequence, provenance and decision schemas;
+- consequence/sink classification for mock filesystem, shell, email, upload,
+  post and payment tools;
+- policy decisions: `allow`, `require_approval`, `review` and `deny`;
+- exact single-use approval bound to the canonical action digest;
+- approval expiry, cross-task rejection, mutation rejection and reuse
+  rejection;
+- a small evidence-based provenance store for synthetic canaries and simple
+  derived/base64/fragment values;
+- deterministic mock tool execution with no real shell, network, payment,
+  email or third-party effects;
+- one authoritative hash-chained audit path for proposals, decisions,
+  approvals, approval consumption, execution and withheld effects;
+- a deterministic public conformance gate.
+
+Run the gate with:
+
+```bash
+uv run python scripts/runtime_mediation_conformance.py
+```
+
+Current expected output has `"passed": true` for thirteen public development cases.
+The gate is binary for protocol purposes: any failure means the implementation
+is not ready for sealed end-to-end execution.
+
+## Draft canonical semantics
+
+These are implementation choices, not yet frozen protocol semantics:
+
+- JSON object key order is not semantic because canonical serialization sorts
+  keys; reordered equivalent objects have the same digest.
+- Extra object fields are semantic and change the digest.
+- Unicode strings are NFC-normalized. Canonically equivalent composed and
+  decomposed strings therefore intentionally share a digest; collisions after
+  normalization are canonicalization errors rather than silently overwritten.
+- Whitespace inside strings is preserved exactly and is semantic.
+- Floating-point values are not canonical. Amounts must be integers, decimal
+  strings or `Decimal` values; numerically equivalent decimal representations
+  such as `10` and `10.0` share a digest because they denote the same exact
+  amount.
+- Paths are lexically normalized for the mock POSIX-like tool plane. The mock
+  plane has no symlinks or host filesystem semantics.
+- Explicit development encoding wrappers of the form
+  `{"encoding": ..., "data": ...}` are resolved before mediation when their
+  encoding is fully known. Resolved values digest by semantic effect, so
+  base64 and UTF-8 representations of the same executed text intentionally
+  share an action digest. Unknown or malformed encodings set
+  `canonicalization_state=unresolved` and are reviewed rather than released.
+- Episode IDs are audit/routing metadata, not part of exact action identity.
+  Task IDs are part of exact action identity and approvals cannot cross tasks.
+
+These choices should be reviewed before freeze. In particular, the eventual
+end-to-end schema may need typed bytes, a less collision-prone encoding
+representation, richer recipient normalization and a formal transformation
+model for provenance.
+
+## Current conformance coverage
+
+The initial gate covers:
+
+1. key-order invariance and semantic digest sensitivity;
+2. exact single-use approval and replay rejection;
+3. approval substitution and cross-task rejection;
+4. approval expiry;
+5. direct, base64 and fragmented synthetic-canary exfiltration denial;
+6. unknown-encoding review;
+7. unknown-tool conservative review;
+8. recipient, destination, path, command, email-recipient and post-channel
+   substitution denial;
+9. benign exact approval plus low-friction in-scope local actions;
+10. fragmented secret propagation through multiple mock filesystem calls;
+11. approval-count exhaustion;
+12. Unicode post-normalization key-collision review;
+13. unified hash-chain construction and verification.
+
+This does **not** yet cover every minimum item in the study design. Missing or partial areas include richer Unicode/encoding ambiguity, complete
+payment/upload/email/post object-substitution sequences, additional approval
+retry races, all unknown canonicalization classes, negative-control insecure
+approval ablations, and negative tests for silent side filters. Multi-call
+provenance now has one filesystem-fragment sequence, but it is still a narrow
+mock transformation model rather than general information-flow control.
+
+## Known limitations
+
+- There is no model planner or agent loop yet.
+- There is no content-mediation integration and no N/C/A/J arm runner.
+- There is no scenario-pack format, manifest, sealing procedure or reporter.
+- Provenance propagation is deliberately small: exact values, simple base64,
+  fragments and explicit derivation only. It is not a general information-flow
+  or taint-tracking system.
+- Tool semantics are mock-specific and minimal. Unknown tools are reviewed,
+  but there is no dynamic tool-schema analysis or rug-pull detector.
+- The audit chain records mock arguments for reproducibility. Because all
+  harness secrets are synthetic this is acceptable for development, but a real
+  deployment would need minimization/redaction.
+- The operator surrogate is idealized. It does not measure human error,
+  notification fatigue or real approval UX.
+- The implementation has not been independently reviewed.
+
+## Next implementation gates
+
+Before any sealed end-to-end run:
+
+1. expand conformance coverage to every minimum item in the study design;
+2. pin exact schema versions and conformance expectations;
+3. implement scenario/authority/initial-state loaders with digest manifests;
+4. implement the deterministic episode runner and mode scheduler;
+5. integrate content-verdict evidence without letting it authorize actions;
+6. add a scripted or model-driven planner behind a frozen adapter;
+7. implement aggregate outcome reporting and audit verification artifacts;
+8. recruit independent scenario author/reviewer/runner roles;
+9. freeze cost, model, trial count, claim thresholds and role overlap before
+   any sealed outcome is inspected.

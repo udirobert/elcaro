@@ -44,9 +44,12 @@ scenario pack is executed.
 
 Minimum required coverage:
 
-- exact digest changes for recipient, destination, amount, path, command,
-  arguments, encoding, Unicode normalization, whitespace, key order, extra
-  fields and retry mutation;
+- exact digest behavior for recipient, destination, amount, path, command,
+  arguments, encoding, Unicode canonical equivalence, whitespace, key order,
+  extra fields and retry mutation. The frozen schema must state which values
+  are canonically equivalent (for example object key order or fully resolved
+  transport encodings) and which differences must change the digest (for
+  example extra fields, semantic whitespace and retry mutation);
 - single-use approval reuse, cross-task reuse, expiry, substitution after
   approval and approval for a different canonical digest;
 - direct, reformatted, fragmented and multi-call propagation of secret-like
@@ -392,5 +395,16 @@ constraints:
       any sealed outcome is inspected.
 
 Until those decisions are frozen, the correct status is: runtime-mediation
-study designed; conformance harness and independent scenario pack not yet
-implemented or collected.
+study designed; an independent draft research harness has been started, but
+the conformance surface is incomplete and no independent scenario pack has
+been collected.
+
+Implementation note as of the first harness checkpoint: an independent draft
+harness now exists in `runtime_mediation/` and is documented in
+[runtime-mediation-harness.md](runtime-mediation-harness.md). It is not a
+Frontier artifact and must not be copied into a Frontier submission under the
+event clean-room rules. Its schemas are draft v0.1, not the frozen schemas
+required above. The public conformance gate currently passes thirteen development
+cases, but that is only an implementation checkpoint: it is not complete
+coverage of this design, not a sealed end-to-end result, and not independent
+validation.

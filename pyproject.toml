@@ -64,7 +64,7 @@ all = [
 ]
 
 [tool.setuptools]
-packages = ["core", "core.detectors", "redteam", "metering", "gateway", "elcaro", "app"]
+packages = ["core", "core.detectors", "redteam", "metering", "gateway", "elcaro", "app", "runtime_mediation"]
 
 [tool.setuptools.package-data]
 elcaro = ["dashboard.html"]
