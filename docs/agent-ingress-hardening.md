@@ -27,7 +27,7 @@ reviewer responsibilities and the distinction between a demo and independent
 evidence.
 
 - **Local Guard:** keep the [baseline](guard-calibration.md#results)
-  fixed. Follow the frozen [operating-point protocol](guard-precision-v2.md)
+  fixed. Follow the frozen [operating-point protocol](guard-precision-v3.md)
   and seal the independent sample before further detector tuning. The
   [development targets](guard-calibration.md#development-targets) are not
   a reason to lower thresholds or exempt a source.

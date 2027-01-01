@@ -39,7 +39,7 @@ Design consequences now reflected in the first implementation pass:
    comparison rails, TTPs and offsets remain evidence details rather than the
    primary answer.
 3. **Evidence is a first-class surface.** `/evidence` carries the measured
-   operating point, production-canary state, frozen protocol-v2 status and
+   operating point, production-canary state, frozen protocol-v3 status and
    explicit non-claims. This is a trust surface, not a benchmark leaderboard.
 4. **Supervision becomes core navigation.** Lower benign interruption makes
    each hold more meaningful, so review/correction workflows matter more than

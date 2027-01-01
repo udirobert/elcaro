@@ -80,7 +80,7 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   has chosen parallel participation rather than dropping either commitment:
   complete the OpenReview identity-verification path and submit HotSoS as
   early as activation allows, while using the remaining event window for the
-  clean-room Frontier build. Neither event may weaken the protocol-v2
+  clean-room Frontier build. Neither event may weaken the protocol-v3
   independent-validation boundary.
 - **Operational plan and guardrails:** [security-research-roadmap.md](security-research-roadmap.md)
   and the [Frontier ActionGate clean-room plan](frontier-actiongate-plan.md).

@@ -14,9 +14,9 @@ implementation: ambient signals suppressed, canonical attack-grade gaps
 closed, direct high-impact and agent-control payload coverage added, and the
 tiered rule-only scoring ceiling described below. Reference-outcome coverage
 tooling is complete and paired candidate train measurements now exist.
-[Protocol v2](guard-precision-v2.md) is frozen for the independent
-operating-point screen, replacing the ill-posed v1 single-detector question;
-its independent sample is not yet sealed.
+[Protocol v3](guard-precision-v3.md) is frozen for the independent
+operating-point screen. It supersedes the unused v2 design and the ill-posed
+v1 single-detector question; its independent sample is not yet sealed.
 
 ## Evidence base
 
@@ -276,7 +276,7 @@ failure mode.
    61.5-62.4%, so this is not a complete security restoration. It is a strict
    train-shard improvement over the first tiered candidate at the same
    benign-FPR operating region.
-6. Independent validation — protocol v2 is frozen, but execution remains
+6. Independent validation — protocol v3 is frozen, but execution remains
    blocked until the independent sample is collected, labeled and sealed.
 
 ## Explicitly not in scope

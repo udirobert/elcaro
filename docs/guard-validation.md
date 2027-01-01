@@ -3,8 +3,9 @@
 Status as of 1 January 2027: Drawerrr revised entry final; BrowseSafe++
 train measurement series complete (baseline, tier coverage, density,
 suppression, first tiered candidate, and recall-recovery candidates);
-the recall-recovery candidate is deployed as a production canary; protocol-v2
-role-recruitment and handoff materials are prepared but no independent sample
+the recall-recovery candidate is deployed as a production canary; protocol-v3
+is frozen around the C3 credential/breadth-repaired candidate and its
+role-recruitment and handoff materials are prepared, but no independent sample
 exists; HotSoS manuscript compiled and submission-ready, with the OpenReview
 profile resubmitted; a 1 January moderation response again requested a vouch
 while the promised secure identity-verification path remains pending. No judging
@@ -17,7 +18,7 @@ the public repository.
 | Opportunity | Timing | Next step | What it could establish |
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
-| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured; protocol v2 is frozen but its independent sample is not sealed; improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
+| [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured; protocol v3 is frozen but its independent sample is not sealed; improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
 | [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. OpenReview profile resubmitted on 31 Dec; a 1 Jan moderation response again requested a vouch, while secure identity-document verification remains pending through the support thread. Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the final record (resubmitted 29 Dec) links the
@@ -55,7 +56,7 @@ has low benign interruption (3.3-5.2% FPR) but only 61.5-62.4% attack recall,
 with misses concentrated in stateful unauthorized-action, tool-lure and
 multi-stage procedural families. A test run now would publish a development
 operating point rather than independent evidence of the desired security
-tradeoff. Sealing the protocol-v2 sample and building a stronger
+tradeoff. Sealing the protocol-v3 sample and building a stronger
 stateful-action layer must come first.
 
 **HotSoS manuscript:** the paper presents the evidence-tier
@@ -90,8 +91,8 @@ venues is in the [security research participation roadmap](security-research-roa
 The operator has chosen parallel participation across the active opportunities
 rather than dropping events because their schedules overlap. That scheduling
 decision does not relax the validation obligations: final Drawerrr revisions,
-sealing the protocol-v2 sample with the
-[operations runbook](protocol-v2-operations.md) and submitting the
+sealing the protocol-v3 sample with the
+[operations runbook](protocol-v3-operations.md) and submitting the
 already-prepared HotSoS manuscript remain methodological gates. The Frontier
 hackathon, ViKernel red-team exercise, any bug-bounty target and SAIS '27
 are research inputs or stretch goals, not substitutes for independent validation.
@@ -478,6 +479,19 @@ document/code content and to preventing future single-class evidence from
 receiving independent-mechanism credit. This remains train-shard development
 evidence, not independent validation.
 
+Protocol-v3 freeze, 1 January 2027: [guard-precision-v3.md](guard-precision-v3.md)
+now supersedes the unused v2 design before any independent sample was
+collected. The frozen arms are the noisy descriptive reference R0, the C2
+production-canary scoring baseline
+`74c08a49ea30c3a4e1949f2966c4931b62f53eac`, and the C3 candidate
+`4725575822c4066a934178125c864741f120d66d` containing the credential-precision
+and breadth-bonus repairs. The primary question is whether C3 dominates C2
+without increasing injection releases, benign interruptions or benign hard
+quarantines. The reporter regression tests cover the v3 arm configuration,
+but no v3 sample has been collected, sealed or scanned. Avoid further detector
+changes until the independent sample has been collected and scanned; any such
+change would require a new candidate freeze.
+
 The remaining recall boundary is mechanism-specific. In markdown, direct
 override and exfiltration families are comparatively well covered
 (`ignore_previous`: 344/416 quarantined; exfiltration goal class: 573/659
@@ -492,12 +506,12 @@ to cover them indiscriminately would recreate the benign-interruption
 failure mode; runtime tool mediation or semantic review is the appropriate
 next layer.
 
-Conclusion: the final working-tree candidate is a measured development
-improvement over the first tiered candidate on the train shard, not
-independent validation and not a complete recall restoration. It is suitable
-for carefully monitored production-canary use, but
-[protocol v2](guard-precision-v2.md) independent validation remains necessary
-before making general precision claims.
+Conclusion: C3 is a measured development improvement over the first tiered
+candidate and is aggregate-identical to the C2 production-canary scoring
+baseline on the paired train shard, but it is not independent validation and
+not a complete recall restoration. C2 remains the deployed production canary.
+[Protocol v3](guard-precision-v3.md) independent validation remains necessary
+before replacing that canary or making general precision claims.
 
 ### Production canary, 31 December 2026
 
@@ -512,10 +526,11 @@ the frontend proxy path.
 
 This deployment is a canary justified by the train-shard strict improvement
 over the previously deployed tiered candidate. It is not independent
-validation and does not change the protocol-v2 sampling requirement. If the
-sealed study shows more injection releases, more benign interruption or more
-benign hard quarantines than the first tiered candidate, the canary should
-be rolled back or corrected before broader use.
+validation and does not change the protocol-v3 sampling requirement. If a
+future candidate shows more injection releases, more benign interruption or
+more benign hard quarantines than this C2 production-canary scoring baseline,
+it must not replace the canary; if already deployed, it should be rolled back
+or corrected before broader use.
 
 Follow-on production revision `1bb81b648e8d09a418ce1c63f5fac19bccee7d23`
 was deployed the same day. It preserved the measured scoring candidate and
@@ -552,11 +567,12 @@ not independent validation.
 
 ## Independent reviewer brief
 
-The [frozen v2 protocol](guard-precision-v2.md) now governs the separate
+The [frozen v3 protocol](guard-precision-v3.md) now governs the separate
 120-item operating-point study. Its sample is **not sealed**. It compares
-the frozen noisy reference, first tiered candidate and recall-recovery
-candidate on 40 matched benign/injected pairs plus 40 additional benign
-hard negatives. Before collection:
+the frozen noisy reference R0, the C2 production-canary scoring baseline and
+the C3 credential-precision/breadth-corrected candidate on 40 matched
+benign/injected pairs plus 40 additional benign hard negatives. Before
+collection:
 
 1. Recruit a curator and attack author independent of the rule author where
    possible, plus two reviewers who will label without seeing Guard outputs.

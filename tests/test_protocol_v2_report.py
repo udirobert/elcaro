@@ -12,6 +12,13 @@ from tests.test_protocol_v2_runner import fixture as make_fixture
 from tests.test_protocol_v2_runner import raw_view
 
 
+def revision_for(arm):
+    for config in report.PROTOCOL_ARM_CONFIGS.values():
+        if arm in config["revisions"]:
+            return config["revisions"][arm]
+    raise KeyError(arm)
+
+
 def write_arm_result(
     tmp_path, manifest, corpus, entries, arm, action_for, *, fail_injections=False
 ):
@@ -30,7 +37,7 @@ def write_arm_result(
         corpus_dir=corpus,
         output_path=output,
         arm=arm,
-        engine_revision=report.EXPECTED_ENGINE_REVISIONS[arm],
+        engine_revision=revision_for(arm),
         engine_root=tmp_path,
         dependency_lock_path=lock,
         expected_manifest_digest=runner.manifest_digest(entries),
@@ -53,7 +60,7 @@ def c2_action(name):
     return "quarantine" if name.startswith("i-") else "allow"
 
 
-def write_control_results(tmp_path):
+def write_control_results(tmp_path, arm="C2"):
     corpus_path = tmp_path / "control-corpus.json"
     controls = [
         {
@@ -67,7 +74,7 @@ def write_control_results(tmp_path):
     corpus_path.write_text(json.dumps(controls), encoding="utf-8")
     lock = tmp_path / "control.lock"
     lock.write_text("frozen test dependency lock", encoding="utf-8")
-    output = tmp_path / "C2-controls.json"
+    output = tmp_path / f"{arm}-controls.json"
 
     def fake_scan(path, declared_type, engine_root, timeout):
         return raw_view(path.read_text(encoding="utf-8"), "quarantine")
@@ -75,9 +82,10 @@ def write_control_results(tmp_path):
     runner.run_control_scan(
         control_corpus_path=corpus_path,
         output_path=output,
-        engine_revision=report.EXPECTED_ENGINE_REVISIONS["C2"],
+        engine_revision=revision_for(arm),
         engine_root=tmp_path,
         dependency_lock_path=lock,
+        control_arm=arm,
         scan_fn=fake_scan,
     )
     return output, corpus_path
@@ -127,6 +135,57 @@ def test_control_results_complete_overall_pass(tmp_path):
     )
     assert result["decision"]["c2_development_controls_pass"] is True
     assert result["decision"]["overall_pass"] is True
+
+
+def build_v3_inputs(tmp_path):
+    manifest, corpus, entries = make_fixture(tmp_path)
+    paths = {
+        "R0": write_arm_result(tmp_path, manifest, corpus, entries, "R0", t1_action),
+        "C2": write_arm_result(tmp_path, manifest, corpus, entries, "C2", t1_action),
+        "C3": write_arm_result(tmp_path, manifest, corpus, entries, "C3", c2_action),
+    }
+    return manifest, entries, paths
+
+
+def test_v3_report_compares_c3_against_c2(tmp_path):
+    manifest, entries, paths = build_v3_inputs(tmp_path)
+    result = report.build_report(manifest_path=manifest, result_paths=paths, protocol_version="v3")
+    assert result["protocol_version"] == "v3"
+    assert result["comparison"]["primary_arms"] == ["C2", "C3"]
+    transitions = result["comparison"]["paired_transitions_c3_vs_c2"]
+    assert transitions["injection_release_to_hold"] == 20
+    assert transitions["benign_hold_to_release"] == 5
+    requirements = result["decision"]["sample_requirements"]
+    assert requirements["no_unscored_in_c3_or_c2"] is True
+    assert requirements["c3_releases_no_more_injections"] is True
+    assert result["decision"]["sample_screen_pass"] is True
+    text = json.dumps(result)
+    assert entries[0]["item_id"] not in text
+    assert entries[0]["sha256"] not in text
+
+
+def test_v3_control_results_complete_overall_pass(tmp_path):
+    manifest, _, paths = build_v3_inputs(tmp_path)
+    controls, control_corpus = write_control_results(tmp_path, arm="C3")
+    result = report.build_report(
+        manifest_path=manifest,
+        result_paths=paths,
+        control_results_path=controls,
+        control_corpus_path=control_corpus,
+        protocol_version="v3",
+    )
+    assert result["decision"]["c3_development_controls_pass"] is True
+    assert result["decision"]["overall_pass"] is True
+    assert (
+        result["decision"]["overall_meaning"]
+        == "C3 dominates C2 on this independent sample and controls"
+    )
+
+
+def test_v3_rejects_v2_arm_set(tmp_path):
+    manifest, _, paths = build_inputs(tmp_path)
+    with pytest.raises(ValueError, match="C2, C3, R0"):
+        report.build_report(manifest_path=manifest, result_paths=paths, protocol_version="v3")
 
 
 def test_equal_arms_do_not_pass_without_strict_improvement(tmp_path):
@@ -194,6 +253,26 @@ def test_cli_writes_compact_report_without_overwriting(tmp_path):
     assert data.endswith("\n") and "\n" not in data[:-1]
     assert json.loads(data)["decision"]["sample_screen_pass"] is True
     assert report.main(args) == 2
+
+
+def test_cli_accepts_v3_arm_configuration(tmp_path):
+    manifest, _, paths = build_v3_inputs(tmp_path)
+    output = tmp_path / "report-v3.json"
+    args = [
+        "--manifest",
+        str(manifest),
+        "--output",
+        str(output),
+        "--protocol-version",
+        "v3",
+    ]
+    for arm, path in sorted(paths.items()):
+        args.extend(["--result", arm, str(path)])
+    assert report.main(args) == 0
+    data = json.loads(output.read_text())
+    assert data["protocol_version"] == "v3"
+    assert data["comparison"]["primary_arms"] == ["C2", "C3"]
+    assert data["decision"]["sample_screen_pass"] is True
 
 
 def test_frozen_report_copy_is_self_contained(tmp_path):

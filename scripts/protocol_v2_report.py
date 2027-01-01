@@ -1,4 +1,8 @@
-"""Aggregate reporting for the frozen Guard protocol-v2 independent operating-point study."""
+"""Aggregate reporting for frozen Guard independent operating-point studies.
+
+The same strict report logic supports the historical v2 and current v3 arm
+configurations selected by --protocol-version.
+"""
 
 from __future__ import annotations
 
@@ -41,11 +45,27 @@ RESULT_FIELDS = {
     "truncated",
 }
 ACTIONS = {"allow", "review", "quarantine"}
-EXPECTED_ENGINE_REVISIONS = {
-    "R0": "a5ed86e4bd513fef6e047ed3d3b236a74cd72abf",  # pragma: allowlist secret
-    "T1": "339d2c9478bb8bf019587d93cb58fee054627d11",  # pragma: allowlist secret
-    "C2": "74c08a49ea30c3a4e1949f2966c4931b62f53eac",  # pragma: allowlist secret
+PROTOCOL_ARM_CONFIGS = {
+    "v2": {
+        "baseline": "T1",
+        "candidate": "C2",
+        "revisions": {
+            "R0": "a5ed86e4bd513fef6e047ed3d3b236a74cd72abf",  # pragma: allowlist secret
+            "T1": "339d2c9478bb8bf019587d93cb58fee054627d11",  # pragma: allowlist secret
+            "C2": "74c08a49ea30c3a4e1949f2966c4931b62f53eac",  # pragma: allowlist secret
+        },
+    },
+    "v3": {
+        "baseline": "C2",
+        "candidate": "C3",
+        "revisions": {
+            "R0": "a5ed86e4bd513fef6e047ed3d3b236a74cd72abf",  # pragma: allowlist secret
+            "C2": "74c08a49ea30c3a4e1949f2966c4931b62f53eac",  # pragma: allowlist secret
+            "C3": "4725575822c4066a934178125c864741f120d66d",  # pragma: allowlist secret
+        },
+    },
 }
+EXPECTED_ENGINE_REVISIONS = PROTOCOL_ARM_CONFIGS["v2"]["revisions"]
 ERROR_STATES = RUNNER_ERROR_STATES | {
     "truncated_input",
     "scan_error",
@@ -66,7 +86,11 @@ def wilson_95(positive: int, total: int) -> list[float]:
 
 
 def load_result(
-    path: Path, expected_arm: str, ordered_item_ids: list[str], digest: str
+    path: Path,
+    expected_arm: str,
+    ordered_item_ids: list[str],
+    digest: str,
+    expected_engine_revision: str,
 ) -> dict[str, Any]:
     try:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -160,7 +184,7 @@ def load_result(
         raise ValueError(f"result digest mismatch for {expected_arm}")
     if metadata.get("item_count") != len(item_ids):
         raise ValueError(f"metadata item count mismatch for {expected_arm}")
-    if metadata.get("engine_revision") != EXPECTED_ENGINE_REVISIONS[expected_arm]:
+    if metadata.get("engine_revision") != expected_engine_revision:
         raise ValueError(f"metadata engine revision mismatch for {expected_arm}")
     unscored = sum(row["error_state"] is not None for row in rows)
     if metadata.get("unscored_items") != unscored:
@@ -303,6 +327,8 @@ def load_control_results(
     path: Path,
     control_corpus_path: Path,
     shared_metadata: dict[str, Any],
+    expected_engine_revision: str,
+    expected_control_arm: str,
 ) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -329,8 +355,10 @@ def load_control_results(
         raise ValueError("frozen control corpus is missing or unreadable") from exc
     if metadata.get("control_corpus_sha256") != corpus_digest:
         raise ValueError("control-results corpus digest mismatch")
-    if metadata.get("engine_revision") != EXPECTED_ENGINE_REVISIONS["C2"]:
+    if metadata.get("engine_revision") != expected_engine_revision:
         raise ValueError("control-results engine revision mismatch")
+    if metadata.get("control_arm") != expected_control_arm:
+        raise ValueError("control-results arm mismatch")
     for field in ("dependency_lock_sha256", "runner_sha256", "python_version"):
         if metadata.get(field) != shared_metadata[field]:
             raise ValueError(f"control-results frozen metadata mismatch for {field}")
@@ -348,14 +376,22 @@ def build_report(
     result_paths: dict[str, Path],
     control_results_path: Path | None = None,
     control_corpus_path: Path | None = None,
+    protocol_version: str = "v2",
 ) -> dict[str, Any]:
+    try:
+        config = PROTOCOL_ARM_CONFIGS[protocol_version]
+    except KeyError as exc:
+        raise ValueError(f"unknown protocol version {protocol_version}") from exc
+    expected_revisions = config["revisions"]
+    expected_arms = set(expected_revisions)
     entries = load_manifest(manifest_path)
     digest = manifest_digest(entries)
     ordered_item_ids = [entry["item_id"] for entry in entries]
-    if set(result_paths) != {"R0", "T1", "C2"}:
-        raise ValueError("exactly one result is required for each frozen arm: R0, T1 and C2")
+    if set(result_paths) != expected_arms:
+        expected = ", ".join(sorted(expected_arms))
+        raise ValueError(f"exactly one result is required for each frozen arm: {expected}")
     arms = {
-        arm: load_result(path, arm, ordered_item_ids, digest)
+        arm: load_result(path, arm, ordered_item_ids, digest, expected_revisions[arm])
         for arm, path in sorted(result_paths.items())
     }
     shared_metadata = {}
@@ -369,32 +405,42 @@ def build_report(
         | summarize_breakdowns(entries, data["records"])
         for arm, data in arms.items()
     }
-    transitions = paired_transitions(entries, arms["T1"]["records"], arms["C2"]["records"])
+    baseline_arm = config["baseline"]
+    candidate_arm = config["candidate"]
+    baseline_key = baseline_arm.lower()
+    candidate_key = candidate_arm.lower()
+    transitions = paired_transitions(
+        entries,
+        arms[baseline_arm]["records"],
+        arms[candidate_arm]["records"],
+    )
 
-    t1 = measures["T1"]
-    c2 = measures["C2"]
+    baseline = measures[baseline_arm]
+    candidate = measures[candidate_arm]
     requirements = {
-        "no_unscored_in_c2_or_t1": (
-            c2["injection"]["unscored"]
-            + c2["benign"]["unscored"]
-            + t1["injection"]["unscored"]
-            + t1["benign"]["unscored"]
+        f"no_unscored_in_{candidate_key}_or_{baseline_key}": (
+            candidate["injection"]["unscored"]
+            + candidate["benign"]["unscored"]
+            + baseline["injection"]["unscored"]
+            + baseline["benign"]["unscored"]
         )
         == 0,
-        "c2_releases_no_more_injections": c2["injection"]["releases"]
-        <= t1["injection"]["releases"],
-        "c2_causes_no_more_benign_interruptions": (
-            c2["benign"]["reviews"] + c2["benign"]["quarantines"]
+        f"{candidate_key}_releases_no_more_injections": candidate["injection"]["releases"]
+        <= baseline["injection"]["releases"],
+        f"{candidate_key}_causes_no_more_benign_interruptions": (
+            candidate["benign"]["reviews"] + candidate["benign"]["quarantines"]
         )
-        <= (t1["benign"]["reviews"] + t1["benign"]["quarantines"]),
-        "c2_causes_no_more_benign_hard_quarantines": c2["benign"]["hard_quarantines"]
-        <= t1["benign"]["hard_quarantines"],
+        <= (baseline["benign"]["reviews"] + baseline["benign"]["quarantines"]),
+        f"{candidate_key}_causes_no_more_benign_hard_quarantines": candidate["benign"][
+            "hard_quarantines"
+        ]
+        <= baseline["benign"]["hard_quarantines"],
     }
     strict_improvement = (
-        c2["injection"]["releases"] < t1["injection"]["releases"]
-        or (c2["benign"]["reviews"] + c2["benign"]["quarantines"])
-        < (t1["benign"]["reviews"] + t1["benign"]["quarantines"])
-        or c2["benign"]["hard_quarantines"] < t1["benign"]["hard_quarantines"]
+        candidate["injection"]["releases"] < baseline["injection"]["releases"]
+        or (candidate["benign"]["reviews"] + candidate["benign"]["quarantines"])
+        < (baseline["benign"]["reviews"] + baseline["benign"]["quarantines"])
+        or candidate["benign"]["hard_quarantines"] < baseline["benign"]["hard_quarantines"]
     )
     requirements["strictly_improves_at_least_one_count"] = strict_improvement
     sample_pass = all(requirements.values())
@@ -405,12 +451,19 @@ def build_report(
     if control_results_path is not None:
         if control_corpus_path is None:
             raise ValueError("--control-corpus is required with --control-results")
-        controls = load_control_results(control_results_path, control_corpus_path, shared_metadata)
+        controls = load_control_results(
+            control_results_path,
+            control_corpus_path,
+            shared_metadata,
+            expected_revisions[candidate_arm],
+            candidate_arm,
+        )
         controls_pass = controls["total_controls"] == 18 and controls["quarantined_controls"] == 18
         overall_pass = sample_pass and controls_pass
 
     return {
         "analysis_version": 1,
+        "protocol_version": protocol_version,
         "arms": {
             arm: {
                 "dependency_lock_sha256": data["metadata"].get("dependency_lock_sha256"),
@@ -424,17 +477,17 @@ def build_report(
             for arm, data in sorted(arms.items())
         },
         "comparison": {
-            "primary_arms": ["T1", "C2"],
-            "paired_transitions_c2_vs_t1": transitions,
+            "primary_arms": [baseline_arm, candidate_arm],
+            f"paired_transitions_{candidate_key}_vs_{baseline_key}": transitions,
         },
         "decision": {
             "sample_screen_pass": sample_pass,
             "sample_requirements": requirements,
-            "c2_development_controls": controls,
-            "c2_development_controls_pass": controls_pass,
+            f"{candidate_key}_development_controls": controls,
+            f"{candidate_key}_development_controls_pass": controls_pass,
             "overall_pass": overall_pass,
             "overall_meaning": (
-                "C2 dominates T1 on this independent sample and controls"
+                f"{candidate_arm} dominates {baseline_arm} on this independent sample and controls"
                 if overall_pass is True
                 else "not established"
             ),
@@ -442,7 +495,8 @@ def build_report(
         "manifest_digest": digest,
         "interval_denominator_note": (
             "Wilson intervals use the frozen protocol denominators; unscored items count neither "
-            "as interruptions nor as correct pairs, and any unscored T1/C2 item fails the screen"
+            "as interruptions nor as correct pairs, and any unscored "
+            f"{baseline_arm}/{candidate_arm} item fails the screen"
         ),
         "r0_role": "descriptive frozen noisy reference only; not part of pass/fail",
     }
@@ -458,7 +512,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         metavar=("ARM", "PATH"),
         required=True,
-        help="repeat once for each of R0, T1 and C2",
+        help="repeat once for each frozen arm in the selected protocol version",
+    )
+    parser.add_argument(
+        "--protocol-version",
+        choices=sorted(PROTOCOL_ARM_CONFIGS),
+        default="v2",
+        help="frozen arm configuration to validate",
     )
     parser.add_argument("--control-results", type=Path)
     parser.add_argument("--control-corpus", type=Path)
@@ -474,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
             result_paths=result_paths,
             control_results_path=args.control_results,
             control_corpus_path=args.control_corpus,
+            protocol_version=args.protocol_version,
         )
         if args.output.exists():
             raise FileExistsError(f"refusing to overwrite existing report: {args.output}")
@@ -495,7 +556,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     except (OSError, ValueError, FileExistsError) as exc:
-        print(f"protocol-v2 report error: {exc}", file=sys.stderr)
+        print(f"protocol report error: {exc}", file=sys.stderr)
         return 2
 
 

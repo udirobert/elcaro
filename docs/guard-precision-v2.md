@@ -1,5 +1,7 @@
 # Guard independent operating-point study v2
 
+**Superseded 2027-01-01 by [protocol v3](guard-precision-v3.md) before any v2 sample was collected or sealed. This file is the historical frozen v2 design; do not use it for new collection.**
+
 **Protocol frozen 2026-12-31. Independent sample not yet sealed.**
 The commit introducing this file fixes the design. Cite that commit in
 results. Changes to the question, sample, arms or decision rule require a

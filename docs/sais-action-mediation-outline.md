@@ -180,7 +180,7 @@ only as descriptive uncertainty, not as proof of population generalization.
 ## Independent evaluation design
 
 The runtime study needs its own independence boundary; do not reuse the
-content-scan protocol-v2 sample or claim it answers this question.
+content-scan protocol-v3 sample or claim it answers this question.
 
 Minimum separation:
 
@@ -194,7 +194,7 @@ Minimum separation:
 
 If the same person fills multiple roles, disclose that and downgrade the
 claim to a reproducible systems evaluation rather than independent validation.
-The existing [protocol-v2 recruitment materials](protocol-v2-recruitment.md)
+The existing [protocol-v3 recruitment materials](protocol-v3-recruitment.md)
 provide the role-boundary pattern, but the scenario pack and research question
 are different.
 

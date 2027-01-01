@@ -3,7 +3,7 @@
 **2026-12-29. Real-world holds observed during routine agent browsing, with
 root-cause analysis. These are development observations, not independent
 sealed-sample evidence. Future validation is governed by
-[guard-precision-v2.md](guard-precision-v2.md); the report originally
+[guard-precision-v3.md](guard-precision-v3.md); the report originally
 complemented [guard-precision-v1.md](guard-precision-v1.md).**
 
 ## Incident

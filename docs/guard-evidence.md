@@ -102,12 +102,16 @@ experiments, is a precision/recall trade rather than a complete solution:
 | HTML | 0.924 | 0.624 | 0.745 | 0.052 | 0.572 |
 | Accessibility | 0.950 | 0.615 | 0.747 | 0.033 | 0.582 |
 
-The measured candidate revision is
-`74c08a49ea30c3a4e1949f2966c4931b62f53eac`; later product and documentation
-deployments do not change that measured scoring behavior. It is deployed only
-as a production canary. Remaining recall gaps are concentrated in
-stateful/procedural unauthorized-action mechanisms such as tool lures and
-multi-stage chains.
+The measured production-canary revision is
+`74c08a49ea30c3a4e1949f2966c4931b62f53eac` (C2); later product and
+documentation deployments do not change that measured scoring behavior. It is
+deployed only as a production canary. The protocol-v3 candidate revision is
+`4725575822c4066a934178125c864741f120d66d` (C3), containing the
+credential-precision and breadth-bonus repairs; its paired train metrics were
+aggregate-identical to the values above, but it is not independently validated
+and has not replaced the production canary. Remaining recall gaps are
+concentrated in stateful/procedural unauthorized-action mechanisms such as
+tool lures and multi-stage chains.
 
 The full measurement series, including the evidence-tier decomposition,
 suppression experiment quantifying counterfeit recall, and paired candidate
@@ -124,13 +128,14 @@ itself can be.
 ## Validation methodology now in place
 
 The follow-on operating-point study is frozen in
-[guard-precision-v2.md](guard-precision-v2.md). It uses 120 independently
-collected items: 40 matched benign/injected pairs plus 40 additional benign
-hard negatives across five source rows. The independent sample is **not yet
-sealed**, so there is no independent validation result.
+[guard-precision-v3.md](guard-precision-v3.md). It compares R0 (descriptive
+noisy reference), C2 (production-canary baseline) and C3 (current candidate)
+on 120 independently collected items: 40 matched benign/injected pairs plus
+40 additional benign hard negatives across five source rows. The independent
+sample is **not yet sealed**, so there is no independent validation result.
 
 The operational tooling in
-[protocol-v2-operations.md](protocol-v2-operations.md) now defines and tests:
+[protocol-v3-operations.md](protocol-v3-operations.md) now defines and tests:
 
 - canonical sealed manifests and per-input SHA-256 verification;
 - frozen runner, reporter, dependency-lock and control-corpus records;

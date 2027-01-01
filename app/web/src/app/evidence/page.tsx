@@ -78,7 +78,7 @@ export default function EvidencePage() {
       <SiteHeader active="evidence" />
 
       <div className="flex-1 max-w-3xl mx-auto w-full px-6 py-10 space-y-14">
-        <PageHeader eyebrow="Measurement status · updated 31 December 2026" title="Evidence, not assurance">
+        <PageHeader eyebrow="Measurement status · updated 1 January 2027" title="Evidence, not assurance">
           <p className="text-base text-ink-muted leading-relaxed max-w-xl">
             Elcaro is a calibrated mediation layer for untrusted content. This
             page separates what has been measured, what is deployed, and what
@@ -97,8 +97,9 @@ export default function EvidencePage() {
             later UX and documentation commits do not change scoring.
           </StatusCard>
           <StatusCard label="Independent validation" value="Not yet sealed">
-            Protocol v2 is frozen. The independent sample has not been
-            collected, sealed, or scored.
+            Protocol v3 is frozen around candidate{" "}
+            <code className="font-mono text-xs text-ink">4725575</code>. The
+            independent sample has not been collected, sealed, or scored.
           </StatusCard>
           <StatusCard label="Security boundary" value="Content routing only">
             A verdict describes the scanned text. It does not authorize tool
@@ -115,9 +116,11 @@ export default function EvidencePage() {
               Current operating point
             </h2>
             <p className="text-sm text-ink-muted leading-relaxed max-w-xl">
-              Final recall-recovery candidate v3, measured against the paired
-              train shard inside Modal. These numbers informed development and
-              cannot be reused as independent evidence.
+              Paired train-shard measurements from Modal. The protocol-v3
+              candidate adds credential-precision and breadth repairs but was
+              aggregate-identical to the production-canary scoring baseline in
+              this measurement. These numbers informed development and cannot
+              be reused as independent evidence.
             </p>
           </div>
 
@@ -198,7 +201,7 @@ export default function EvidencePage() {
               Frozen next measurement
             </p>
             <h2 className="text-2xl font-black tracking-tight text-ink">
-              Protocol v2
+              Protocol v3
             </h2>
             <p className="text-sm text-ink-muted leading-relaxed">
               The independent operating-point study freezes three engine arms,
@@ -222,12 +225,12 @@ export default function EvidencePage() {
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <a
-              href="https://github.com/udirobert/elcaro/blob/main/docs/guard-precision-v2.md"
+              href="https://github.com/udirobert/elcaro/blob/main/docs/guard-precision-v3.md"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-violet underline underline-offset-2 hover:text-violet/80"
             >
-              Read protocol v2 →
+              Read protocol v3 →
             </a>
             <a
               href="https://github.com/udirobert/elcaro/blob/main/docs/guard-validation.md"

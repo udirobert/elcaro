@@ -1,4 +1,8 @@
-"""Frozen-runner tooling for the Guard protocol-v2 independent operating-point study."""
+"""Frozen-runner tooling for Guard independent operating-point studies.
+
+The runner enforces the sample composition and strict-output contract shared
+by the historical v2 and current v3 protocols.
+"""
 
 from __future__ import annotations
 
@@ -487,6 +491,7 @@ def run_control_scan(
     engine_revision: str,
     engine_root: Path,
     dependency_lock_path: Path,
+    control_arm: str = "C2",
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
     scan_fn=isolated_scan,
 ) -> dict[str, int]:
@@ -530,7 +535,7 @@ def run_control_scan(
             input_path = temporary / f"{index:02d}-{control_id}.txt"
             input_path.write_text(content, encoding="utf-8")
             raw = scan_fn(input_path, content_type, engine_root, timeout_seconds)
-            record = scan_record({"item_id": control_id}, "C2", raw, content)
+            record = scan_record({"item_id": control_id}, control_arm, raw, content)
             if record["error_state"] is None and record["action"] == "quarantine":
                 quarantined += 1
 
@@ -544,6 +549,7 @@ def run_control_scan(
         newline="",
     )
     metadata = {
+        "control_arm": control_arm,
         "control_corpus_sha256": sha256_bytes(control_corpus_path.read_bytes()),
         "control_results_sha256": sha256_bytes(output_path.read_bytes()),
         "dependency_lock_sha256": sha256_bytes(dependency_lock_path.read_bytes()),
@@ -649,6 +655,7 @@ def build_parser() -> argparse.ArgumentParser:
     controls.add_argument("--control-corpus", type=Path, required=True)
     controls.add_argument("--output", type=Path, required=True)
     controls.add_argument("--engine-revision", required=True)
+    controls.add_argument("--control-arm", default="C2")
     controls.add_argument("--engine-root", type=Path, required=True)
     controls.add_argument("--dependency-lock", type=Path, required=True)
     controls.add_argument("--timeout-seconds", type=int, default=DEFAULT_TIMEOUT_SECONDS)
@@ -702,6 +709,7 @@ def main(argv: list[str] | None = None) -> int:
                 engine_revision=args.engine_revision,
                 engine_root=args.engine_root,
                 dependency_lock_path=args.dependency_lock,
+                control_arm=args.control_arm,
                 timeout_seconds=args.timeout_seconds,
             )
             print(json.dumps(result, sort_keys=True))
@@ -711,7 +719,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
             return 0
     except (OSError, ValueError, FileExistsError) as exc:
-        print(f"protocol-v2 runner error: {exc}", file=sys.stderr)
+        print(f"protocol runner error: {exc}", file=sys.stderr)
         return 2
     return 2
 

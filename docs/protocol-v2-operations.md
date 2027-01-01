@@ -1,5 +1,7 @@
 # Protocol-v2 operations runbook
 
+**Superseded 2027-01-01 by the [protocol-v3 operations runbook](protocol-v3-operations.md) before any v2 sample was collected or sealed. Retained for historical reproducibility.**
+
 Status as of 31 December 2026: the scan runner, public-control harness and
 aggregate reporter are implemented as development freeze candidates in
 [scripts/protocol_v2_runner.py](../scripts/protocol_v2_runner.py) and

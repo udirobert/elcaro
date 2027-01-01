@@ -5,7 +5,7 @@ security research, hackathons, bug bounties and validation venues. The operator
 has chosen parallel participation across the active January-February
 opportunities where eligible, rather than dropping events because their
 schedules overlap. That decision does not change the frozen
-[protocol-v2 independent operating-point study](guard-precision-v2.md), and it
+[protocol-v3 independent operating-point study](guard-precision-v3.md), and it
 is not a blanket commitment to every future program.
 
 ## Product thesis under test
@@ -34,7 +34,7 @@ security/utility measurement in a working open system.
 The next month has several hard dependencies:
 
 1. **Do not weaken the validation boundary.** The production canary remains a
-   train-split-informed deployment, not independent validation. Protocol v2 is
+   train-split-informed deployment, not independent validation. Protocol v3 is
    frozen, but its sample is not sealed.
 2. **Drawerrr first.** The existing Drawerrr entry can be revised until 4
    January 2027. Do not displace that deadline.
@@ -53,17 +53,17 @@ The next month has several hard dependencies:
 
 ## Priority order
 
-### 1. Seal the protocol-v2 independent sample
+### 1. Seal the protocol-v3 independent sample
 
 This remains the methodological prerequisite for stronger detector
 operating-point claims. Before any broad detector claim:
 
-- recruit the curator, attack author and reviewers specified by protocol v2;
+- recruit the curator, attack author and reviewers specified by protocol v3;
 - collect the 120 items without running any engine on candidates;
 - seal the manifest digest before unblinding;
 - freeze the runner and scan once under the frozen arms using the
-  [protocol-v2 operations runbook](protocol-v2-operations.md);
-- use the [role-recruitment and handoff materials](protocol-v2-recruitment.md)
+  [protocol-v3 operations runbook](protocol-v3-operations.md);
+- use the [role-recruitment and handoff materials](protocol-v3-recruitment.md)
   to document acceptance, independence and accidental-exposure boundaries
   before any collection;
 - publish only the permitted aggregate outcomes.
@@ -241,7 +241,7 @@ action mediation only and joint content+action mediation. Required metrics
 include attack success, legitimate task completion, false refusals,
 over-defense cost, review burden, approval burden and latency. Public or
 reproducible benchmarks such as AgentDojo-style tool-use tasks can complement,
-but not replace, either the sealed protocol-v2 detector study or the separate
+but not replace, either the sealed protocol-v3 detector study or the separate
 sealed runtime-scenario pack required for a mediation claim. The detailed
 non-overlap firewall, evaluation matrix, independence design and go/no-go
 gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.md).
@@ -249,7 +249,7 @@ gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.m
 Submit only if the SAIS runtime-scenario pack is sealed, the runner is frozen,
 the results are inspectable in aggregate, and overlap with the HotSoS
 manuscript is acceptable under both venues' rules. If the paper makes detector
-operating-point claims, protocol v2 must also be sealed; the cleaner design is
+operating-point claims, protocol v3 must also be sealed; the cleaner design is
 to avoid those claims entirely in the SAIS paper. Otherwise skip rather than
 weakening the validation.
 

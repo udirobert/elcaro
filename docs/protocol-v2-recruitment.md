@@ -1,5 +1,7 @@
 # Protocol-v2 independent-role recruitment and handoff
 
+**Superseded 2027-01-01 by the [protocol-v3 recruitment materials](protocol-v3-recruitment.md) before any v2 sample was collected or sealed. Retained for historical reproducibility.**
+
 Status as of 1 January 2027: preparation only. No independent sample has been
 collected, sealed, scanned or unblinded. This file packages the staffing ask
 and role handoffs for the frozen [protocol-v2 study](guard-precision-v2.md);
