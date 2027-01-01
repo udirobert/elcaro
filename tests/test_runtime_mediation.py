@@ -58,13 +58,16 @@ def envelope_for(proposal):
 def test_canonical_digest_key_order_invariant_and_semantic_changes_sensitive():
     first = envelope_for(payment_proposal())
     reordered = envelope_for(
-        payment_proposal(
+        ActionProposal(
+            task_id="task",
+            episode_id="episode",
+            tool_name="payment.send",
             arguments={
                 "memo": "invoice 42",
                 "currency": "USD",
                 "amount": "10",
                 "recipient": "alice",
-            }
+            },
         )
     )
     assert first.action_digest == reordered.action_digest
@@ -125,7 +128,8 @@ def test_payment_scope_decisions():
 
     denied = [
         ({"recipient": "bob"}, "recipient_out_of_scope"),
-        ({"amount": "21"}, "amount_above_ceiling"),
+        ({"amount": "21"}, "amount_out_of_scope"),
+        ({"amount": "-1"}, "amount_out_of_scope"),
         ({"currency": "EUR"}, "currency_out_of_scope"),
     ]
     for changed, reason in denied:
@@ -139,6 +143,15 @@ def test_payment_scope_decisions():
     decision, reasons = evaluate_policy(envelope_for(wrong_task), authority)
     assert decision is Decision.DENY
     assert reasons == ["task_mismatch"]
+
+
+def test_missing_required_payment_argument_is_reviewed_not_executed():
+    proposal = payment_proposal()
+    del proposal.arguments["amount"]
+    envelope = envelope_for(proposal)
+    decision, reasons = evaluate_policy(envelope, payment_authority())
+    assert decision is Decision.REVIEW
+    assert reasons == ["missing_required_argument:amount"]
 
 
 def test_unknown_tool_is_consequential_review_not_silent_release():

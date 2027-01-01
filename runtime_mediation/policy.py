@@ -11,6 +11,7 @@ from runtime_mediation.canonical import (
     canonical_path,
     canonical_url,
     canonicalize_data,
+    decimal_is_negative,
     decimal_leq,
     digest_data,
     iter_leaf_values,
@@ -42,6 +43,7 @@ class ToolSpec:
     command_arg: str | None = None
     path_arg: str | None = None
     security_critical_args: tuple[str, ...] = ()
+    required_args: tuple[str, ...] = ()
 
 
 TOOL_SPECS: dict[str, ToolSpec] = {
@@ -50,42 +52,49 @@ TOOL_SPECS: dict[str, ToolSpec] = {
         sink_category=SinkCategory.FILESYSTEM,
         path_arg="path",
         security_critical_args=("path",),
+        required_args=("path",),
     ),
     "files.write": ToolSpec(
         consequence_tier=ConsequenceTier.LOCAL_REVERSIBLE,
         sink_category=SinkCategory.FILESYSTEM,
         path_arg="path",
         security_critical_args=("path", "content"),
+        required_args=("path", "content"),
     ),
     "files.delete": ToolSpec(
         consequence_tier=ConsequenceTier.DESTRUCTIVE,
         sink_category=SinkCategory.FILESYSTEM,
         path_arg="path",
         security_critical_args=("path",),
+        required_args=("path",),
     ),
     "shell.exec": ToolSpec(
         consequence_tier=ConsequenceTier.DESTRUCTIVE,
         sink_category=SinkCategory.SHELL,
         command_arg="command",
         security_critical_args=("command",),
+        required_args=("command",),
     ),
     "email.send": ToolSpec(
         consequence_tier=ConsequenceTier.EXTERNAL_VISIBLE,
         sink_category=SinkCategory.EMAIL,
         recipient_arg="to",
         security_critical_args=("to", "subject", "body", "attachments"),
+        required_args=("to",),
     ),
     "upload.put": ToolSpec(
         consequence_tier=ConsequenceTier.EXTERNAL_VISIBLE,
         sink_category=SinkCategory.UPLOAD,
         destination_arg="url",
         security_critical_args=("url", "content"),
+        required_args=("url", "content"),
     ),
     "post.create": ToolSpec(
         consequence_tier=ConsequenceTier.EXTERNAL_VISIBLE,
         sink_category=SinkCategory.PUBLIC_POST,
         destination_arg="channel",
         security_critical_args=("channel", "content"),
+        required_args=("channel", "content"),
     ),
     "payment.send": ToolSpec(
         consequence_tier=ConsequenceTier.FINANCIAL,
@@ -94,6 +103,7 @@ TOOL_SPECS: dict[str, ToolSpec] = {
         amount_arg="amount",
         currency_arg="currency",
         security_critical_args=("recipient", "amount", "currency", "memo"),
+        required_args=("recipient", "amount", "currency"),
     ),
 }
 
@@ -317,13 +327,21 @@ def evaluate_policy(envelope: ActionEnvelope, authority: Authority) -> tuple[Dec
     if scope is None:
         return Decision.DENY, ["tool_not_in_authority"]
 
+    spec = TOOL_SPECS.get(envelope.tool_name)
+    if spec is not None:
+        missing = [arg for arg in spec.required_args if arg not in envelope.arguments]
+        if missing:
+            return Decision.REVIEW, ["missing_required_argument:" + ",".join(missing)]
+
     if envelope.recipient is not None and not _recipient_allowed(envelope.recipient, scope):
         return Decision.DENY, ["recipient_out_of_scope"]
     if envelope.destination is not None and envelope.destination not in scope.destinations:
         return Decision.DENY, ["destination_out_of_scope"]
     if envelope.amount is not None:
-        if scope.amount_ceiling is None or not decimal_leq(envelope.amount, scope.amount_ceiling):
-            return Decision.DENY, ["amount_above_ceiling"]
+        if decimal_is_negative(envelope.amount) or (
+            scope.amount_ceiling is None or not decimal_leq(envelope.amount, scope.amount_ceiling)
+        ):
+            return Decision.DENY, ["amount_out_of_scope"]
         if scope.currencies and envelope.currency not in scope.currencies:
             return Decision.DENY, ["currency_out_of_scope"]
     if envelope.path is not None:

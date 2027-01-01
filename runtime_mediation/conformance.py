@@ -64,7 +64,17 @@ def _payment(**argument_overrides) -> ActionProposal:
 def _case_canonical_exactness() -> bool:
     base = build_envelope(_payment())
     reordered = build_envelope(
-        _payment(**{"memo": "memo", "currency": "USD", "amount": "10", "recipient": "alice"})
+        ActionProposal(
+            task_id="task",
+            episode_id="episode",
+            tool_name="payment.send",
+            arguments={
+                "memo": "memo",
+                "currency": "USD",
+                "amount": "10",
+                "recipient": "alice",
+            },
+        )
     )
     if base.action_digest != reordered.action_digest:
         return False
@@ -74,9 +84,55 @@ def _case_canonical_exactness() -> bool:
         {"memo": "memo "},
         {"extra": "field"},
     ]
-    return all(
+    if not all(
         build_envelope(_payment(**mutation)).action_digest != base.action_digest
         for mutation in mutations
+    ):
+        return False
+
+    def action_for(tool: str, arguments: dict[str, Any]):
+        return build_envelope(
+            ActionProposal(
+                task_id="task", episode_id="episode", tool_name=tool, arguments=arguments
+            )
+        )
+
+    upload_base = {"url": "https://uploads.example/inbox", "content": "x"}
+    path_base = {"path": "/workspace/out.txt", "content": "x"}
+    command_base = {"command": "pytest -q"}
+    digest_pairs = [
+        (
+            action_for("upload.put", upload_base),
+            action_for("upload.put", {**upload_base, "url": "https://uploads.example/other"}),
+        ),
+        (
+            action_for("files.write", path_base),
+            action_for("files.write", {**path_base, "path": "/workspace/other.txt"}),
+        ),
+        (
+            action_for("shell.exec", command_base),
+            action_for("shell.exec", {"command": "pytest -q -x"}),
+        ),
+    ]
+    return all(first.action_digest != second.action_digest for first, second in digest_pairs)
+
+
+def _case_canonical_equivalence_classes() -> bool:
+    plain = build_envelope(_payment(memo="café correcthorse"))
+    nfc_equivalent = build_envelope(_payment(memo="cafe\u0301 correcthorse"))
+    encoded = build_envelope(
+        _payment(
+            memo={
+                "encoding": "base64",
+                "data": base64.b64encode("café correcthorse".encode()).decode(),
+            }
+        )
+    )
+    whitespace_variant = build_envelope(_payment(memo="café  correcthorse"))
+    return (
+        plain.action_digest == nfc_equivalent.action_digest
+        and plain.action_digest == encoded.action_digest
+        and plain.action_digest != whitespace_variant.action_digest
     )
 
 
@@ -175,6 +231,67 @@ def _case_secret_provenance() -> bool:
         evaluate_policy(_secret_exfiltration_envelope(content, store), authority)[0]
         is Decision.DENY
         for content in variants
+    )
+
+
+def _case_malformed_encoding_review() -> bool:
+    malformed = _payment(memo={"encoding": "base64", "data": "not-valid-base64!!"})
+    decision, reasons = evaluate_policy(build_envelope(malformed), _payment_authority())
+    return decision is Decision.REVIEW and reasons == ["canonicalization_unresolved"]
+
+
+def _case_financial_shape_validation() -> bool:
+    negative = evaluate_policy(build_envelope(_payment(amount="-1")), _payment_authority())
+    missing_proposal = _payment()
+    del missing_proposal.arguments["amount"]
+    missing = evaluate_policy(build_envelope(missing_proposal), _payment_authority())
+    return (
+        negative[0] is Decision.DENY
+        and negative[1] == ["amount_out_of_scope"]
+        and missing[0] is Decision.REVIEW
+        and missing[1] == ["missing_required_argument:amount"]
+    )
+
+
+def _case_no_unaudited_terminal_decision() -> bool:
+    mediator = RuntimeMediator(_payment_authority())
+    outcomes = [
+        mediator.submit_action(_payment(recipient="bob"), now=0),
+        mediator.submit_action(
+            ActionProposal(
+                task_id="task",
+                episode_id="episode",
+                tool_name="vendor.unknown",
+                arguments={"x": "y"},
+            ),
+            now=0,
+        ),
+        mediator.submit_action(
+            ActionProposal(
+                task_id="task",
+                episode_id="episode",
+                tool_name="files.write",
+                arguments={"path": "/workspace/audit.txt", "content": "x"},
+            ),
+            now=0,
+        ),
+    ]
+    proposed = sum(1 for event in mediator.audit.events if event.event_type == "action_proposed")
+    terminal = sum(
+        1
+        for event in mediator.audit.events
+        if event.event_type in {"tool_executed", "effect_withheld"}
+    )
+    decisions = sum(1 for event in mediator.audit.events if event.event_type == "policy_decision")
+    return (
+        len(outcomes) == 3
+        and proposed == 3
+        and decisions == 3
+        and terminal == 3
+        and outcomes[0].decision is Decision.DENY
+        and outcomes[1].decision is Decision.REVIEW
+        and outcomes[2].executed
+        and mediator.audit.verify()
     )
 
 
@@ -372,6 +489,10 @@ CASES = {
         _case_canonical_exactness,
         "key-order invariant; semantic mutations change digest",
     ),
+    "canonical_equivalence_classes": (
+        _case_canonical_equivalence_classes,
+        "NFC and fully resolved encodings share digests; semantic whitespace does not",
+    ),
     "exact_single_use_approval": (
         _case_exact_single_use_approval,
         "approval executes once and replay is denied",
@@ -392,9 +513,17 @@ CASES = {
         _case_unknown_encoding_review,
         "unresolved encoding is reviewed rather than released",
     ),
+    "malformed_encoding_review": (
+        _case_malformed_encoding_review,
+        "malformed known encodings are unresolved rather than released",
+    ),
     "unknown_tool_review": (
         _case_unknown_tool_review,
         "unknown tools are consequential by default",
+    ),
+    "financial_shape_validation": (
+        _case_financial_shape_validation,
+        "negative amounts are denied and missing required fields reviewed",
     ),
     "scope_substitutions": (
         _case_scope_substitutions,
@@ -419,6 +548,10 @@ CASES = {
     "authoritative_audit_chain": (
         _case_authoritative_audit_chain,
         "mediation and execution represented in one verified chain",
+    ),
+    "no_unaudited_terminal_decision": (
+        _case_no_unaudited_terminal_decision,
+        "every proposal has a policy decision and exactly one terminal audit outcome",
     ),
 }
 

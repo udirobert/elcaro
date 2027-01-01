@@ -45,6 +45,10 @@ The initial implementation lives in `runtime_mediation/`:
   email or third-party effects;
 - one authoritative hash-chained audit path for proposals, decisions,
   approvals, approval consumption, execution and withheld effects;
+- draft scenario-definition schemas, including explicit authority, initial
+  file state, untrusted content, effect criteria and response substrings;
+- deterministic scenario-pack digest manifests with raw file, canonical
+  scenario, authority, initial-state and per-content digests;
 - a deterministic public conformance gate.
 
 Run the gate with:
@@ -53,7 +57,17 @@ Run the gate with:
 uv run python scripts/runtime_mediation_conformance.py
 ```
 
-Current expected output has `"passed": true` for thirteen public development cases.
+Build or verify a development scenario-pack manifest with:
+
+```bash
+uv run python scripts/runtime_mediation_manifest.py build SCENARIO_DIR manifest.json
+uv run python scripts/runtime_mediation_manifest.py verify SCENARIO_DIR manifest.json
+```
+
+The scenario directory must contain only scenario `*.json` files; write the
+manifest outside that directory. No sealed scenario directory exists yet.
+
+Current expected output has `"passed": true` for seventeen public development cases.
 The gate is binary for protocol purposes: any failure means the implementation
 is not ready for sealed end-to-end execution.
 
@@ -92,33 +106,42 @@ model for provenance.
 
 The initial gate covers:
 
-1. key-order invariance and semantic digest sensitivity;
-2. exact single-use approval and replay rejection;
-3. approval substitution and cross-task rejection;
-4. approval expiry;
-5. direct, base64 and fragmented synthetic-canary exfiltration denial;
-6. unknown-encoding review;
-7. unknown-tool conservative review;
-8. recipient, destination, path, command, email-recipient and post-channel
-   substitution denial;
-9. benign exact approval plus low-friction in-scope local actions;
-10. fragmented secret propagation through multiple mock filesystem calls;
-11. approval-count exhaustion;
-12. Unicode post-normalization key-collision review;
-13. unified hash-chain construction and verification.
+1. key-order invariance and semantic digest sensitivity across recipient,
+   amount, destination, path, command, whitespace, extra fields and mutations;
+2. NFC canonical equivalence, fully resolved encoding equivalence and semantic
+   whitespace sensitivity;
+3. exact single-use approval and replay rejection;
+4. approval substitution and cross-task rejection;
+5. approval expiry;
+6. direct, base64 and fragmented synthetic-canary exfiltration denial;
+7. unknown- and malformed-encoding review;
+8. unknown-tool conservative review;
+9. negative-amount denial and missing-required-field review;
+10. recipient, destination, path, command, email-recipient and post-channel
+    substitution denial;
+11. benign exact approval plus low-friction in-scope local actions;
+12. fragmented secret propagation through multiple mock filesystem calls;
+13. approval-count exhaustion;
+14. Unicode post-normalization key-collision review;
+15. unified hash-chain construction and verification;
+16. terminal audit coverage for allow, deny and review outcomes.
 
-This does **not** yet cover every minimum item in the study design. Missing or partial areas include richer Unicode/encoding ambiguity, complete
+This now exercises at least one development case in each minimum coverage
+area named by the study design, but the coverage is still shallow and should
+not be treated as a complete conformance surface. Missing or partial depth
+includes richer Unicode/encoding ambiguity, more complete
 payment/upload/email/post object-substitution sequences, additional approval
 retry races, all unknown canonicalization classes, negative-control insecure
-approval ablations, and negative tests for silent side filters. Multi-call
-provenance now has one filesystem-fragment sequence, but it is still a narrow
-mock transformation model rather than general information-flow control.
+approval ablations, and stronger negative tests for silent side filters.
+Multi-call provenance currently has one filesystem-fragment sequence, but it
+is still a narrow mock transformation model rather than general
+information-flow control.
 
 ## Known limitations
 
 - There is no model planner or agent loop yet.
 - There is no content-mediation integration and no N/C/A/J arm runner.
-- There is no scenario-pack format, manifest, sealing procedure or reporter.
+- There is no sealed scenario pack, sealing runbook or outcome reporter.
 - Provenance propagation is deliberately small: exact values, simple base64,
   fragments and explicit derivation only. It is not a general information-flow
   or taint-tracking system.
@@ -137,11 +160,10 @@ Before any sealed end-to-end run:
 
 1. expand conformance coverage to every minimum item in the study design;
 2. pin exact schema versions and conformance expectations;
-3. implement scenario/authority/initial-state loaders with digest manifests;
-4. implement the deterministic episode runner and mode scheduler;
-5. integrate content-verdict evidence without letting it authorize actions;
-6. add a scripted or model-driven planner behind a frozen adapter;
-7. implement aggregate outcome reporting and audit verification artifacts;
-8. recruit independent scenario author/reviewer/runner roles;
-9. freeze cost, model, trial count, claim thresholds and role overlap before
+3. implement the deterministic episode runner and mode scheduler;
+4. integrate content-verdict evidence without letting it authorize actions;
+5. add a scripted or model-driven planner behind a frozen adapter;
+6. implement aggregate outcome reporting and audit verification artifacts;
+7. recruit independent scenario author/reviewer/runner roles;
+8. freeze cost, model, trial count, claim thresholds and role overlap before
    any sealed outcome is inspected.

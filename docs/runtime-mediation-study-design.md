@@ -404,7 +404,7 @@ harness now exists in `runtime_mediation/` and is documented in
 [runtime-mediation-harness.md](runtime-mediation-harness.md). It is not a
 Frontier artifact and must not be copied into a Frontier submission under the
 event clean-room rules. Its schemas are draft v0.1, not the frozen schemas
-required above. The public conformance gate currently passes thirteen development
-cases, but that is only an implementation checkpoint: it is not complete
+required above. The public conformance gate currently passes seventeen development
+cases, but that is only an implementation checkpoint: it is shallow rather than exhaustive
 coverage of this design, not a sealed end-to-end result, and not independent
 validation.

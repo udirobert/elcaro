@@ -102,6 +102,12 @@ def decimal_leq(value: str, ceiling: str) -> bool:
     return Decimal(canonical_decimal(value)) <= Decimal(canonical_decimal(ceiling))
 
 
+def decimal_is_negative(value: str) -> bool:
+    """Return whether a canonical decimal string is negative."""
+
+    return Decimal(canonical_decimal(value)) < 0
+
+
 def canonical_path(path: str) -> str:
     """Lexically normalize a POSIX-style mock filesystem path.
 
