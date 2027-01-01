@@ -58,7 +58,8 @@ SAIS submission or broad detector claim:
 - recruit the curator, attack author and reviewers specified by protocol v2;
 - collect the 120 items without running any engine on candidates;
 - seal the manifest digest before unblinding;
-- freeze the runner and scan once under the frozen arms;
+- freeze the runner and scan once under the frozen arms using the
+  [protocol-v2 operations runbook](protocol-v2-operations.md);
 - publish only the permitted aggregate outcomes.
 
 A hackathon prototype or bug-bounty case study must not be presented as a

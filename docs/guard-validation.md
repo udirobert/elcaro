@@ -76,10 +76,11 @@ venues is in the [security research participation roadmap](security-research-roa
 The operator has chosen parallel participation across the active opportunities
 rather than dropping events because their schedules overlap. That scheduling
 decision does not relax the validation obligations: final Drawerrr revisions,
-sealing the protocol-v2 sample and submitting the already-prepared HotSoS
-manuscript remain methodological gates. The Frontier hackathon, ViKernel
-red-team exercise, any bug-bounty target and SAIS '27 are research inputs or
-stretch goals, not substitutes for independent validation.
+sealing the protocol-v2 sample with the
+[operations runbook](protocol-v2-operations.md) and submitting the
+already-prepared HotSoS manuscript remain methodological gates. The Frontier
+hackathon, ViKernel red-team exercise, any bug-bounty target and SAIS '27
+are research inputs or stretch goals, not substitutes for independent validation.
 
 ## Replay the invoice demo
 
