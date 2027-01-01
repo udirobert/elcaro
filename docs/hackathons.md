@@ -55,12 +55,26 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   before the semantic-triage call. Demo specimens open the advanced rail but
   never pre-enable the provider lane; when enabled, the scan page keeps a
   visible provider-exposure notice even if the rail is collapsed again.
+- **Production deploy (2027-01-01):** the miner is live with the
+  triage-enabled scan endpoint — deployed `1bb81b6 → 91c0422` through the
+  self-protecting update script (1171 tests gating green on the VPS), with
+  the Neon AI Gateway stand-in credential in the production env. The scan
+  page at elcaro.trustfall.xyz/scan now lights the semantic-triage demo for
+  judges: opt-in toggle, two one-click specimens, side-by-side outcome card.
+- **Demo recording:** `evidence/stepup/semantic-triage-scan-demo.mp4` (42s)
+  — screen capture of the live production scan page running both specimens.
+  Benign install docs: rules quarantine at 0.75 (dangerous), triage mediates
+  to a bounded summary at 2% injection confidence. Hidden secret-path
+  exfiltration: rules quarantine at 0.66, triage agrees — nothing released —
+  at 97% injection confidence. Recording the demo exposed a real frontend
+  bug (fixed in `3ba06da`): the outcome card had been placed inside the
+  collapsed technical-evidence accordion, so it never rendered even when the
+  scan response carried the outcome.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
-  check in the Step Code TUI, and the demo recording. The scan-page demo
-  needs the miner deployed with a triage provider key to light up for
-  judges. Note the StepFun docs restructured in late December — sweep URLs
-  use the `/docs/en/` tree.
+  check in the Step Code TUI (the TUI renders nothing in a headless pty —
+  likely needs a real terminal or manual verification). Note the StepFun
+  docs restructured in late December — sweep URLs use the `/docs/en/` tree.
 
 ## Frontier Security Hackathon 2027 — registered
 

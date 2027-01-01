@@ -60,7 +60,7 @@ repos:
         args: [--maxkb=500]          # catch accidentally staged WASM binaries
         # Rendered films and evidence/social media are deliverables linked from
         # the docs, not accidents.
-        exclude: ^(videos/|evidence/social/)
+        exclude: ^(videos/|evidence/social/|evidence/stepup/)
 
   # ── Supply chain scanning (Ossprey) — runs on push, not commit ──────────────
   - repo: local
