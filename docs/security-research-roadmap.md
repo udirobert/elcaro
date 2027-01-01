@@ -1,6 +1,6 @@
 # Security research participation roadmap
 
-Status as of 31 December 2026. This is the public operating plan for external
+Status as of 1 January 2027. This is the public operating plan for external
 security research, hackathons, bug bounties and validation venues. The operator
 has chosen parallel participation across the active January-February
 opportunities where eligible, rather than dropping events because their
@@ -73,22 +73,31 @@ from an eligible former advisor or colleague, a confirmed alumni email, or
 profile resubmission followed by secure identity-document verification. The
 document-verification path was selected.
 
-Status as of 31 December:
+Status as of 1 January:
 
 - the profile was resubmitted through the official activation flow and
-  OpenReview reported that it is in the moderation queue;
+  OpenReview initially reported that it was in the moderation queue;
 - the resubmission corrected public institutional/history details and updated
   the public profile links;
 - a reply was sent on the existing support thread requesting the secure
   document-verification link;
+- a 1 January moderation response again requested a vouch rather than
+  activating the profile, so the document-verification path remains
+  unresolved;
+- OpenReview support responses are delayed through 4 January;
 - no identity document has been sent by email or uploaded yet.
 
-The next step is user-sensitive: when OpenReview provides the secure link,
-follow only that official flow and verify exactly what document or liveness
-step it requests. Do not place identity documents, document numbers, selfies
-or private contact details in this repository, issue trackers, chat logs or
-public validation artifacts. Once activation clears, submit the prepared
-HotSoS manuscript promptly; the deadline is 17 January.
+The next step is user-sensitive: reply in the existing support thread that
+the resubmission was again not activated and ask for the promised secure
+document-verification link. In parallel, consider creating a public homepage
+that visibly displays the operator's name, email and career details; that
+requires explicit consent because it publishes personal contact information.
+When OpenReview provides the secure link, follow only that official flow and
+verify exactly what document or liveness step it requests. Do not place
+identity documents, document numbers, selfies or private contact details in
+this repository, issue trackers, chat logs or public validation artifacts.
+Once activation clears, submit the prepared HotSoS manuscript promptly; the
+deadline is 17 January.
 
 ### 3. Frontier Security Hackathon 2027 — registered parallel entry
 
@@ -132,15 +141,20 @@ mock content verdicts. The question sent to the organizers is:
 
 Do not write the hackathon implementation before kickoff. Preparing test
 scenarios, reading rules and doing independent validation work are separate;
-copying a prebuilt artifact into the event would violate the stated rule.
+copying a prebuilt artifact into the event would violate the stated rule. The
+bounded clean-room design, scenario matrix, evaluation plan and compliance
+checklist are in the [Frontier ActionGate plan](frontier-actiongate-plan.md).
 
 ### 4. ViKernel RedTeam — adversarial research input
 
-- **Program:** [ViKernel RedTeam / AI Model Hacking Hackathon](https://huggingface.co/blog/FINAL-Bench/ai-model-hacking-hackathon-safe-ai-is-built-by-eve)
-- **Format:** browser-only attack research against a sanctioned mock agent and
-  action-boundary security kernel
+- **Program:** [ViKernel RedTeam / AI Model Hacking Hackathon](https://huggingface.co/spaces/FINAL-Bench/ViKernel-RedTeam)
+- **Format:** browser-only attack/false-refusal research against a sanctioned
+  mock agent and action-boundary security kernel
 - **Current value:** learn how a runtime action kernel fails; not a validation
   of Elcaro and not primarily a prize strategy
+- **Reconnaissance:** current seasons, prizes, submission limits,
+  confidentiality terms and the bounded participation plan are recorded in
+  [ViKernel reconnaissance](vikernel-recon.md)
 
 Use it to study mechanism classes: canonicalization mismatch, approval
 fatigue, false refusals, multi-step benign-looking actions, race conditions,
@@ -148,11 +162,16 @@ audit-chain gaps and tool-composition attacks. Findings may inform Elcaro's
 mediation design at mechanism level. Do not copy benchmark-specific payloads
 into detectors as a substitute for general mechanisms.
 
-### 5. Select one bug-bounty target
+### 5. OpenAI Safety Bug Bounty — selected first target
 
-Do not test multiple production agent products casually. Pick one target only
-after reading its current scope and rules, then use owned test accounts,
-harmless canaries and reproducible methodology.
+Do not test multiple production agent products casually. The selected first
+target is the Agentic Tools Including MCP scope of the OpenAI Safety Bug
+Bounty, focused on confirmation and exact-action integrity rather than generic
+prompt injection. The target-selection rationale, program facts, compliance
+checklist and bounded test methodology are in the
+[OpenAI bug-bounty plan](bug-bounty-openai-plan.md). No product testing has
+started. Use owned test accounts, harmless canaries and reproducible
+methodology only after the operator explicitly approves account use.
 
 | Candidate | Why it fits | Main caution |
 | --- | --- | --- |

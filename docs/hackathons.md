@@ -22,14 +22,17 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   early as activation allows, while using the remaining event window for the
   clean-room Frontier build. Neither event may weaken the protocol-v2
   independent-validation boundary.
-- **Operational plan and guardrails:** [security-research-roadmap.md](security-research-roadmap.md).
+- **Operational plan and guardrails:** [security-research-roadmap.md](security-research-roadmap.md)
+  and the [Frontier ActionGate clean-room plan](frontier-actiongate-plan.md).
 
 ## ViKernel RedTeam — adversarial research watchlist
 
-- **Program:** [AI Model Hacking Hackathon / ViKernel RedTeam](https://huggingface.co/blog/FINAL-Bench/ai-model-hacking-hackathon-safe-ai-is-built-by-eve)
-- **Status (2026-12-31):** watchlist / bounded participation only. The value
-  is learning how a live action-boundary security kernel fails under sanctioned
-  attack, not benchmarking Elcaro or optimizing for the small prizes.
+- **Program:** [AI Model Hacking Hackathon / ViKernel RedTeam](https://huggingface.co/spaces/FINAL-Bench/ViKernel-RedTeam)
+- **Status (2027-01-01):** reconnaissance complete; no sign-in or submission.
+  Current rules, prizes, confidentiality terms and a one-hour bounded plan are
+  in [vikernel-recon.md](vikernel-recon.md). The value is learning how a live
+  action-boundary security kernel fails under sanctioned attack, not
+  benchmarking Elcaro or optimizing for the small prizes.
 - **Use:** extract mechanism-level requirements for exact-action mediation:
   canonicalization mismatch, false refusal, approval fatigue, multi-step
   benign-looking actions, race conditions and audit-chain gaps.
@@ -40,8 +43,11 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
 
 Elcaro Guard was submitted to the [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
 and revised the same day to the [evidence summary](https://github.com/udirobert/elcaro/blob/main/docs/guard-evidence.md) —
-the three-decision architecture, the reproducible seven-case approval demo,
-the published demonstration film and the honest external measurements.
+the mediation architecture, the reproducible seven-case approval demo,
+the published demonstration film and the honest external measurements. The
+linked evidence page received a final in-place revision on 1 January 2027:
+it now reflects the production mediation surfaces, current validation gates,
+and the fact that the HotSoS manuscript is prepared but not yet under review.
 Judging is pending. The [validation roadmap](guard-validation.md) separates
 this entry from the local approval demo and independent evaluation plans.
 

@@ -1,13 +1,14 @@
 # External validation for Guard
 
-Status as of 31 December 2026: Drawerrr revised entry final; BrowseSafe++
+Status as of 1 January 2027: Drawerrr revised entry final; BrowseSafe++
 train measurement series complete (baseline, tier coverage, density,
 suppression, first tiered candidate, and recall-recovery candidates);
 the recall-recovery candidate is deployed as a production canary; HotSoS
 manuscript compiled and submission-ready, with the OpenReview profile
-resubmitted and in the moderation queue while secure identity verification is
-arranged. No judging result, test-split submission or external benchmark
-score yet. Keep drafts, private contact details and third-party data out of
+resubmitted; a 1 January moderation response again requested a vouch while
+the promised secure identity-verification path remains pending. No judging
+result, test-split submission or external benchmark score yet. Keep drafts,
+private contact details and third-party data out of
 the public repository.
 
 ## First three opportunities
@@ -16,7 +17,7 @@ the public repository.
 | --- | --- | --- | --- |
 | [Drawerrr: AI prompt injection safety](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security) | Submitted and revised 29 Dec 2026 | Final record links the [evidence summary](guard-evidence.md); further revisions possible before the 4 Jan 2027 deadline. | Expert review pending, not certification. |
 | [Perplexity BrowseSafe++](https://browsesafe.perplexity.ai/leaderboard/) | Rolling; access granted | Train baseline and recall-recovery candidates measured; protocol v2 is frozen but its independent sample is not sealed; improve stateful-action coverage before any test submission. | External scoring of predictions against hidden web labels, not an independent run of the product. |
-| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. OpenReview profile resubmitted on 31 Dec and is in moderation; secure identity-document verification was requested through the support thread. Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
+| [HotSoS 2027](https://sos-vo.org/group/hotsos/cfp) | 17 Jan 2027; virtual symposium 13-15 Apr | Manuscript compiled in the official template: four pages main matter, anonymized, submission-ready. OpenReview profile resubmitted on 31 Dec; a 1 Jan moderation response again requested a vouch, while secure identity-document verification remains pending through the support thread. Submit early once active; updates possible afterward. | Review of the methodology and negative results, not a security audit. |
 
 **Drawerrr entry:** the final record (resubmitted 29 Dec) links the
 [evidence summary](guard-evidence.md), which presents the three-decision
@@ -35,6 +36,14 @@ one authorized success as well as denials. Use only synthetic material.
 The [challenge](https://www.drawerrr.com/challenge/ai-security/prompt-injection-and-agent-security)
 weights safety and robustness most heavily. Do not claim that a demo of
 one guarded writer secures arbitrary tools.
+
+Final-revision assessment on 1 January: a revision was worthwhile because the
+linked evidence page still understated the production mediation surfaces,
+used the old test count, and described the HotSoS manuscript as if it were
+already in anonymous submission. The evidence page was corrected in place;
+because the Drawerrr record links the document rather than fixed artifacts,
+no further resubmission is required unless the challenge operator says
+otherwise.
 
 **BrowseSafe++ readiness:** see the [adapter and decision policy](#browsesafe-adapter).
 The [leaderboard](https://browsesafe.perplexity.ai/leaderboard/) requires a
