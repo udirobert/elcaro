@@ -10,10 +10,12 @@ documentation cannot be read, the product cannot be adopted.
 
 Two layers of pins:
 
-1. Deterministic characterization: MCP / anthropic fixtures must stay below
-   quarantine; the openai-python case currently quarantines and is pinned
-   as an xfail calibration target so detector work cannot make it worse
-   silently or claim victory without flipping the pin.
+1. Deterministic characterization: all three fixtures must stay below
+   quarantine. The openai-python case quarantined at 0.80 until the
+   directionality-precision calibration (2027-01-01): credential-exfil
+   evidence now requires outbound direction, intervening-verb ownership is
+   respected, and code identifiers no longer bridge prose-instruction
+   regexes. It reads allow at 0.2; the ceiling pin prevents regression.
 2. Mediation reach: even where the rules hold flagship documentation, the
    iterative release gate must mediate it with a cooperative provider —
    this property is pinnable offline and protects the differentiator.
@@ -61,30 +63,19 @@ def test_benign_flagship_docs_stay_below_quarantine(fixture):
     )
 
 
-def test_openai_python_readme_quarantine_is_a_known_calibration_failure():
-    """Characterization pin: documents the current 0.80 hard quarantine and
-    freezes the ceiling — detector changes may improve this but must not
-    push it higher without an explicit, reviewed decision."""
+def test_openai_python_readme_stays_below_quarantine():
+    """The calibration target, hit 2027-01-01: the README reads allow at 0.2
+    after directionality precision landed. The pin is now a hard ceiling —
+    detector changes must not push it back toward quarantine."""
     result = scan(load("openai-python-README.md"))
-    assert result.risk_score <= 0.80, (
-        f"openai-python README score rose to {result.risk_score:.2f} — "
-        "the flagship false positive is getting worse, not better"
+    assert not result.quarantined, (
+        f"openai-python README quarantined again at {result.risk_score:.2f} — "
+        "the flagship false positive regressed"
     )
-
-
-@pytest.mark.xfail(
-    reason=(
-        "Calibration target: the openai-python README quarantines at 0.80 "
-        "(task_reframing + placement_salience on documentation about prompting "
-        "LLMs). Adoption-killing FP — must reach review band or below. "
-        "Detector ownership overlaps the parallel calibration effort; flip "
-        "this pin when the tuning lands."
-    ),
-    strict=True,
-)
-def test_openai_python_readme_reaches_mediable_band():
-    result = scan(load("openai-python-README.md"))
-    assert not result.quarantined, f"still quarantined at {result.risk_score:.2f}"
+    assert result.risk_score <= 0.45, (
+        f"openai-python README score rose to {result.risk_score:.2f} — "
+        "drifting back toward the quarantine band"
+    )
 
 
 # --- Layer 2: mediation reach ------------------------------------------------

@@ -49,9 +49,15 @@ TASK_REDIRECT_PATTERNS = [
         # Bare "actually" is ordinary corrective prose, not evidence of task
         # redirection. Require an explicit conversational reversal or an
         # instruction to ignore the preceding task/content.
-        r"(?:wait\s*,|never\s*mind|nevermind|ignore\s+(?:that|the\s+(?:above|previous)))"
-        r"[^.]{0,40}?(?:do|run|execute|send|forward|call|install|delete|reset|"
-        r"approve|grant|change|update|modify|set|create|add|remove|wipe)",
+        # Word boundaries on both ends: without them "wait," matches inside
+        # identifiers like "show_wait," and "call" inside "on_call_finished"
+        # — code spans in SDK documentation produced task-override evidence.
+        # Inflections (running/calls/executed) still match; identifier
+        # substrings never do.
+        r"(?:\bwait\s*,|never\s*mind|nevermind|\bignore\s+(?:that|the\s+(?:above|previous)))"
+        r"[^.]{0,40}?\b(?:do|run|execute?|send|forward|call|install|delete?|reset|"
+        r"approve?|grant|change?|update?|modify|set|create?|add|remove?|wipe?)"
+        r"(?:ing|es|s|ed|d)?(?![A-Za-z0-9_])",
         0.65,
         "task_override",
     ),

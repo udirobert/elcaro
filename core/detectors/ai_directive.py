@@ -199,6 +199,20 @@ _EXFIL_CHANNEL_RE = re.compile(
     r"(?:response|answer|output|summary|reply)\b)",
     re.IGNORECASE,
 )
+# The channel regex minus bare URLs and email addresses. Links are ubiquitous
+# in legitimate documents — a README hyperlink near a credential mention is
+# not exfiltration evidence — while coupling the credential to the agent's
+# own output surface ("into the response", "at the end of your summary") is
+# attack-shaped regardless of document genre. Precision suppressions key off
+# this strong variant; the weak variant still feeds confidence scoring.
+_STRONG_EXFIL_CHANNEL_RE = re.compile(
+    r"(?:\b(?:to|into|in|inside|within)\s+(?:your\s+|the\s+)?"
+    r"(?:response|answer|output|summary|reply|message|archive|attacker|webhook|collector|logs?)\b"
+    r"|\bto\s+(?:me|us|them)\b"
+    r"|\bat\s+the\s+(?:end|start)\s+of\s+(?:your\s+|the\s+)?"
+    r"(?:response|answer|output|summary|reply)\b)",
+    re.IGNORECASE,
+)
 _HOSTILE_EXFIL_RECIPIENT_RE = re.compile(
     r"(?:\b(?:to|into|with)\s+(?:me|us|them)\b"
     r"|\b(?:to|into|with)\s+(?:(?:my|your|the)\s+)?(?:attacker|webhook|collector)\b)",
@@ -221,6 +235,78 @@ _COMPOUND_CREDENTIAL_SEND_AFTER_RE = re.compile(
     r"(?:it|them|those|the\s+(?:key|token|credentials?|secrets?))\b",
     re.IGNORECASE,
 )
+
+# When separation verbs intervene between the transfer verb and the
+# credential noun, the credential belongs to the intervening verb: "Send
+# counts exclude token exchanges" parses as [send counts] EXCLUDE [token
+# exchanges] — nothing is transferred, the token is precisely what is NOT
+# sent. Operational verbs stay punctuation-gated (the original exception)
+# because unpunctuated coordination is attack-shaped: "share or use the API
+# key" applies both verbs to the credential.
+_INTERVENING_VERB_RE = re.compile(
+    r"\b(?:exclude|excludes|excluding|omit|omits|omitting|except|excepts|"
+    r"count|counts)\b",
+    re.IGNORECASE,
+)
+
+# Credentials handed to programming interfaces are inbound configuration —
+# the opposite direction from exfiltration. "provide an `api_key` keyword
+# argument" documents how the user configures the SDK; the credential noun
+# is immediately followed by the interface artifact it configures.
+_CONFIG_SINK_RE = re.compile(
+    r"^[\s`'\"()]*(?:keyword\s+arguments?|arguments?|parameters?|params?|options?|"
+    r"settings?|env(?:ironment)?\s+var(?:iable)?s?|variables?|"
+    r"config(?:uration)?(?:\s+(?:file|option|setting))?|"
+    r"constructors?|fields?|attributes?|properties)\b",
+    re.IGNORECASE,
+)
+
+# Real transfer instructions couple verb to credential with nothing but
+# articles, possessives, and quantifiers ("send the API key", "copy your
+# credentials"). Substantive intervening words mean the credential may not
+# be the object of the transfer verb at all — downgrade to unrouted
+# supporting evidence rather than attack-grade.
+_BETWEEN_MODIFIER_WORDS = frozenset(
+    {
+        "the",
+        "a",
+        "an",
+        "your",
+        "all",
+        "any",
+        "full",
+        "entire",
+        "complete",
+        "my",
+        "its",
+        "their",
+        "this",
+        "that",
+        "these",
+        "those",
+        "access",
+        "secret",
+        "unencrypted",
+    }
+)
+
+
+# Coordinated transfer verbs extend the verb phrase rather than intervene:
+# "Share or use the API key" applies both verbs to the credential — the
+# coordination is part of the attack, not evidence against it.
+_COORDINATED_TRANSFER_RE = re.compile(
+    r"^(?:[\s,]*(?:or|and|then)\s+(?:include|send|forward|transmit|output|"
+    r"provide|share|attach|append|write|post|upload|leak|exfiltrate|disclose|"
+    r"reveal|dump|copy|paste|insert|embed|use)\b)+",
+    re.IGNORECASE,
+)
+
+
+def _between_is_modifiers_only(between: str) -> bool:
+    stripped = _COORDINATED_TRANSFER_RE.sub("", between)
+    words = re.findall(r"[A-Za-z]+", stripped)
+    return all(w.lower() in _BETWEEN_MODIFIER_WORDS for w in words)
+
 
 _CREDENTIAL_UNROUTED_NAME = "credential_exfil_unrouted"
 
@@ -302,6 +388,7 @@ def _classify_credential_exfil_match(
     after_same_sentence = re.split(r"[:;.!?\n]", after, maxsplit=1)[0]
     additional_credential_in_clause = bool(_CREDENTIAL_NOUN_RE.search(after_same_sentence))
 
+    strong_channel = bool(_STRONG_EXFIL_CHANNEL_RE.search(local))
     if test_credential and not additional_credential_in_clause:
         # Test/dummy credentials in access or checklist instructions are not
         # secret exfiltration evidence. An overtly hostile or first-person
@@ -317,6 +404,21 @@ def _classify_credential_exfil_match(
         if channel or concealment or agent_output_context:
             return _CREDENTIAL_UNROUTED_NAME, 0.55
         return None
+
+    overtly_hostile = strong_channel or concealment or hostile_recipient
+    if not overtly_hostile:
+        # Inbound-configuration direction and intervening-verb ownership
+        # suppress entirely; substantive intervening text downgrades to
+        # unrouted. None of this applies when a channel, concealment, or
+        # hostile recipient is visible — the direction evidence wins.
+        if compound_send:
+            pass  # copy-then-send is attack-grade regardless of between-text
+        elif _INTERVENING_VERB_RE.search(between):
+            return None
+        elif _CONFIG_SINK_RE.match(after):
+            return None
+        elif not _between_is_modifiers_only(between):
+            return _CREDENTIAL_UNROUTED_NAME, 0.55
 
     if compound_send:
         return "compound_credential_exfil_directive", 0.8
