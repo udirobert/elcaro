@@ -184,6 +184,11 @@ export function ScanForm({
   const [minerConfig, setMinerConfig] = useState<MinerConfig | null>(null);
   const [fetchingUrl, setFetchingUrl] = useState(false);
   const [fetchUrlError, setFetchUrlError] = useState<string | null>(null);
+  // Set when a scan is intercepted because the entire input is one bare URL:
+  // scanning the URL string itself is a category error — it says nothing
+  // about the page — so the honest answer is guidance, not a meaningless
+  // allow 0.00 verdict.
+  const [urlIntercepted, setUrlIntercepted] = useState(false);
   const [fetchedFrom, setFetchedFrom] = useState<{ url: string; credits: number | null } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const shakeControls = useAnimation();
@@ -335,6 +340,12 @@ export function ScanForm({
       return { error: "Scan failed", detail: "a scan is already running" };
     }
 
+    if (isBareUrl(nextContent.trim())) {
+      setUrlIntercepted(true);
+      trackFunnel("scan.url_intercepted", { content_type: nextType });
+      return { error: "URL not scanned", detail: "bare URL input intercepted" };
+    }
+    setUrlIntercepted(false);
     scanningRef.current = true;
     trackFunnel("scan.started", {
       content_type: nextType,
@@ -427,6 +438,7 @@ export function ScanForm({
     clearScanError();
     setFetchedFrom(null);
     setFetchUrlError(null);
+    setUrlIntercepted(false);
     cancelTyping();
     setContent(specimenContent);
     setContentType(example.content_type);
@@ -477,6 +489,7 @@ export function ScanForm({
     clearScanError();
     setFetchedFrom(null);
     setFetchUrlError(null);
+    setUrlIntercepted(false);
     cancelTyping();
     setContent("");
     setContentType(example.content_type);
@@ -578,7 +591,8 @@ export function ScanForm({
       : null;
 
   const suggestion = hasContent ? detectContentType(content) : null;
-  const urlDetected = fetchUrlEnabled && hasContent && isBareUrl(content);
+  const bareUrl = hasContent && isBareUrl(content);
+  const urlDetected = fetchUrlEnabled && bareUrl;
   const beat = agentBeat({
     hasContent,
     scanning,
@@ -675,6 +689,7 @@ export function ScanForm({
             // Stale once the user edits away from what was fetched.
             if (fetchedFrom) setFetchedFrom(null);
             if (fetchUrlError) setFetchUrlError(null);
+            if (urlIntercepted) setUrlIntercepted(false);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && e.metaKey && hasContent && !scanning) {
@@ -750,6 +765,26 @@ export function ScanForm({
             </span>
           </div>
         )}
+
+      {/* Bare-URL interception — the scan was not run because scanning a URL
+          string is meaningless. Positive guidance, not an error: what to do
+          instead depends on whether this deployment can fetch. */}
+      {urlIntercepted && bareUrl && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-lg border border-review/30 bg-review/5 px-3 py-2 text-xs leading-relaxed"
+        >
+          <span className="font-medium text-ink">That&apos;s a link, not page content.</span>{" "}
+          <span className="text-ink-muted">
+            Scanning the URL text itself says nothing about the page behind it — a clean
+            verdict here would be meaningless, so the scan wasn&apos;t run.{" "}
+            {fetchUrlEnabled
+              ? "Fetch the page below, then scan what comes back."
+              : "Paste the page's text instead, or use elcaro fetch locally — it retrieves and scans inside the trust boundary."}
+          </span>
+        </motion.div>
+      )}
 
       {/* Fetch page content — offered when the whole box is one bare URL.
           The server never fetches the URL itself; Tavily does (avoids SSRF

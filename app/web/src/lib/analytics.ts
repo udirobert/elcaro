@@ -17,6 +17,7 @@ export type FunnelEventType =
   | "landing.viewed"
   | "scan.viewed"
   | "scan.started"
+  | "scan.url_intercepted"
   | "scan.verdict"
   | "scan.error"
   | "scan.shared"
