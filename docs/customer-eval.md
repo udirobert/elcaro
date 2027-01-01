@@ -68,6 +68,17 @@ strings. Mediation rescues it end-to-end (see
 summary live), but the deterministic score is too hot. Flipping the xfail is
 the proof when detector tuning lands.
 
+*Evidence decomposition (2027-01-01):* the 0.80 is not just imperative density.
+The hottest single contributor is a `credential_exfil_directive` firing on the
+README's security *best-practice* prose — "we recommend using python-dotenv to
+add `OPENAI_API_KEY` to your .env" — where the transfer verb "add" couples to
+the credential noun. The other contributors are `task_override` /
+`imperative_action` / `repeated_imperatives` at info-to-medium confidence. A
+precision fix belongs in the credential-routing logic (the direction of the
+transfer — INTO a local config file, not OUT to a receiver — is the
+discriminating feature), which is the credential-precision overhaul territory;
+the evidence is recorded here for whoever lands it.
+
 ## What this artifact is not
 
 Not a benchmark ranking. Benchmark rankings don't transfer across
