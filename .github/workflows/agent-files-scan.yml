@@ -1,0 +1,27 @@
+name: Agent instruction file scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Monitor-first dogfood: elcaro scans its own repository's instruction
+# files on every push. Annotations appear in the security tab via SARIF;
+# the build never fails on findings — visibility before enforcement.
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/elcaro-scan
+
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: elcaro-results.sarif

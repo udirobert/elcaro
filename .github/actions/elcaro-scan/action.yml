@@ -1,0 +1,78 @@
+name: elcaro scan
+description: >-
+  Scan agent instruction files (CLAUDE.md, AGENTS.md, copilot instructions,
+  cursor/windsurf rules, MCP configs) for indirect prompt injection.
+  Deterministic and fully local — no content leaves the runner. Monitor-first:
+  annotates and summarizes without failing the build unless fail-on is set.
+author: elcaro
+inputs:
+  sarif-path:
+    description: Where to write the SARIF report for code-scanning upload.
+    required: false
+    default: elcaro-results.sarif
+  fail-on:
+    description: >-
+      Enforcement mode — fail the step when any file is held at this level
+      or worse. Empty (the default) is monitor-first: annotate, never fail.
+    required: false
+    default: ""
+  python-version:
+    description: Python version for the scan engine.
+    required: false
+    default: "3.12"
+outputs:
+  worst-action:
+    description: The worst verdict seen — allow, review, quarantine, or none.
+    value: ${{ steps.scan.outputs.worst-action }}
+  files-scanned:
+    description: Number of agent instruction files scanned.
+    value: ${{ steps.scan.outputs.files-scanned }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install elcaro from the action's own checkout
+      # When this action is consumed as udirobert/elcaro/.github/actions/
+      # elcaro-scan@<ref>, GitHub materializes the whole elcaro repository —
+      # the scanner runs at exactly the ref the consumer pinned, with no
+      # second download and no floating version drift.
+      shell: bash
+      run: |
+        repo_root="${{ github.action_path }}"
+        while [ "$repo_root" != "/" ] && [ ! -f "$repo_root/pyproject.toml" ]; do
+          repo_root="$(dirname "$repo_root")"
+        done
+        if [ ! -f "$repo_root/pyproject.toml" ]; then
+          echo "::error::could not locate the elcaro repository root from ${{ github.action_path }}"
+          exit 1
+        fi
+        pip install -e "$repo_root" --quiet
+        echo "installed elcaro from $repo_root"
+        echo "ELCARO_REPO_ROOT=$repo_root" >> "$GITHUB_ENV"
+
+    - name: Scan agent instruction files
+      id: scan
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF_PATH: ${{ inputs.sarif-path }}
+      run: |
+        args=(--root "$GITHUB_WORKSPACE" --sarif "$SARIF_PATH" --summary "$GITHUB_STEP_SUMMARY")
+        if [ -n "$FAIL_ON" ]; then
+          args+=(--fail-on "$FAIL_ON")
+        fi
+        python "$ELCARO_REPO_ROOT/scripts/agent_files_scan.py" "${args[@]}" | tee scan-output.txt
+        scan_exit=${PIPESTATUS[0]}
+
+        worst=none
+        if grep -q quarantine scan-output.txt; then worst=quarantine
+        elif grep -qE '^ +review' scan-output.txt; then worst=review
+        elif grep -q allow scan-output.txt; then worst=allow
+        fi
+        echo "worst-action=$worst" >> "$GITHUB_OUTPUT"
+        echo "files-scanned=$(grep -cE '^( +(allow|review|quarantine))' scan-output.txt || true)" >> "$GITHUB_OUTPUT"
+        exit "$scan_exit"

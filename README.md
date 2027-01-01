@@ -232,6 +232,28 @@ writes a static `0600` HTML snapshot next to the history log. Recording is
 `--record`-only to a private JSONL log. Full contract:
 [docs/guard.md](docs/guard.md).
 
+**GitHub Action** — scan your repository's agent instruction files
+(`CLAUDE.md`, `AGENTS.md`, copilot instructions, cursor/windsurf rules, MCP
+configs) for indirect prompt injection on every pull request. Deterministic
+and fully local to the runner — no content leaves CI — and monitor-first:
+it annotates and summarizes without failing the build unless you opt into
+enforcement.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: udirobert/elcaro/.github/actions/elcaro-scan@main  # pin a ref
+- uses: github/codeql-action/upload-sarif@v4
+  if: always()
+  with:
+    sarif_file: elcaro-results.sarif
+```
+
+Findings land in the security tab as code-scanning annotations
+(quarantine → error, review → warning) plus a job-summary table. Pass
+`fail-on: quarantine` to enforce once you trust the signal. The scanner
+installs from the action's own materialized checkout, so pinning the action
+ref pins the detector exactly — no floating version drift.
+
 **Deep analysis (optional LLM second pass).** The rule-based engine is
 deterministic and runs in milliseconds. For borderline cases (risk score
 0.3–0.7) send `"deep_analysis": true` to blend in a semantic verdict from any
