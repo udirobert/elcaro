@@ -188,13 +188,18 @@ eval set, and the mediation-first redesign.
    URL, nothing stored) + redacted-report publication with expiry + per-scan OG
    cards. Replaces the current content-carrying share links, which are a privacy
    bug in themselves.
-3. **Scan any URL + Incident Replays:** public URL reports (urlscan/VT mechanics,
-   robots-respecting, rate-limited, owner opt-out) plus a replay specimen page for
-   every public indirect-injection disclosure — the news-riding distribution
-   surface. Bare-URL input on the scan page routes here.
-4. **GitHub Action** with SARIF + monitor-first posture, annotating agent
-   instruction files (CLAUDE.md/AGENTS.md/server.json) — the Socket/Snyk loop.
-   Requires the PyPI publish.
+3. ~~Scan any URL + Incident Replays~~ — **done 2027-01-01** (`d14d63b`, `5093efe`).
+   `/scan-url` fetches inside the SSRF guard with robots.txt respected
+   (401/403/5xx robots means stay out) and returns the standard signed verdict —
+   the /v/ permalink IS the public report, no scan database needed. The scan
+   page's bare-URL interception now offers Scan this URL as its primary action.
+   `/incidents` seeds the replay surface with Slack AI (quarantined) and
+   EchoLeak (held — honest partial evasion, the mediation argument on a real
+   incident).
+4. ~~GitHub Action~~ — **done 2027-01-01** (`bfb2b89`). SARIF + monitor-first,
+   annotating agent instruction files, exact version alignment by construction
+   (installs from the action's own materialized checkout — no PyPI publish
+   needed after all). Dogfooded on this repo, first run green.
 5. ~~Publish the customer-shaped eval set~~ — **done 2027-01-01**: `docs/customer-eval.md`,
    `eval/customer-corpus/`, `scripts/run_customer_eval.py`. v1 honest numbers:
    83.3% benign utility, 88.9% attack protection, one complete miss
