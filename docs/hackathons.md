@@ -106,6 +106,23 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   and anthropic-cookbook, with `scripts/verify_flagship_mediation.py` green
   against production — the openai-python README mediating at 0.80 rules
   score to a bounded summary at 0.05 confidence.
+
+- **Build-order items 3–5 shipped (2027-01-01, same day):** the competitive
+  analysis's distribution plan is nearly fully executed. `/scan-url` fetches
+  inside the SSRF guard with robots.txt respected and returns the standard
+  signed verdict — the /v/ permalink IS the public report (`d14d63b`);
+  verified live on production (fetched 200, scanned, signed). `/incidents`
+  is the news-riding replay surface, seeded with Slack AI (quarantined) and
+  EchoLeak (held — honest partial evasion, the mediation argument on a real
+  incident) (`5093efe`; specimen scores verified against the committed
+  constants). The monitor-first GitHub Action annotates agent instruction
+  files with exact version alignment by construction, dogfooded green on
+  this repo (`bfb2b89`). The customer-shaped eval corpus publishes 83.3%
+  benign utility / 88.9% attack protection with both misses documented
+  (`d891749`). Process scar: a broken incidents.ts slipped past sandbox
+  verification because the verification predated the final edit, failing
+  two Netlify deploys — the frontend now builds in CI so Netlify is never
+  the first build check again.
 - **Step 5 validation runbook (prepared 2027-01-01 — one command when credits
   arrive):** the pipeline is provider-generic; the Neon stand-in proves
   everything except the sponsor model itself. Env resolution is
