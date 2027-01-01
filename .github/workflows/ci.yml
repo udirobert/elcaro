@@ -114,3 +114,27 @@ jobs:
             exit 0
           fi
           ossprey scan ./app/web
+
+  frontend-build:
+    name: Frontend build (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The production deploy IS this exact build — a syntax error or type
+      # regression otherwise surfaces only as a failed Netlify deploy after
+      # merge (2027-01-01: incidents.ts broke production deploys this way).
+      - name: Build
+        run: npm run build
