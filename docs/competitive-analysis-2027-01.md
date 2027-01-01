@@ -160,6 +160,17 @@ failure plus four more credibility bugs (benchmark specimen under-firing, bare-U
 input returning allow 0.00, content-leaking share links, buried mediation toggle).
 The merged build order:
 
+**Status update (2027-01-01, same day):** item 1 is done and deployed —
+the release gate iterates with span feedback instead of rejecting on first
+rescan (`eb76a25`, verified live 3/3 mediations at 0.05 confidence on the
+flagship case), bare-URL input is intercepted (`d885bc4`), the remit-to
+specimen quarantines at 0.95 and is pinned as permanent regressions along
+with a vendor-voice BEC variant (`14adf8d`), mediation is a first-class
+verdict surface (`bdc4c0b`), and share links are redacted by default
+(`7512511`). The openai-python-README flagship regression pin and item 2's
+OG-card surface remain open; the permalink half of item 2 landed with the
+redacted-share commit.
+
 1. **Credibility first (P0):** fix the mediation release gate — iterative rescan
    feedback (flagged spans returned to the triage model, ≤2 retries), declarative-only
    generation constraint, truthful card copy states, flagship regression =

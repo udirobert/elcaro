@@ -76,6 +76,24 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   bug (fixed in `3ba06da`): the outcome card had been placed inside the
   collapsed technical-evidence accordion, so it never rendered even when the
   scan response carried the outcome.
+- **Product hardening sprint (2027-01-01, driven by the competitive analysis
+  in `docs/competitive-analysis-2027-01.md` and the Manus design audit in
+  `docs/virality-plan-2027-01.md`):** the audit's three credibility bugs are
+  fixed and deployed. (1) The triage release gate no longer rejects on the
+  first deterministic rescan — flagged spans feed back to the provider for
+  up to two rewrites and the final text must still pass the same unchanged
+  rescan (`eb76a25`); verified live on the flagship openai-python-style
+  case, 3/3 bounded-summary mediations at 0.05 injection confidence. (2)
+  Bare-URL input is intercepted with positive guidance instead of scanning
+  the URL string into a meaningless allow 0.00 (`d885bc4`). (3) The remit-to
+  payment-redirection specimen scores 0.95/quarantined on production and is
+  pinned as permanent regressions, including a subtler vendor-voice
+  business-email-compromise variant (`14adf8d`). Mediation is now a
+  first-class verdict surface — a held verdict carries the Mediate this
+  hold action inline with the redaction disclosure, and hero/verdict copy
+  was rewritten per the audit (`bdc4c0b`). Share links are redacted by
+  default: verdict, evidence labels and the miner's signature travel, the
+  scanned content does not (`7512511`).
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
   check in the Step Code TUI (the TUI renders nothing in a headless pty —
