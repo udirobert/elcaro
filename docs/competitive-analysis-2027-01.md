@@ -154,11 +154,33 @@ summary of a held legitimate page).
 
 ## Proposed next 30 days (evidence-ranked)
 
-1. Fix the mediation loop: rescan must not re-flag neutral-language summaries for
-   ambient signals; flagship regression = openai-python / MCP / anthropic READMEs
-   mediate reliably. *(blocks everything — it's the differentiator)*
-2. Ship the GitHub Action with SARIF + monitor-first posture.
-3. Publish the customer-shaped eval set and results page (legitimate docs corpus +
-   matched attacks, misses included, versioned).
-4. Shareable verdict links with expiry/redaction/versioning.
-5. The Gauntlet wired to the public eval evidence.
+Merged with the hands-on product critique in `docs/virality-plan-2027-01.md` —
+an outside agent tested the live product and independently found the mediation-loop
+failure plus four more credibility bugs (benchmark specimen under-firing, bare-URL
+input returning allow 0.00, content-leaking share links, buried mediation toggle).
+The merged build order:
+
+1. **Credibility first (P0):** fix the mediation release gate — iterative rescan
+   feedback (flagged spans returned to the triage model, ≤2 retries), declarative-only
+   generation constraint, truthful card copy states, flagship regression =
+   openai-python / MCP / anthropic READMEs mediate reliably. Fix the remit-to
+   benchmark specimen detection gap (payment-redirection + concealment). Never
+   return allow for unfetched bare-URL input. *(blocks everything — the
+   differentiator must work before any sharing mechanic amplifies a broken demo)*
+2. **Share the catch:** signed verdict permalinks (Ed25519 verdict payload in the
+   URL, nothing stored) + redacted-report publication with expiry + per-scan OG
+   cards. Replaces the current content-carrying share links, which are a privacy
+   bug in themselves.
+3. **Scan any URL + Incident Replays:** public URL reports (urlscan/VT mechanics,
+   robots-respecting, rate-limited, owner opt-out) plus a replay specimen page for
+   every public indirect-injection disclosure — the news-riding distribution
+   surface. Bare-URL input on the scan page routes here.
+4. **GitHub Action** with SARIF + monitor-first posture, annotating agent
+   instruction files (CLAUDE.md/AGENTS.md/server.json) — the Socket/Snyk loop.
+   Requires the PyPI publish.
+5. **Publish the customer-shaped eval set and results page** (legitimate docs
+   corpus + matched attacks, misses included, versioned) — the credibility
+   backbone every other surface links to.
+6. Mediation-first scan-page redesign (30-second test), badge with honest
+   "tested: version, corpus, date" copy, weekly protection digest (local-first,
+   no content upload — privacy as the stated moat).
