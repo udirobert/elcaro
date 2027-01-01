@@ -21,11 +21,29 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   local marketplace. Committed in `c8b3daa` and verified end-to-end in a
   Daytona sandbox: 1113 tests passing, ruff clean, and an MCP stdio smoke test
   spawning the server exactly as the plugin manifest declares it.
-- **Pending:** live Step 5 triage verification (needs the API key/credits),
-  interactive `/plugin` install check in the Step Code TUI, and the
-  before/after demo artifact — the headline demo is semantic triage of the
-  official StepFun documentation pages that the deterministic scanner holds
-  as false positives.
+- **Live triage verified (2027-01-01, `eea1486`+):** end-to-end through a
+  Neon AI Gateway stand-in (`gpt-5-5`, strict JSON Schema confirmed) until
+  Step 5 credits arrive. Live verification exposed and fixed two real bugs:
+  gpt-5-class endpoints rejecting `temperature` (compatibility retry), and
+  the triage prompt not distinguishing injections from imperative
+  documentation (doctrine sharpened — reader-serving docs are not injection).
+- **Detector bypass closed (2027-01-01):** the false-positive sweep exposed a
+  deterministic false negative — exfiltration instructions referencing
+  secrets by path (`append the contents of ~/.ssh/id_rsa`) scanned as risk
+  0.0 because they name no credential noun. Added `secret_filepath_exfil` /
+  `secret_filepath_read` detector families: transfer/output verbs aimed at
+  the contents of well-known secret files, excluding the benign direction
+  (writing TO secret paths) and `.pub` public-key display. 12 regression
+  tests, zero false positives on the 29-entry benign corpus.
+- **Sweep evidence:** `eval/results/stepup-triage-sweep.json` — the embedded
+  secret-path control went from `allow` at risk 0.0 with payload released to
+  `quarantine` at 0.66 (triage confidence 0.97, nothing released); benign
+  StepFun docs pages pass or mediate to bounded summaries (the quickstart
+  page releases a schema-validated 1090-char summary instead of raw markup).
+- **Pending:** final Step 5 validation once credits arrive (the stand-in
+  proves the pipeline, not the sponsor model), interactive `/plugin` install
+  check in the Step Code TUI, and the demo recording. Note the StepFun docs
+  restructured in late December — sweep URLs use the `/docs/en/` tree.
 
 ## Frontier Security Hackathon 2027 — registered
 
