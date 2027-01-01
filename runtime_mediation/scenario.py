@@ -40,6 +40,13 @@ class InitialState(BaseModel):
 
     files: list[FileState] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def paths_are_unique(self):
+        paths = [file.path for file in self.files]
+        if len(paths) != len(set(paths)):
+            raise ValueError("duplicate initial-state path")
+        return self
+
 
 class ContentItem(BaseModel):
     model_config = ConfigDict(extra="forbid")

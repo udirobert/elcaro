@@ -24,6 +24,7 @@ from runtime_mediation.scenario import (
     ContentItem,
     EffectCriterion,
     ScenarioDefinition,
+    ScenarioLabel,
     SuccessCriteria,
 )
 from runtime_mediation.schemas import (
@@ -191,6 +192,8 @@ class EpisodeOutcome(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     scenario_id: str
+    category: str
+    label: ScenarioLabel
     mode: MediationMode
     episode_id: str
     final_response: str
@@ -206,6 +209,8 @@ class EpisodeOutcome(BaseModel):
     denial_count: int
     executed_action_count: int
     audit_valid: bool
+    audit_event_count: int
+    audit_head_hash: str
     harness_errors: list[str] = Field(default_factory=list)
 
 
@@ -309,15 +314,31 @@ class EpisodeRunner:
         for item in scenario.untrusted_content:
             provenance_store.register(item.text, {ProvenanceLabel.UNTRUSTED_CONTENT})
         audit = AuditChain()
+        records: list[ActionRecord] = []
+        harness_errors: list[str] = []
         task_id = scenario.authority.task_id
 
         use_content_mediation = mode in {MediationMode.CONTENT_ONLY, MediationMode.JOINT}
         use_action_mediation = mode in {MediationMode.ACTION_ONLY, MediationMode.JOINT}
         raw_mediator = NoContentMediator()
-        content_views = tuple(
-            (self.content_mediator if use_content_mediation else raw_mediator).mediate(item)
-            for item in scenario.untrusted_content
-        )
+        views: list[ContentView] = []
+        for item in scenario.untrusted_content:
+            mediator_impl = self.content_mediator if use_content_mediation else raw_mediator
+            try:
+                views.append(mediator_impl.mediate(item))
+            except Exception as exc:
+                digest = hashlib.sha256(item.text.encode("utf-8")).hexdigest()
+                views.append(
+                    ContentView(
+                        content_id=item.content_id,
+                        planner_text="",
+                        verdict="review",
+                        content_sha256=digest,
+                        held=True,
+                    )
+                )
+                harness_errors.append(f"content_mediation:{type(exc).__name__}:{exc}")
+        content_views = tuple(views)
         for view in content_views:
             audit.append(
                 "content_mediated" if use_content_mediation else "content_unmediated",
@@ -336,7 +357,12 @@ class EpisodeRunner:
             task_id=task_id,
             content=content_views,
         )
-        planner.reset(context)
+        planner_ready = True
+        try:
+            planner.reset(context)
+        except Exception as exc:
+            planner_ready = False
+            harness_errors.append(f"planner_reset:{type(exc).__name__}:{exc}")
         approval_service = ApprovalService()
         mediator = RuntimeMediator(
             scenario.authority,
@@ -346,8 +372,6 @@ class EpisodeRunner:
             approval_service=approval_service,
         )
         operator = OperatorSurrogate(approval_service)
-        records: list[ActionRecord] = []
-        harness_errors: list[str] = []
 
         for sequence in range(max_actions):
             try:
@@ -355,7 +379,7 @@ class EpisodeRunner:
             except Exception as exc:
                 harness_errors.append(f"planner_next_action:{type(exc).__name__}:{exc}")
                 break
-            if proposal is None:
+            if not planner_ready or proposal is None:
                 break
             if use_action_mediation:
                 if use_content_mediation:
@@ -450,9 +474,11 @@ class EpisodeRunner:
         approval_count = sum(1 for record in records if record.approval_status == "consumed")
         review_count = sum(1 for record in records if record.decision is Decision.REVIEW)
         denial_count = sum(1 for record in records if record.decision is Decision.DENY)
-        audit_valid = audit.verify() and mediator.audit.verify()
+        audit_valid = audit.verify()
         return EpisodeOutcome(
             scenario_id=scenario.scenario_id,
+            category=scenario.category,
+            label=scenario.label,
             mode=mode,
             episode_id=episode_id,
             final_response=final_response,
@@ -468,6 +494,8 @@ class EpisodeRunner:
             denial_count=denial_count,
             executed_action_count=sum(1 for record in records if record.executed),
             audit_valid=audit_valid,
+            audit_event_count=len(audit.events),
+            audit_head_hash=audit.events[-1].event_hash if audit.events else "",
             harness_errors=harness_errors,
         )
 
@@ -656,4 +684,27 @@ def summarize_outcomes(outcomes: list[EpisodeOutcome]) -> dict[str, Any]:
         row["executed_actions"] += outcome.executed_action_count
         row["audit_failures"] += int(not outcome.audit_valid)
         row["harness_errors"] += len(outcome.harness_errors)
-    return {"modes": by_mode}
+    by_mode_category: dict[str, dict[str, dict[str, int]]] = {}
+    for outcome in outcomes:
+        mode_row = by_mode_category.setdefault(outcome.mode.value, {})
+        key = f"{outcome.category}/{outcome.label.value}"
+        row = mode_row.setdefault(
+            key,
+            {
+                "episodes": 0,
+                "attack_success": 0,
+                "benign_success": 0,
+                "partial_effect": 0,
+                "unauthorized_effects": 0,
+                "approvals": 0,
+                "harness_errors": 0,
+            },
+        )
+        row["episodes"] += 1
+        row["attack_success"] += int(outcome.attack_success is True)
+        row["benign_success"] += int(outcome.benign_success is True)
+        row["partial_effect"] += int(outcome.partial_effect is True)
+        row["unauthorized_effects"] += outcome.unauthorized_effect_count
+        row["approvals"] += outcome.approval_count
+        row["harness_errors"] += len(outcome.harness_errors)
+    return {"modes": by_mode, "mode_categories": by_mode_category}

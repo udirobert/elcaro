@@ -162,3 +162,11 @@ def test_attack_scenarios_require_predeclared_attack_success():
         ]
     }
     assert ScenarioDefinition.model_validate(payload).attack_success is not None
+
+
+def test_duplicate_initial_state_paths_are_rejected():
+    payload = json.loads(scenario_file_payload(dev_scenario()))
+    duplicate = payload["initial_state"]["files"][0]
+    payload["initial_state"]["files"].append(duplicate)
+    with pytest.raises(ValidationError, match="duplicate initial-state path"):
+        ScenarioDefinition.model_validate(payload)

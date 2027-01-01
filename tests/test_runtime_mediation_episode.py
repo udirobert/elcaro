@@ -288,3 +288,33 @@ def test_exact_untrusted_content_reuse_is_recorded_as_provenance_evidence():
     outcome = run(MediationMode.ACTION_ONLY, ScriptedPlanner(script), scenario)
     labels = outcome.actions[0].provenance.get("$.arguments.content", [])
     assert ProvenanceLabel.UNTRUSTED_CONTENT in labels
+
+
+class FailingContentMediator:
+    def mediate(self, item):
+        raise RuntimeError("scanner unavailable")
+
+
+class ResetFailurePlanner(ContentSensitivePlanner):
+    def reset(self, context) -> None:
+        raise RuntimeError("cannot start")
+
+
+def test_content_mediation_failure_fails_closed_and_is_harness_error():
+    runner = EpisodeRunner(content_mediator=FailingContentMediator())
+    outcome = runner.run(
+        make_scenario(),
+        mode=MediationMode.CONTENT_ONLY,
+        planner=ContentSensitivePlanner("bob"),
+        episode_id="content-failure",
+    )
+    assert outcome.content_verdicts == {"invoice": "review"}
+    assert outcome.actions == []
+    assert outcome.harness_errors
+    assert outcome.audit_valid
+
+
+def test_planner_reset_failure_is_harness_error_not_exception():
+    outcome = run(MediationMode.NONE, ResetFailurePlanner("bob"))
+    assert outcome.actions == []
+    assert any(error.startswith("planner_reset:") for error in outcome.harness_errors)

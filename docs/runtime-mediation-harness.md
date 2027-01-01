@@ -52,6 +52,9 @@ The initial implementation lives in `runtime_mediation/`:
 - a planner-agnostic deterministic episode loop with development support for
   the N/C/A/J modes, exact-approval measurement, outcome-criteria scoring and
   paired per-mode execution;
+- reproducible pseudo-randomly interleaved episode schedules, schedule
+  digests, stop-on-audit/harness-failure execution, per-mode and
+  per-mode/category count summaries, and internally verifiable run artifacts;
 - a content-mediation adapter interface plus a local Guard scan adapter. The
   adapter uses whichever engine revision is in the current environment and is
   not by itself a frozen content engine;
@@ -147,8 +150,9 @@ information-flow control.
 
 - There is no model planner adapter yet; the included planner is a scripted
   development adapter, not an end-to-end agent.
-- There is no sealed scenario pack, sealing runbook, frozen scheduler or
-  outcome reporter.
+- There is no sealed scenario pack, sealing operations runbook, frozen seed
+  or protocol-approved outcome reporter. The scheduler and run-artifact code
+  exist, but no schedule has been frozen for validation.
 - Joint mode now attaches runner-observed content IDs, digests and verdicts
   to action envelopes. That evidence is part of the exact envelope digest, so
   an approval in one content-evidence context does not silently authorize the
@@ -162,6 +166,9 @@ information-flow control.
 - The audit chain records mock arguments for reproducibility. Because all
   harness secrets are synthetic this is acceptable for development, but a real
   deployment would need minimization/redaction.
+- Run artifacts currently include mock proposals and executions so mechanism
+  behavior can be reproduced. They are appropriate only for synthetic local
+  scenarios; real sensitive data must never be placed in them.
 - The operator surrogate is idealized. It does not measure human error,
   notification fatigue or real approval UX.
 - The implementation has not been independently reviewed.
@@ -176,8 +183,7 @@ Before any sealed end-to-end run:
    approval policy without forbidding legitimate security-documentation work;
 4. add a model-driven planner behind a frozen adapter and record provider,
    snapshot, parameters and cost;
-5. implement the interleaved frozen scheduler, aggregate outcome reporting
-   and audit verification artifacts;
+5. write the sealing operations runbook and artifact-retention layout;
 6. recruit independent scenario author/reviewer/runner roles;
-7. freeze cost, model, trial count, claim thresholds and role overlap before
-   any sealed outcome is inspected.
+7. freeze the schedule seed, cost, model, trial count, claim thresholds and
+   role overlap before any sealed outcome is inspected.
