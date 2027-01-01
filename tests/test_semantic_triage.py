@@ -158,6 +158,9 @@ def test_provider_request_uses_strict_step5_json_schema(monkeypatch):
     captured = {}
 
     class FakeResponse:
+        status_code = 200
+        text = ""
+
         def raise_for_status(self):
             pass
 
@@ -194,3 +197,101 @@ def test_provider_request_uses_strict_step5_json_schema(monkeypatch):
     assert response_format["type"] == "json_schema"
     assert response_format["json_schema"]["strict"] is True
     assert response_format["json_schema"]["schema"]["additionalProperties"] is False
+
+
+# ── Provider HTTP compatibility ───────────────────────────────────────────────
+
+
+def test_provider_retries_without_temperature_when_rejected(monkeypatch):
+    import json as _json
+
+    import httpx as _httpx
+
+    from core.semantic_triage import Step5SemanticTriage
+
+    calls = []
+
+    class FakeResponse:
+        def __init__(self, status, payload):
+            self.status_code = status
+            self._payload = payload
+            self.text = payload if isinstance(payload, str) else _json.dumps(payload)
+
+        def json(self):
+            return self._payload
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise _httpx.HTTPError(f"status {self.status_code}")
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append(json)
+        if "temperature" in json:
+            return FakeResponse(400, {"error": "temperature does not support 0.0 with this model"})
+        return FakeResponse(
+            200,
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": _json.dumps(
+                                {
+                                    "injection_confidence": 0.2,
+                                    "hold_explanation": "imperative docs phrasing",
+                                    "safe_summary": "the page explains setup steps",
+                                    "summary_releasable": True,
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr("core.semantic_triage.httpx.post", fake_post)
+    provider = Step5SemanticTriage(api_key="k", base_url="http://gateway.local/v1")
+    result = provider.triage(
+        "content",
+        "document",
+        deterministic_score=0.5,
+        technique_names=["placement_salience"],
+        max_summary_chars=700,
+    )
+    assert result.safe_summary == "the page explains setup steps"
+    assert len(calls) == 2, "must retry once without temperature"
+    assert "temperature" in calls[0]
+    assert "temperature" not in calls[1]
+
+
+def test_provider_does_not_retry_unrelated_400(monkeypatch):
+    import httpx as _httpx
+
+    from core.semantic_triage import SemanticTriageProviderError, Step5SemanticTriage
+
+    calls = []
+
+    class FakeResponse:
+        status_code = 400
+        text = '{"error": "bad request shape"}'
+
+        def raise_for_status(self):
+            raise _httpx.HTTPError("status 400")
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append(json)
+        return FakeResponse()
+
+    monkeypatch.setattr("core.semantic_triage.httpx.post", fake_post)
+    provider = Step5SemanticTriage(api_key="k", base_url="http://gateway.local/v1")
+    import pytest
+
+    with pytest.raises(SemanticTriageProviderError) as excinfo:
+        provider.triage(
+            "content",
+            "document",
+            deterministic_score=0.5,
+            technique_names=[],
+            max_summary_chars=700,
+        )
+    assert excinfo.value.status == "provider_error"
+    assert len(calls) == 1, "unrelated 400s must not retry"
