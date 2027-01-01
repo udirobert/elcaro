@@ -31,9 +31,16 @@ export function redactResponseForShare(
   }
   if (Array.isArray(clone.indicators)) {
     for (const ind of clone.indicators) {
-      delete (ind as unknown as Record<string, unknown>).matched_text;
-      delete (ind as unknown as Record<string, unknown>).context_before;
-      delete (ind as unknown as Record<string, unknown>).context_after;
+      const rec = ind as unknown as Record<string, unknown>;
+      delete rec.matched_text;
+      delete rec.context_before;
+      delete rec.context_after;
+      // Slim for link weight: the recipient view needs the evidence labels,
+      // not the full threat-card prose. Descriptions, remediation and TTP
+      // refs are the bulk of the payload and every byte is URL length.
+      delete rec.description;
+      delete rec.remediation;
+      delete rec.ttp_refs;
     }
   }
   delete (clone as unknown as Record<string, unknown>).summary;

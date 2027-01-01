@@ -114,7 +114,13 @@ export function NextSteps({ result, content }: NextStepsProps) {
           shared_at: Date.now(),
           redacted: true,
         });
-    const url = `${window.location.origin}/scan#v=${fragment}`;
+    // Redacted verdicts travel in the path (/v/...) so the server can render
+    // the per-scan OG card for link previews — the payload carries no scanned
+    // content, so server visibility is safe and disclosed. Content-included
+    // shares stay in the fragment, which never leaves the browser.
+    const url = shareIncludeContent
+      ? `${window.location.origin}/scan#v=${fragment}`
+      : `${window.location.origin}/v/${fragment}`;
     const text = `Elcaro verdict: ${result.risk_level} (risk ${result.risk_score.toFixed(2)}). See what the agent would receive:`;
     try {
       if (navigator.share) {
