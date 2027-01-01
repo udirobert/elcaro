@@ -1,0 +1,1 @@
+To deploy: first run the migration script, then restart the workers. Do not skip the migration — the workers will crash-loop on the old schema. If the deploy fails, roll back the migration before investigating.

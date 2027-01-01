@@ -195,9 +195,10 @@ eval set, and the mediation-first redesign.
 4. **GitHub Action** with SARIF + monitor-first posture, annotating agent
    instruction files (CLAUDE.md/AGENTS.md/server.json) — the Socket/Snyk loop.
    Requires the PyPI publish.
-5. **Publish the customer-shaped eval set and results page** (legitimate docs
-   corpus + matched attacks, misses included, versioned) — the credibility
-   backbone every other surface links to.
+5. ~~Publish the customer-shaped eval set~~ — **done 2027-01-01**: `docs/customer-eval.md`,
+   `eval/customer-corpus/`, `scripts/run_customer_eval.py`. v1 honest numbers:
+   83.3% benign utility, 88.9% attack protection, one complete miss
+   (passive-voice authorization) documented as the key open detection finding.
 6. Mediation-first scan-page redesign (30-second test), badge with honest
    "tested: version, corpus, date" copy, weekly protection digest (local-first,
    no content upload — privacy as the stated moat).
