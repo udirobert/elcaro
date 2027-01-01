@@ -15,8 +15,12 @@ const path = require("path");
 // and any var the block does not set.
 //
 // NOTE: `pm2 restart <name>` reuses the env stored in pm2's dump and does NOT
-// re-evaluate this file. To pick up env/config changes use
-// `pm2 startOrRestart deploy/ecosystem.config.cjs` (update.sh already does).
+// re-evaluate this file. `pm2 startOrRestart` re-evaluates and merges new or
+// changed vars, but REMOVED vars survive in pm2's stored env — they are
+// merged forward forever (scar of 2027-01-01: the deleted Neon stand-in
+// ELCARO_TRIAGE_* triplet shadowed STEPFUN_API_KEY resolution in production).
+// For any env-var removal use `pm2 delete <name>` + fresh
+// `pm2 start deploy/ecosystem.config.cjs`, then `pm2 save`.
 function loadEnvFile(file) {
   const out = {};
   let text;

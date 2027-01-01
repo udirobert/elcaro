@@ -172,6 +172,30 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   for the submission's final evidence. If step-5's mediation quality
   differs materially from the stand-in, that is a finding for the writeup,
   not a bug — the architecture deliberately isolates the provider.
+- **Step 5 validation — COMPLETE, sponsor model live in production
+  (2027-01-01):** $50 participant credits confirmed on the international
+  platform, `elcaro-step5` key created. Local validation first: consent gate
+  (provider_exposure_not_consented without opt-in), minimization (URLs
+  redacted pre-exposure, visible in receipts), and verdicts all correct on
+  step-5 — attack 0.99 confidence, benign docs never sent (not_needed).
+  Production: both decisive paths verified live on the sponsor model —
+  incident-echoleak (rules 0.45/review partial evasion → step-5 0.98
+  injection confidence: the semantic layer is decisive where deterministic
+  rules are not) and triage-benign-docs (rules 0.752 over-hold → step-5
+  0.02 → bounded_summary released: mediation rescues the false positive).
+  verify_flagship_mediation.py green against production (all three fixtures
+  now scan 0.2/allow — consumable without even needing mediation, thanks to
+  the precision fixes). Operational scar worth remembering: `pm2 restart`
+  merges new env keys into the stored environment but NEVER removes deleted
+  ones — the stale Neon stand-in triplet survived the .env swap and shadowed
+  STEPFUN_API_KEY (ELCARO_TRIAGE_API_KEY wins resolution), causing
+  provider_error despite correct .env. Fix: `pm2 delete` + fresh
+  `pm2 start deploy/ecosystem.config.cjs` for any env-var REMOVAL. The
+  ecosystem.config.cjs comment claiming startOrRestart suffices is wrong for
+  removals. Demo deadline: YouTube link (<=3 min) in README by
+  Jan 6 15:00 UTC; Step 5 must power the core AI feature at runtime (it does:
+  semantic triage) and Developer Tools entries must be Step Code plugins
+  (ours is).
 - **Plugin install verified (2027-01-01, Step Code 0.3.1):** the headless-TUI
   problem is solved — tmux is a real terminal emulator, the TUI renders fully
   and `capture-pane` reads it. `step install stepcode-plugin/` succeeds and
@@ -181,10 +205,8 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   interactive `/plugin marketplace add` flow, slash-command availability, and
   live MCP spawn — all need one Step credential, the same credential that
   unblocks Step 5 validation.
-- **Pending:** final Step 5 validation once credits arrive (the stand-in
-  proves the pipeline, not the sponsor model — probed 2027-01-01: the env key
-  is the Neon stand-in, real StepFun endpoint returns 401), interactive
-  `/plugin` flow post-login. Note the StepFun docs restructured in late
+- **Pending:** interactive `/plugin` flow post-login (same Step credential,
+  now available), the YouTube demo video due Jan 6 15:00 UTC. Note the StepFun docs restructured in late
   December — sweep URLs use the `/docs/en/` tree.
 
 ## Frontier Security Hackathon 2027 — registered
