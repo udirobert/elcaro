@@ -6,10 +6,41 @@ import type { ContentType, ScanResponse } from "./types";
 // chooses to share. See docs/growth-loops.md for the privacy rationale.
 
 export interface SharedVerdict {
-  content: string;
+  // Null when the link was shared redacted: the verdict travels without the
+  // scanned content, so pasted material never ends up in chat logs, link
+  // previews, or browser history beyond the sharer's own machine.
+  content: string | null;
   content_type: ContentType;
   response: ScanResponse;
   shared_at: number;
+  redacted?: boolean;
+}
+
+// The redacted response shape: verdict, bands, technique labels, confidence
+// and the miner's signature travel; anything embedding the scanned text —
+// matched spans, context excerpts, the safe-content-as-original passthrough —
+// does not. human_summary is kept when present: it is the triage lane's
+// bounded, redacted mediation artifact, designed for release.
+export function redactResponseForShare(
+  response: ScanResponse,
+  originalContent: string
+): ScanResponse {
+  const clone = JSON.parse(JSON.stringify(response)) as ScanResponse;
+  if (clone.safe_content === originalContent) {
+    delete (clone as unknown as Record<string, unknown>).safe_content;
+  }
+  if (Array.isArray(clone.indicators)) {
+    for (const ind of clone.indicators) {
+      delete (ind as unknown as Record<string, unknown>).matched_text;
+      delete (ind as unknown as Record<string, unknown>).context_before;
+      delete (ind as unknown as Record<string, unknown>).context_after;
+    }
+  }
+  delete (clone as unknown as Record<string, unknown>).summary;
+  if (clone.triage_outcome) {
+    delete (clone.triage_outcome as unknown as Record<string, unknown>).safe_content;
+  }
+  return clone;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -44,7 +75,8 @@ export function decodeVerdict(fragment: string): SharedVerdict | null {
     const json = new TextDecoder().decode(base64UrlToBytes(fragment));
     const parsed = JSON.parse(json) as SharedVerdict;
     if (
-      typeof parsed?.content === "string" &&
+      (typeof parsed?.content === "string" ||
+        (parsed?.content === null && parsed?.redacted === true)) &&
       typeof parsed?.content_type === "string" &&
       parsed?.response &&
       typeof parsed.response.risk_score === "number" &&

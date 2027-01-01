@@ -282,7 +282,7 @@ export function ScanForm({
   if (sharedVerdict !== adoptedVerdict) {
     setAdoptedVerdict(sharedVerdict);
     if (sharedVerdict) {
-      setContent(sharedVerdict.content);
+      setContent(sharedVerdict.content ?? "");
       setContentType(sharedVerdict.content_type);
       setResult(sharedVerdict.response);
       setIntentContrast(null);
@@ -1287,6 +1287,12 @@ export function ScanForm({
               <div className="mb-5">
                 <WaitingForIntent />
               </div>
+            )}
+            {adoptedVerdict?.redacted === true && result === adoptedVerdict.response && (
+              <p className="text-xs text-ink-faint leading-relaxed">
+                Shared verdict — the scanned content wasn&apos;t included in
+                this link, only the verdict and its evidence labels.
+              </p>
             )}
             <ScanResult result={result} content={content} onMediate={handleMediate} mediating={scanning} />
           </motion.div>

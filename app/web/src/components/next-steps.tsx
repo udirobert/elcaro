@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { VerdictKeyCta } from "@/components/verdict-key-cta";
 import type { ScanResponse } from "@/lib/types";
-import { encodeVerdict } from "@/lib/share";
+import { encodeVerdict, redactResponseForShare } from "@/lib/share";
 import { buildVerdictReport, type ReportLabel } from "@/lib/report";
 import { QUARANTINE_THRESHOLD, REVIEW_THRESHOLD } from "@/lib/history";
 import { trackFunnel } from "@/lib/analytics";
@@ -66,6 +66,7 @@ export function NextSteps({ result, content }: NextStepsProps) {
         : "allow";
   const decision = DECISION[routing];
   const [copied, setCopied] = useState(false);
+  const [shareIncludeContent, setShareIncludeContent] = useState(false);
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
@@ -94,14 +95,25 @@ export function NextSteps({ result, content }: NextStepsProps) {
 
   async function handleShare() {
     // The verdict is encoded in the URL fragment — nothing is stored
-    // server-side. The disclosure below tells the user the link carries
-    // their pasted content.
-    const fragment = encodeVerdict({
-      content,
-      content_type: result.content_type,
-      response: result,
-      shared_at: Date.now(),
-    });
+    // server-side. Redacted by default: the link carries the verdict, the
+    // evidence labels and the miner's signature, but not the scanned content,
+    // so sharing a verdict about a sensitive document doesn't paste that
+    // document into chat logs and link previews. The include-content toggle
+    // is the explicit, per-user opt-out.
+    const fragment = shareIncludeContent
+      ? encodeVerdict({
+          content,
+          content_type: result.content_type,
+          response: result,
+          shared_at: Date.now(),
+        })
+      : encodeVerdict({
+          content: null,
+          content_type: result.content_type,
+          response: redactResponseForShare(result, content),
+          shared_at: Date.now(),
+          redacted: true,
+        });
     const url = `${window.location.origin}/scan#v=${fragment}`;
     const text = `Elcaro verdict: ${result.risk_level} (risk ${result.risk_score.toFixed(2)}). See what the agent would receive:`;
     try {
@@ -240,6 +252,16 @@ export function NextSteps({ result, content }: NextStepsProps) {
             </button>
           </div>
         </div>
+        <label className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-faint cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={shareIncludeContent}
+            onChange={(e) => setShareIncludeContent(e.target.checked)}
+            className="h-3 w-3 rounded border-border accent-teal cursor-pointer"
+          />
+          Include the scanned content in the link — off by default, so sharing
+          a verdict doesn&apos;t paste the document itself into chat logs
+        </label>
       </div>
 
       {/* Correction surface — a detector that can't be told it's wrong can't
