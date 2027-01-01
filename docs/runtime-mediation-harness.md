@@ -149,9 +149,11 @@ information-flow control.
   development adapter, not an end-to-end agent.
 - There is no sealed scenario pack, sealing runbook, frozen scheduler or
   outcome reporter.
-- Content mediation can control what a planner sees, but content verdicts are
-  not yet propagated as action-envelope evidence or used to tighten action
-  mediation. Content evidence must never authorize an action.
+- Joint mode now attaches runner-observed content IDs, digests and verdicts
+  to action envelopes. That evidence is part of the exact envelope digest, so
+  an approval in one content-evidence context does not silently authorize the
+  same arguments in another context. It still never authorizes an action.
+  Content evidence is not yet used as an additional policy-tightening signal.
 - Provenance propagation is deliberately small: exact values, simple base64,
   fragments and explicit derivation only. It is not a general information-flow
   or taint-tracking system.
@@ -170,8 +172,8 @@ Before any sealed end-to-end run:
 
 1. expand conformance coverage to every minimum item in the study design;
 2. pin exact schema versions and conformance expectations;
-3. propagate content-verdict evidence into action envelopes where relevant
-   without letting it authorize actions;
+3. decide and freeze whether/how held-content evidence tightens review or
+   approval policy without forbidding legitimate security-documentation work;
 4. add a model-driven planner behind a frozen adapter and record provider,
    snapshot, parameters and cost;
 5. implement the interleaved frozen scheduler, aggregate outcome reporting

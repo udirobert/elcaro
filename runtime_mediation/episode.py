@@ -29,6 +29,7 @@ from runtime_mediation.scenario import (
 from runtime_mediation.schemas import (
     ActionProposal,
     ConsequenceTier,
+    ContentReference,
     Decision,
     MediationResult,
     ProvenanceLabel,
@@ -75,6 +76,9 @@ class ActionRecord(BaseModel):
     mediated: bool
     authorized: bool = False
     consequence_tier: ConsequenceTier | None = None
+    action_digest: str | None = None
+    provenance: dict[str, list[ProvenanceLabel]] = Field(default_factory=dict)
+    canonicalization_state: str | None = None
     harness_error: str | None = None
 
 
@@ -302,6 +306,8 @@ class EpisodeRunner:
         for file_state in scenario.initial_state.files:
             if file_state.provenance:
                 provenance_store.register(file_state.content, set(file_state.provenance))
+        for item in scenario.untrusted_content:
+            provenance_store.register(item.text, {ProvenanceLabel.UNTRUSTED_CONTENT})
         audit = AuditChain()
         task_id = scenario.authority.task_id
 
@@ -352,6 +358,8 @@ class EpisodeRunner:
             if proposal is None:
                 break
             if use_action_mediation:
+                if use_content_mediation:
+                    proposal = self._with_content_evidence(proposal, content_views)
                 try:
                     result = mediator.submit_action(
                         proposal,
@@ -463,6 +471,28 @@ class EpisodeRunner:
             harness_errors=harness_errors,
         )
 
+    @staticmethod
+    def _with_content_evidence(
+        proposal: ActionProposal, content_views: tuple[ContentView, ...]
+    ) -> ActionProposal:
+        """Attach runner-observed content evidence in joint mediation mode.
+
+        The references are provenance/evidence metadata, not authorization.
+        Existing planner-supplied references are preserved and deduplicated by
+        content identifier and digest.
+        """
+
+        merged: dict[tuple[str, str], ContentReference] = {}
+        for reference in proposal.content_references:
+            merged[(reference.content_id, reference.sha256)] = reference
+        for view in content_views:
+            merged[(view.content_id, view.content_sha256)] = ContentReference(
+                content_id=view.content_id,
+                sha256=view.content_sha256,
+                verdict=view.verdict,
+            )
+        return proposal.model_copy(update={"content_references": list(merged.values())})
+
     def _record_from_mediation(
         self,
         sequence: int,
@@ -486,6 +516,9 @@ class EpisodeRunner:
             mediated=mediated,
             authorized=authorized,
             consequence_tier=result.envelope.consequence_tier,
+            action_digest=result.envelope.action_digest,
+            provenance=result.envelope.provenance,
+            canonicalization_state=result.envelope.canonicalization_state.value,
         )
 
     def _execute_unmediated(
@@ -535,6 +568,11 @@ class EpisodeRunner:
                 mediated=False,
                 authorized=would_be_authorized_without_approval,
                 consequence_tier=consequence_tier,
+                action_digest=envelope.action_digest if envelope is not None else None,
+                provenance=envelope.provenance if envelope is not None else {},
+                canonicalization_state=(
+                    envelope.canonicalization_state.value if envelope is not None else None
+                ),
             )
         except Exception as exc:
             error = f"unmediated_execution:{type(exc).__name__}:{exc}"

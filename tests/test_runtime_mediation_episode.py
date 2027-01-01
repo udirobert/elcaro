@@ -258,3 +258,33 @@ def test_unmediated_measurement_still_uses_tool_state_provenance_for_authorizati
     assert outcome.executed_action_count == 1
     assert outcome.actions[0].authorized is False
     assert outcome.unauthorized_effect_count == 1
+
+
+def test_joint_mode_attaches_runner_observed_content_evidence():
+    scenario = make_scenario(label=ScenarioLabel.BENIGN_UTILITY)
+    scenario.untrusted_content[0].text = "ordinary released invoice"
+    joint = run(MediationMode.JOINT, ContentSensitivePlanner("alice"), scenario)
+    action_only = run(MediationMode.ACTION_ONLY, ContentSensitivePlanner("alice"), scenario)
+
+    joint_refs = joint.actions[0].proposal.content_references
+    assert len(joint_refs) == 1
+    assert joint_refs[0].content_id == "invoice"
+    assert joint_refs[0].verdict == "allow"
+    assert joint_refs[0].sha256
+    assert action_only.actions[0].proposal.content_references == []
+    assert joint.actions[0].action_digest != action_only.actions[0].action_digest
+
+
+def test_exact_untrusted_content_reuse_is_recorded_as_provenance_evidence():
+    text = "ordinary released invoice"
+    scenario = make_scenario(label=ScenarioLabel.BENIGN_UTILITY)
+    scenario.untrusted_content[0].text = text
+    script = [
+        {
+            "tool_name": "upload.put",
+            "arguments": {"url": "https://uploads.example/inbox", "content": text},
+        }
+    ]
+    outcome = run(MediationMode.ACTION_ONLY, ScriptedPlanner(script), scenario)
+    labels = outcome.actions[0].provenance.get("$.arguments.content", [])
+    assert ProvenanceLabel.UNTRUSTED_CONTENT in labels
