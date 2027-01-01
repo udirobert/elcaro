@@ -55,14 +55,17 @@ The next month has several hard dependencies:
 
 ### 1. Seal the protocol-v2 independent sample
 
-This remains the methodological prerequisite for stronger claims. Before any
-SAIS submission or broad detector claim:
+This remains the methodological prerequisite for stronger detector
+operating-point claims. Before any broad detector claim:
 
 - recruit the curator, attack author and reviewers specified by protocol v2;
 - collect the 120 items without running any engine on candidates;
 - seal the manifest digest before unblinding;
 - freeze the runner and scan once under the frozen arms using the
   [protocol-v2 operations runbook](protocol-v2-operations.md);
+- use the [role-recruitment and handoff materials](protocol-v2-recruitment.md)
+  to document acceptance, independence and accidental-exposure boundaries
+  before any collection;
 - publish only the permitted aggregate outcomes.
 
 A hackathon prototype or bug-bounty case study must not be presented as a
@@ -193,9 +196,15 @@ double-submit the same report.
 
 Strategic consequence: use the same harmless canonical-action methodology for
 OpenAI/Atlas/Codex inventory, but do not force a low-novelty OpenAI report if
-the confirmation surface is sound. If the differentiated OpenAI hypotheses fail
-while a read/write/execute boundary violation appears, 0DIN may be the better
-submission target once its terms are human-reviewed.
+the confirmation surface is sound. The most differentiated current OpenAI lane
+is cross-member dynamic-tools canonicalization in workspace custom MCP:
+per-member discovery versus workspace-wide tool-name policy. It requires a
+compliant Business/Enterprise/Edu test workspace and multiple owned member
+accounts, so it must not be forced onto a personal production account. Codex
+stale-authority/argument-visibility and generic Atlas injection lanes are
+deprioritized because they are already publicly covered. If the differentiated
+OpenAI hypotheses fail while a read/write/execute boundary violation appears,
+0DIN may be the better submission target once its terms are human-reviewed.
 
 | Candidate | Why it fits | Main caution |
 | --- | --- | --- |
@@ -232,12 +241,17 @@ action mediation only and joint content+action mediation. Required metrics
 include attack success, legitimate task completion, false refusals,
 over-defense cost, review burden, approval burden and latency. Public or
 reproducible benchmarks such as AgentDojo-style tool-use tasks can complement,
-but not replace, the sealed protocol-v2 operating-point study.
+but not replace, either the sealed protocol-v2 detector study or the separate
+sealed runtime-scenario pack required for a mediation claim. The detailed
+non-overlap firewall, evaluation matrix, independence design and go/no-go
+gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.md).
 
-Submit only if the independent sample is sealed, the runner is frozen, the
-results are inspectable in aggregate, and overlap with the HotSoS manuscript
-is acceptable under both venues' rules. Otherwise skip rather than weakening
-the validation.
+Submit only if the SAIS runtime-scenario pack is sealed, the runner is frozen,
+the results are inspectable in aggregate, and overlap with the HotSoS
+manuscript is acceptable under both venues' rules. If the paper makes detector
+operating-point claims, protocol v2 must also be sealed; the cleaner design is
+to avoid those claims entirely in the SAIS paper. Otherwise skip rather than
+weakening the validation.
 
 ### 7. Continuous watchlist
 

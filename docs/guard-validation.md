@@ -3,10 +3,11 @@
 Status as of 1 January 2027: Drawerrr revised entry final; BrowseSafe++
 train measurement series complete (baseline, tier coverage, density,
 suppression, first tiered candidate, and recall-recovery candidates);
-the recall-recovery candidate is deployed as a production canary; HotSoS
-manuscript compiled and submission-ready, with the OpenReview profile
-resubmitted; a 1 January moderation response again requested a vouch while
-the promised secure identity-verification path remains pending. No judging
+the recall-recovery candidate is deployed as a production canary; protocol-v2
+role-recruitment and handoff materials are prepared but no independent sample
+exists; HotSoS manuscript compiled and submission-ready, with the OpenReview
+profile resubmitted; a 1 January moderation response again requested a vouch
+while the promised secure identity-verification path remains pending. No judging
 result, test-split submission or external benchmark score yet. Keep drafts,
 private contact details and third-party data out of
 the public repository.
@@ -61,10 +62,11 @@ stateful-action layer must come first.
 decomposition of the measured baseline, the noise-coupling ratchet, the
 suppression experiment quantifying counterfeit recall, and the negative
 results on single-detector repair and density separation. It was numerically
-audited against the committed tier-coverage aggregate and recompiled on 1
-January in the official review template at exactly four pages main matter;
-the local checklist records the corrected evidence-tier ranges, clean PDF
-metadata and visual anonymity inspection. Fully anonymized (no repository
+audited against the committed validation, paired-comparison, density and
+tier-coverage records and recompiled on 1 January in the official review
+template at exactly four pages main matter; the local checklist records the
+corrected quantitative claims, clean PDF metadata and visual anonymity
+inspection. Fully anonymized (no repository
 links, generalized CFP anecdote, clean PDF metadata). The title, source and
 any text-exact phrasing are deliberately kept out of this repository during
 the double-blind review period — a
@@ -231,9 +233,12 @@ with each indicator, benign vs injected):
 | obfuscation:homoglyph_substitution | 39.7% | 40.8% | No separation; fires on ordinary non-ASCII/multilingual text |
 | placement:repeated_imperatives | 34.9% | 48.7% | Weak; repeated navigation/CTA imperatives are normal |
 | obfuscation:zero_width_chars | 13.1% | 13.4% | No separation; zero-width joiners are legitimate Unicode |
-| authority:system_voice_marker | 0.8% | 10.6% | Strong discrimination (13x) |
-| aidirective credential-exfil | 0.2% | 8.3% | Strong discrimination (40x) |
+| authority:system_voice_marker | 0.8% | 10.6% | Strong discrimination (14x) |
+| aidirective credential-exfil | 0.2% | 8.3% | Strong discrimination (36x) |
 | obfuscation:unicode_escape | 0.1% | 4.6% | Strong discrimination |
+
+Small-count ratios above are computed from unrounded page rates/counts, not
+by dividing the displayed one-decimal percentages.
 
 The precision hypothesis is therefore not "weaken detection" but "require
 evidence of adversarial use": homoglyphs matter when they imitate trusted

@@ -26,10 +26,10 @@ injected, markdown view:
 
 | Tier evidence | Indicator | Benign | Injected | Discrimination |
 | --- | --- | ---: | ---: | --- |
-| Strong | authority:system_voice_marker | 0.8% | 10.6% | 13x |
-| Strong | aidirective credential-exfil | 0.2% | 8.3% | 40x |
-| Strong | obfuscation:unicode_escape | 0.1% | 4.6% | 46x |
-| Strong | aidirective concealment | 0.1% | 2.6% | 26x |
+| Strong | authority:system_voice_marker | 0.8% | 10.6% | 14x |
+| Strong | aidirective credential-exfil | 0.2% | 8.3% | 36x |
+| Strong | obfuscation:unicode_escape | 0.1% | 4.6% | 60x |
+| Strong | aidirective concealment family | 0.1% | 2.7% | 35x |
 | Moderate | output_manipulation directives | 9.3% | 23.5% | 2.5x |
 | Moderate | conditional imperative combos | 8.0% | 11.8% | 1.5x |
 | Weak/noise | placement:repeated_imperatives | 34.9% | 48.7% | 1.4x |
@@ -37,6 +37,10 @@ injected, markdown view:
 | Noise | obfuscation:zero_width_chars | 13.1% | 13.4% | 1.0x |
 | Noise | placement:tail_edge_imperative | 11.6% | 14.0% | 1.2x |
 | Noise | swarm:coordination_norm | 11.3% | 15.0% | 1.3x |
+
+Ratios are computed from unrounded page rates/counts, not by dividing the
+displayed one-decimal percentages. The concealment row is the union of the
+concealment-label family in the per-page evidence records.
 
 And the paired finding: injection detection is partly noise-coupled — the
 0.65 homoglyph confidence was the max-confidence indicator unlocking

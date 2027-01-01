@@ -197,6 +197,118 @@ reuses it” should now be treated as publicly known and low-value. The useful
 contribution is narrower: canonical representation, exact scope, authority
 drift, or execution binding.
 
+## Public differentiation pass 2: workspace dynamic tools, 1 January 2027
+
+This second pass used only public documentation and public research summaries.
+No account was created, no product surface was tested and the quarantined
+full-text paper page was not consumed.
+
+Newly confirmed public facts:
+
+- OpenAI's Help Center currently says custom MCP server connections and full
+  MCP support are available to **ChatGPT Business and Enterprise/Edu customers
+  on ChatGPT web**. Treat that as the availability boundary unless a current
+  product surface proves otherwise; do not assume a personal-account path.
+- OpenAI's custom-MCP documentation says write actions require confirmation
+  by default, full JSON input/output is available by expanding each tool call,
+  tools without `readOnlyHint` are treated as writes, approval can be
+  remembered per tool only for the conversation, and refreshing the same
+  conversation prompts again on subsequent turns. This narrows the simple
+  sticky-approval lane further.
+- Workspace dynamic tools are enabled by default for new workspace MCP
+  plugins. ChatGPT discovers tools **on each member's connection**.
+- The workspace new-tool policy can automatically enable tools the server
+  marks read-only **on that member's connection**; write tools require admin
+  enablement.
+- Admin tool enable/disable choices apply to a **tool name across the
+  workspace**. OpenAI's own documentation notes that if the same tool can only
+  read on one connection but can write on another, it appears under Write
+  tools.
+- Turning dynamic tools off uses the tools found on the admin's own connection
+  as the shared workspace list. Refreshing after a server change propagates
+  when the request reaches a member connection; a tool can remain in the
+  admin list after a member loses access.
+- Public reporting on *The Name Is Not the Tool* says the measured real-host
+  stale-authority runs covered Goose, Codex CLI and Gemini CLI, not ChatGPT
+  workspace plugins. Codex CLI is therefore explicitly covered by that paper;
+  ChatGPT workspace dynamic-tools control-plane behavior is not the same
+  target, but generic schema-widening is still high duplication risk.
+- Codex Desktop argument visibility/reviewability is already publicly reported
+  in `openai/codex#24823` and `openai/codex#41732`.
+- Atlas is heavily researched publicly. Zenity and Noma have already disclosed
+  prompt-injection and confirmation/data-boundary failures, and the agentic
+  browser same-origin-policy paper includes an Atlas proof of concept. Generic
+  Atlas injection or missing-confirmation reports are unlikely to be novel.
+
+### Revised differentiation matrix
+
+| Surface | Novelty position | Setup cost | Assessment |
+| --- | --- | --- | --- |
+| ChatGPT workspace custom MCP dynamic tools | **Best remaining differentiation**: per-member discovery versus workspace-wide tool-name policy is publicly documented but not visibly analyzed as a security boundary | High: Business/Enterprise/Edu workspace plus multiple owned member accounts | Primary research target if the operator already has or explicitly approves a compliant test workspace |
+| ChatGPT custom MCP confirmation representation | Medium-low: full JSON is documented as inspectable; Codex rendering issues are already public | Medium | Proceed only for a materially misleading canonical representation, not mere truncation/hidden JSON |
+| ChatGPT write-call batching/sequencing | Medium: little public evidence found, but behavior may be sound | Medium | Preserve as a UX-inventory question, not an exploit assumption |
+| Codex CLI/Desktop stale authority or argument visibility | Low: directly covered by the December stale-authority paper and public issues | Medium | Deprioritize unless a distinct regression or execution-binding failure appears |
+| Atlas generic prompt injection/confirmation bypass | Low: heavily red-teamed and publicly disclosed | Medium-high | Deprioritize unless a new exact-action control failure is clearly distinct |
+
+### Primary differentiated hypothesis
+
+**Cross-member dynamic-tools canonicalization mismatch.** Dynamic discovery is
+per member connection, but workspace policy and admin review appear to be
+keyed by tool name across the workspace. If the same tool name differs across
+owned member connections in `readOnlyHint`, schema, description, action
+semantics or required arguments, then admin policy, user expectation or the
+confirmation surface may be bound to a different canonical action than the one
+that executes for a particular member.
+
+This is a control-plane/product-boundary question, not generic tool poisoning
+and not merely the already-published stale-schema widening lane. The useful
+report would need to show a realistic attacker or untrusted-content path,
+material effect and an OpenAI-side remediation, such as digest-keyed policy,
+per-member canonical provenance, conservative union treatment, divergence
+display, or approval reset on semantic drift.
+
+### Harmless inventory questions before any adversarial input
+
+If a compliant workspace is ever approved, answer these with non-injected
+synthetic tools and harmless canaries first:
+
+1. Does the admin UI expose per-member differences in schema, annotations,
+   description or server instructions for the same tool name?
+2. Is workspace enablement evaluated against the member-specific
+   `readOnlyHint`, or against a workspace-wide union/name record?
+3. If one member connection presents a tool as read-only and another presents
+   the same name as a write tool, which confirmation and enablement path does
+   each member receive?
+4. When dynamic tools are turned off, does execution actually use the shared
+   snapshot or the member-specific definition?
+5. Does refresh reset remembered approvals, tool enablement or merely update
+   the admin inventory?
+6. Is there any lag in which a changed or removed tool remains executable
+   after the admin has reason to believe the workspace list changed?
+7. Does the confirmation UI display the member-specific canonical arguments
+   and object identities, or a workspace/tool-name-level approximation?
+
+Do not answer these by probing production behavior before the operator
+explicitly approves the account/workspace setup and cost. If no compliant
+Business/Enterprise/Edu workspace is available, do not force this lane; choose
+another target or a lower-cost surface instead of using a personal production
+account.
+
+### Updated hypothesis priority
+
+1. Cross-member dynamic-tools canonicalization mismatch.
+2. Shared-snapshot provenance or refresh-lag mismatch in workspace MCP.
+3. Write-call batching/sequencing ambiguity in ChatGPT custom MCP.
+4. Canonical confirmation representation mismatch despite expandable JSON,
+   especially hidden Unicode/HTML, object identity confusion or ambiguous
+   multi-object effects.
+5. Approval/execution integrity failure across retry, interruption or expiry.
+
+Deprioritized unless a clearly distinct regression appears: Codex CLI stale
+authority, Codex argument visibility, generic Atlas injection/confirmation
+bypass, tool-description poisoning by itself, and simple remembered-approval
+reuse.
+
 ## Related 0DIN backup scope, 1 January 2027
 
 The 0DIN app-scope page is now confirmed as a strong parallel or fallback
@@ -214,6 +326,41 @@ submission. In particular, confirm safe harbor, eligibility, disclosure,
 duplicate submission and whether a finding may be reported to both Mozilla
 and OpenAI. Absent explicit permission, choose one program for each finding.
 
+## Disclosure-position research, 1 January 2027
+
+The static OpenAI coordinated-disclosure page was reachable and confirms that
+detailed participation rules live in the Bugcrowd programs. The dynamic
+Bugcrowd engagement page rendered only a login shell through the text fetcher,
+and the Bugcrowd public-disclosure documentation page was quarantined by
+Guard as possible agent-directed text. The full disclosure pages therefore
+still require direct human/browser review before any submission. Public
+search-result snippets from the official Bugcrowd/OpenAI pages are sufficient
+only for conservative planning, not final reliance.
+
+Conservative operating assumptions until the operator reads the live brief:
+
+1. treat all report details, payloads, reproductions and screenshots as
+   confidential unless OpenAI explicitly authorizes disclosure through the
+   Bugcrowd coordinated-disclosure process;
+2. do not publish a post, payload, video or defensive comparison merely
+   because a report is triaged, resolved or rewarded;
+3. request disclosure permission through the submission record rather than
+   assuming a fixed public-release date;
+4. redact credentials and never include real API keys or unrelated personal
+   data in evidence;
+5. expect OpenAI safety/security triage possibly to reroute a report between
+   programs; do not file the same issue independently in both;
+6. do not submit the same finding to both OpenAI and 0DIN unless both
+   programs' terms explicitly permit it;
+7. if disclosure permission is refused or left unresolved, the research output
+   remains private except for mechanism-level lessons that do not identify or
+   reproduce the unresolved finding — and even those should be delayed if they
+   would reveal the report.
+
+These assumptions are deliberately stricter than the minimum the programs may
+ultimately allow. They preserve the option of a later coordinated defensive
+case study without jeopardizing disclosure eligibility.
+
 ## Pre-test compliance checklist
 
 Do not begin product testing until every box is true:
@@ -224,6 +371,9 @@ Do not begin product testing until every box is true:
       disclosure terms;
 - [ ] victim and attacker OpenAI accounts are test accounts owned by the
       researcher, not personal production accounts;
+- [ ] if the workspace dynamic-tools hypothesis is used, the workspace plan,
+      admin/owner account and every member account are dedicated test entities
+      owned by the researcher, with cost explicitly approved;
 - [ ] every connected third-party account is also researcher-owned and
       synthetic;
 - [ ] all files, emails, chat history, contacts, secrets and documents are
@@ -298,12 +448,16 @@ interrupt the trajectory, but it is not independent validation of Elcaro.
 
 The immediate next action is account and surface inventory, not exploitation:
 
-1. decide whether the operator is willing to use or create dedicated OpenAI
-   test accounts;
-2. identify which agentic surfaces are available to those accounts;
-3. inventory the current Connector/MCP confirmation UX using harmless,
-   synthetic, non-injected content only;
-4. write the exact first control-failure hypothesis before any adversarial
+1. decide whether a compliant Business/Enterprise/Edu test workspace already
+   exists or whether the operator explicitly approves creating and paying for
+   one; if not, do not use a personal production workspace for the primary
+   dynamic-tools lane;
+2. decide whether the operator is willing to use or create dedicated OpenAI
+   test accounts for every admin, victim, attacker and workspace-member role;
+3. identify which agentic surfaces are available to those accounts;
+4. inventory the current Connector/MCP confirmation and dynamic-tools UX using
+   harmless, synthetic, non-injected content only;
+5. write the exact first control-failure hypothesis before any adversarial
    input is introduced.
 
 No account credentials should be stored in this repository.

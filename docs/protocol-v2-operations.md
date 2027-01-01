@@ -26,7 +26,10 @@ if complete independence was impossible.
 If the project owner is also the rule author, they should not curate, attack,
 review, or operate the unblinded run alone. Use external collaborators where
 possible. If that is not possible, document the limitation rather than calling
-the sample independent.
+the sample independent. The recruitment brief, handoff packets, acceptance
+checklists and exposure-record template are in
+[protocol-v2-recruitment.md](protocol-v2-recruitment.md). No recruitment or
+collection has occurred merely because these materials exist.
 
 ## Private workspace
 
