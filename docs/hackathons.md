@@ -94,6 +94,18 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   was rewritten per the audit (`bdc4c0b`). Share links are redacted by
   default: verdict, evidence labels and the miner's signature travel, the
   scanned content does not (`7512511`).
+- **Distribution surface (2027-01-01, second half of the sprint):** shared
+  verdicts are now per-scan artifacts. Redacted shares produce `/v/<encoded>`
+  permalinks that render an OG card in every link preview — band-colored
+  score, outcome line including HELD · MEDIATED TO A SAFE SUMMARY, technique
+  chips, scan date, miner-signature note (`77a571a`). The privacy
+  architecture holds: redacted payloads never carried content, so server
+  visibility of the path costs nothing; content-included shares stay
+  fragment-only. Flagship documentation mediation is pinned offline and
+  live (`05c9668`): real vendored READMEs of openai-python, MCP python-sdk
+  and anthropic-cookbook, with `scripts/verify_flagship_mediation.py` green
+  against production — the openai-python README mediating at 0.80 rules
+  score to a bounded summary at 0.05 confidence.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
   check in the Step Code TUI (the TUI renders nothing in a headless pty —

@@ -167,9 +167,15 @@ flagship case), bare-URL input is intercepted (`d885bc4`), the remit-to
 specimen quarantines at 0.95 and is pinned as permanent regressions along
 with a vendor-voice BEC variant (`14adf8d`), mediation is a first-class
 verdict surface (`bdc4c0b`), and share links are redacted by default
-(`7512511`). The openai-python-README flagship regression pin and item 2's
-OG-card surface remain open; the permalink half of item 2 landed with the
-redacted-share commit.
+(`7512511`). Later the same day, both remaining pieces landed: the flagship
+regression pins (`05c9668` — real vendored READMEs, characterization pins,
+strict-xfail calibration target, and `scripts/verify_flagship_mediation.py`
+pinning live end-to-end mediation, green against production) and item 2's
+OG-card surface (`77a571a` — redacted verdicts now share as `/v/<encoded>`
+permalinks rendering per-scan OG cards in link previews, content-included
+shares stay fragment-only). Item 1 and item 2 are complete; the build
+order's remaining items are scan-any-URL, the GitHub Action, the published
+eval set, and the mediation-first redesign.
 
 1. **Credibility first (P0):** fix the mediation release gate — iterative rescan
    feedback (flagged spans returned to the triage model, ≤2 retries), declarative-only
