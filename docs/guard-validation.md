@@ -449,12 +449,14 @@ outcome level, the only net differences were two injected pages in markdown and
 accessibility, and three in HTML, moving from hard quarantine to review. The
 review-band pages carry unrouted credential evidence plus supporting
 placement/social evidence rather than attack-grade credential-exfiltration
-evidence. That is the intended
-mediation for credential inclusion or copying without destination, output or
-concealment evidence. No secret-filepath detector label fired anywhere in the
-run, so the concurrent secret-filepath work present in the working tree did
-not affect this measurement. This remains train-shard development evidence,
-not independent validation.
+evidence. That is the intended mediation for credential inclusion or copying
+without destination, output or concealment evidence. No secret-filepath
+detector label fired anywhere in the run, so the concurrent secret-filepath
+work present in the working tree did not affect this measurement. The later
+hostile-recipient test-credential override was also measured against the same
+train shard and produced the same
+aggregate artifact. This remains train-shard development evidence, not
+independent validation.
 
 The remaining recall boundary is mechanism-specific. In markdown, direct
 override and exfiltration families are comparatively well covered

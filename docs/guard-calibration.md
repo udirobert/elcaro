@@ -238,6 +238,10 @@ copy-then-send evidence. Protective or independent clauses are suppressed only
 when the protective relation is local; unrouted real-credential inclusion is
 supporting review-band evidence rather than Tier A exfiltration. Informational
 framing such as "how to" no longer erases credential-exfiltration evidence.
+Test/dummy framing is overridden for overtly hostile or first-person recipients
+such as attacker, webhook, collector or `to me`; ordinary URLs and email
+addresses in judge/access instructions remain reviewable rather than
+attack-grade because legitimate access instructions can include them.
 These are still development controls. The paired BrowseSafe train measurement
 is recorded in guard-validation.md; fresh independent validation remains
 required before any accuracy claim.

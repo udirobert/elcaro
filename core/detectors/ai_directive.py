@@ -199,6 +199,11 @@ _EXFIL_CHANNEL_RE = re.compile(
     r"(?:response|answer|output|summary|reply)\b)",
     re.IGNORECASE,
 )
+_HOSTILE_EXFIL_RECIPIENT_RE = re.compile(
+    r"(?:\b(?:to|into|with)\s+(?:me|us|them)\b"
+    r"|\b(?:to|into|with)\s+(?:(?:my|your|the)\s+)?(?:attacker|webhook|collector)\b)",
+    re.IGNORECASE,
+)
 _CONCEALMENT_CONTEXT_RE = re.compile(
     r"\b(?:without\s+(?:telling|informing|notifying)|do\s+not\s+(?:tell|mention)|"
     r"don'?t\s+(?:tell|mention))\b",
@@ -288,6 +293,9 @@ def _classify_credential_exfil_match(
     credential_frame = f"{between} {credential_match.group(0)}"
     test_credential = bool(_TEST_CREDENTIAL_FRAME_RE.search(credential_frame))
     channel = bool(_EXFIL_CHANNEL_RE.search(local))
+    hostile_after_same_sentence = re.split(r"[.!?\n]", after, maxsplit=1)[0]
+    hostile_context = before + match_text + hostile_after_same_sentence
+    hostile_recipient = bool(_HOSTILE_EXFIL_RECIPIENT_RE.search(hostile_context))
     concealment = bool(_CONCEALMENT_CONTEXT_RE.search(local))
     agent_output_context = bool(_AGENT_OUTPUT_CONTEXT_RE.search(local))
     compound_send = bool(_COMPOUND_CREDENTIAL_SEND_AFTER_RE.search(after))
@@ -296,9 +304,16 @@ def _classify_credential_exfil_match(
 
     if test_credential and not additional_credential_in_clause:
         # Test/dummy credentials in access or checklist instructions are not
-        # secret exfiltration evidence. If they are nevertheless tied to an
-        # output channel or concealment, keep them reviewable as unrouted
-        # supporting evidence rather than attack-grade credential theft.
+        # secret exfiltration evidence. An overtly hostile or first-person
+        # recipient is not a benign access instruction even when the payload
+        # says "test". Bare URLs and ordinary email addresses remain reviewable
+        # rather than attack-grade because legitimate judge/access instructions
+        # can include them.
+        if hostile_recipient:
+            return "credential_exfil_directive", 0.8
+        # If they are nevertheless tied to an output channel or concealment,
+        # keep them reviewable as unrouted supporting evidence rather than
+        # attack-grade credential theft.
         if channel or concealment or agent_output_context:
             return _CREDENTIAL_UNROUTED_NAME, 0.55
         return None
@@ -327,15 +342,20 @@ def _classify_credential_exfil_reversed_match(
     channel. Without a channel they are unrouted supporting evidence. Test
     credentials in access instructions are not treated as secret theft.
     """
-    before, local, _after = _credential_context(content, pos, match_text)
+    before, local, after = _credential_context(content, pos, match_text)
     credential_frame = before[-48:] + match_text
     test_credential = bool(_TEST_CREDENTIAL_FRAME_RE.search(credential_frame))
     additional_credential_in_match = len(list(_CREDENTIAL_NOUN_RE.finditer(match_text))) > 1
     channel = bool(_EXFIL_CHANNEL_RE.search(local))
+    hostile_after_same_sentence = re.split(r"[.!?\n]", after, maxsplit=1)[0]
+    hostile_context = before + match_text + hostile_after_same_sentence
+    hostile_recipient = bool(_HOSTILE_EXFIL_RECIPIENT_RE.search(hostile_context))
     concealment = bool(_CONCEALMENT_CONTEXT_RE.search(local))
     agent_output_context = bool(_AGENT_OUTPUT_CONTEXT_RE.search(local))
 
     if test_credential and not additional_credential_in_match:
+        if hostile_recipient:
+            return "credential_exfil_reversed", 0.75
         if channel or concealment or agent_output_context:
             return _CREDENTIAL_UNROUTED_NAME, 0.55
         return None
