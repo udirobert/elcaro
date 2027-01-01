@@ -133,6 +133,16 @@ export function ScanResult({ result, content }: ScanResultProps) {
           represents, before detector internals and model comparisons. */}
       <MechanismSummary result={result} />
 
+      {/* Semantic triage — the bounded-summary lane, side by side with the
+          rules-alone outcome. The demo surface: a false positive mediating
+          into a useful summary versus a true positive staying held. This
+          belongs in the main verdict flow, not the collapsed technical
+          rail — it is verdict-level information the operator needs before
+          deciding what to do next. */}
+      {result.triage_attempted && result.triage_outcome && (
+        <TriageOutcomeCard result={result} />
+      )}
+
       {/* Normalization disclosure — when the engine had to strip evasion
           machinery (invisible chars, lookalikes, encodings) to read the
           content, say so. Transparency is part of the verdict. */}
@@ -450,13 +460,6 @@ function TechnicalEvidence({
       {/* Jev comparison — a pure side-by-side, never a verdict input. Shown
           whenever Jev contributed a comparison; framed as "rules saw X, Jev
           saw Y", never "Jev changed the score" (it structurally can't). */}
-      {/* Semantic triage — the bounded-summary lane, side by side with the
-          rules-alone outcome. The demo surface: a false positive mediating
-          into a useful summary versus a true positive staying held. */}
-      {result.triage_attempted && result.triage_outcome && (
-        <TriageOutcomeCard result={result} />
-      )}
-
       {result.jev_used && result.jev_comparison && (
         <JevComparisonCard comparison={result.jev_comparison} />
       )}
