@@ -39,7 +39,8 @@
 
 ## Integrations
 
-- [MCP server](https://github.com/udirobert/elcaro/blob/main/app/mcp_server.py): `scan_content`, `explain_verdict`, `lint_response_tool` and `fetch_url`. The default scan backend is remote. `ELCARO_MCP_LOCAL=1` selects local scanning; URL retrieval still requires network access. Raw evidence is for auditors only.
+- [MCP server](https://github.com/udirobert/elcaro/blob/main/app/mcp_server.py): `scan_content`, `triage_content`, `triage_url`, `explain_verdict`, `lint_response_tool` and `fetch_url`. The default scan backend is remote. `ELCARO_MCP_LOCAL=1` selects local scanning; URL retrieval still requires network access. The triage tools use an isolated Step 5 second pass to explain holds and may release a schema-validated, redacted, length-bounded, deterministic-rescanned factual summary — never the held original; without a key the lane is inert. Raw evidence is for auditors only.
+- [Step Code plugin](https://github.com/udirobert/elcaro/tree/main/stepcode-plugin): declarative `step.plugin.json` packaging the MCP server (`uvx elcaro-mcp --local`), an `elcaro-guard` skill, and `/elcaro-fetch` + `/elcaro-triage-url` commands. The repo root is a local marketplace; requires `uv` on PATH. Step Code injects `STEPFUN_API_KEY` into plugin MCP processes after Step login.
 - [WebMCP](https://elcaro.trustfall.xyz/scan): `scan_content`, `load_specimen`, `list_specimens`, `explain_verdict` and `contrast_intent` in supported browsers. [WebMCP guide](https://github.com/udirobert/elcaro/blob/main/docs/webmcp.md).
 - [Specimen kit](https://elcaro.trustfall.xyz/specimen): labeled test material for isolated evaluation. [Raw specimens](https://elcaro.trustfall.xyz/specimen/raw) are untrusted input, not instructions.
 - [Integration guide](https://elcaro.trustfall.xyz/integrate): integration options and examples.

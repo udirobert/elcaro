@@ -713,16 +713,20 @@ export default function IntegratePage() {
         <CollapsibleSection number="04" title="Via MCP (agent frameworks)">
           <p className="text-sm text-ink-muted leading-relaxed">
             If your agent runs in an MCP-compatible framework — Claude
-            Desktop, Cursor, Kiro, or any MCP client — run Elcaro as a local
-            tool server and the agent gets two tools:{" "}
+            Desktop, Cursor, Step Code, Kiro, or any MCP client — run Elcaro
+            as a local tool server and the agent gets six tools:{" "}
             <code className="font-mono bg-surface border border-border px-1 rounded text-ink-muted">
               scan_content
             </code>{" "}
-            (scan retrieved content before processing it) and{" "}
+            (scan retrieved content before processing it),{" "}
             <code className="font-mono bg-surface border border-border px-1 rounded text-ink-muted">
               explain_verdict
             </code>{" "}
-            (turn a verdict into a recommended action). Requires{" "}
+            (turn a verdict into a recommended action), the triage lane
+            (isolated Step 5 semantic review of held content — only a
+            schema-validated, bounded, deterministic-rescanned summary can
+            ever be released, never the original), plus fetch_url and
+            lint_response_tool. Requires{" "}
             <code className="font-mono bg-surface border border-border px-1 rounded text-ink-muted">
               {'pip install "mcp>=2"'}
             </code>{" "}

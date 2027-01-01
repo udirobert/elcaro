@@ -66,9 +66,13 @@ When using or tuning the Guard:
 - Prefer calibrated mediation that keeps legitimate research usable: label
   risk clearly and separate content from instructions rather than treating
   all imperative prose as hostile.
-- Until the implementation and tests change, preserve the current hold
-  contract: report holds, do not bypass them, and do not consume held raw
-  content.
+- Preserve the hold contract: report holds, do not bypass them, and do not
+  consume held raw content. The sanctioned false-positive mediation path is
+  the Step 5 semantic-triage lane (`triage_content` / `triage_url` in
+  `app/mcp_server.py`, `core/semantic_triage.py`): it never releases the
+  held original — only a schema-validated, redacted, length-bounded,
+  deterministic-rescanned summary as inert `safe_content`. Without a
+  `STEPFUN_API_KEY` the lane is inert and holds stand unchanged.
 - Evaluate detector changes against both injection controls and benign
   documentation/how-to pages; passing only one side is not a successful
   calibration.

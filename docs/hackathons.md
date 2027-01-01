@@ -2,6 +2,31 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
+## StepUp AI Hackathon (StepFun) — applied 1 January 2027
+
+- **Event:** StepUp AI Hackathon · online · 29 December 2026 – 8 January 2027 ·
+  Step Code Plugins track, solo entry (`quincybob` on the StepFun Discord)
+- **Status (2027-01-01):** application submitted before the 1 January 15:00 UTC
+  deadline; acceptance decision and $50 participant Step 5 API credits arrive
+  by email. Results expected around 6 January.
+- **Entry concept:** an installable Step Code plugin packaging Elcaro's
+  prompt-injection scanning, with Step 5 as an isolated semantic-triage second
+  pass — Step 5 explains holds and produces bounded safe summaries while
+  deterministic rules remain the final security boundary.
+- **Built ahead of acceptance (reusable regardless):** `stepcode-plugin/`
+  (declarative `step.plugin.json`, `elcaro-guard` skill, `/elcaro-fetch` and
+  `/elcaro-triage-url` commands), the `elcaro-mcp` console script with six MCP
+  tools including `triage_url`, `core/semantic_triage.py` behind strict JSON
+  Schema output, and `.step-plugin/marketplace.json` making the repo root a
+  local marketplace. Committed in `c8b3daa` and verified end-to-end in a
+  Daytona sandbox: 1113 tests passing, ruff clean, and an MCP stdio smoke test
+  spawning the server exactly as the plugin manifest declares it.
+- **Pending:** live Step 5 triage verification (needs the API key/credits),
+  interactive `/plugin` install check in the Step Code TUI, and the
+  before/after demo artifact — the headline demo is semantic triage of the
+  official StepFun documentation pages that the deterministic scanner holds
+  as false positives.
+
 ## Frontier Security Hackathon 2027 — registered
 
 - **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows) ·

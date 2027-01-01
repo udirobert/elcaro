@@ -327,15 +327,20 @@ The core scanner and integration surfaces are live; experimental or fleet capabi
   (and why) we treat agents as first-class users.
 - **[llms.txt](https://elcaro.trustfall.xyz/llms.txt)** — the machine-readable
   layer: API contract, MCP server, specimen kit, signed-verdict verification.
-- **[MCP server](app/mcp_server.py)** — `scan_content`, `explain_verdict`,
-  `lint_response_tool`, and `fetch_url` over stdio: `python -m app.mcp_server`
-  (set `ELCARO_MCP_LOCAL=1` for fully local, network-free scanning).
+- **[MCP server](app/mcp_server.py)** — `scan_content`, `triage_content`,
+  `triage_url`, `explain_verdict`, `lint_response_tool`, and `fetch_url`
+  over stdio: `elcaro-mcp` or `python -m app.mcp_server` (set
+  `ELCARO_MCP_LOCAL=1` for fully local, network-free scanning).
   `scan_content` returns a metadata-only verdict (scores, technique names,
   coverage, `safe_content`) — indicator evidence and autopsy details quote
   the payload, so they stay on auditor surfaces instead of re-entering the
   calling agent's context. `fetch_url` is the retrieval boundary: it fetches
   a page, extracts readable text, and scans it before any of it reaches the
   agent — raw markup never leaves the tool, failures close with no content.
+  The `triage_*` tools are the false-positive mediation lane: an isolated
+  Step 5 second pass explains holds and may release a schema-validated,
+  redacted, length-bounded, deterministic-rescanned factual summary — never
+  the held original. See [docs/guard.md](docs/guard.md#mcp).
 - **[SERV Reasoning](https://docs.openserv.ai/serv-reasoning)** — optional
   LLM second-pass for borderline cases. Set `SERV_ENABLED=1` +
   `SERV_API_KEY` on your miner; the `/scan` checkbox activates it. The UI

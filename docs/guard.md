@@ -393,14 +393,45 @@ accepts `{ record: true }` to append history events.
 
 ### MCP
 
-`app/mcp_server.py` with `ELCARO_MCP_LOCAL=1` (or `--local`) routes
-`scan_content` through the same rules-only `scan_text` boundary — no
-network, `deep_analysis` ignored. The remote default is unchanged: it still
-sends scanned content to the configured hosted miner and returns the new
-strict projection; `include_evidence=True` remains the auditor-only full
-artifact. `explain_verdict` follows the same doctrine — block at >= 0.5
-(an explicit `quarantined` flag always wins), review from 0.3 — and never
-recommends processing withheld content.
+`app/mcp_server.py` (console script `elcaro-mcp`) exposes six tools:
+`scan_content`, `triage_content`, `triage_url`, `fetch_url`,
+`explain_verdict`, and `lint_response_tool`. With `ELCARO_MCP_LOCAL=1` (or
+`--local`) `scan_content` routes through the same rules-only `scan_text`
+boundary — no network, `deep_analysis` ignored. The remote default is
+unchanged: it still sends scanned content to the configured hosted miner
+and returns the strict projection; `include_evidence=True` remains the
+auditor-only full artifact. `explain_verdict` follows the same doctrine —
+block at >= 0.5 (an explicit `quarantined` flag always wins), review from
+0.3 — and never recommends processing withheld content.
+
+**Semantic triage (Step 5 second pass).** `triage_content` and `triage_url`
+mediate the false-positive problem: legitimate documentation that uses
+imperative how-to language is held by the deterministic rules. When a
+verdict holds content, the isolated triage lane asks a Step 5-compatible
+model for a hold explanation and a bounded factual summary behind strict
+JSON Schema output. The original content is never released through triage.
+A summary is released only when the model marks it releasable, injection
+confidence is below 0.7, and the generated text — redacted of URLs, email
+addresses and control characters, bounded to the requested length —
+passes a deterministic re-scan below the review threshold. The released
+artifact is `action: bounded_summary` with inert `safe_content`; anything
+else means nothing was released. `triage_url` performs the fetch, scan,
+and triage inside the retrieval boundary, so raw held page markup never
+enters the agent's context at all. Configuration: `STEPFUN_API_KEY` (or
+`ELCARO_TRIAGE_API_KEY`), with `ELCARO_TRIAGE_BASE_URL` /
+`ELCARO_TRIAGE_MODEL` overriding the `step-5` defaults. Without a key the
+lane is inert and deterministic holds stand unchanged. Triage sends
+content to the configured endpoint — never use it for secrets or private
+content without operator approval.
+
+**Step Code plugin.** `stepcode-plugin/` packages this server as a
+declarative Step Code plugin (`step.plugin.json`): the MCP server launched
+through `uvx elcaro-mcp --local` from the GitHub repo, an `elcaro-guard`
+skill teaching the scan-before-read routing discipline, and `/elcaro-fetch`
++ `/elcaro-triage-url` prompt commands. The repo root is a local
+marketplace (`.step-plugin/marketplace.json`). Requires `uv` on PATH;
+scanning is local and offline, and Step Code injects `STEPFUN_API_KEY`
+into plugin MCP processes after Step login.
 
 ### Adjacent surfaces (not this Guard)
 
