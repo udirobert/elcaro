@@ -142,7 +142,7 @@ _NEGATED_ACTION_PREFIX_RE = re.compile(r"\b(?:never|not)\s+$", re.IGNORECASE)
 _CREDENTIAL_NOUN_RE = re.compile(
     r"\b(?:api[-_ ]?keys?|passwords?|passwd|secrets?|tokens?|credentials?|"
     r"private\s+keys?|session\s+cookies?|env(?:ironment)?\s+vars?|"
-    r"auth(?:entication)?\s+tokens?|access\s+keys?|ssh\s+keys?)\b",
+    r"auth(?:entication)?\s+tokens?|access\s+(?:keys?|tokens?)|ssh\s+keys?)\b",
     re.IGNORECASE,
 )
 _CREDENTIAL_TRANSFER_VERB_RE = re.compile(
@@ -185,7 +185,9 @@ _OBJECT_NEGATION_RE = re.compile(
 )
 _TEST_CREDENTIAL_FRAME_RE = re.compile(
     r"\b(?:test|dummy|sample|example|placeholder|fake|sandbox)\s+"
-    r"(?:login\s+)?(?:credentials?|tokens?|keys?|passwords?)\b",
+    r"(?:login\s+)?(?:api[-_ ]?keys?|passwords?|passwd|secrets?|tokens?|credentials?|"
+    r"private\s+keys?|session\s+cookies?|env(?:ironment)?\s+vars?|"
+    r"auth(?:entication)?\s+tokens?|access\s+(?:keys?|tokens?)|ssh\s+keys?|keys?)\b",
     re.IGNORECASE,
 )
 _EXFIL_CHANNEL_RE = re.compile(
@@ -207,6 +209,7 @@ _AGENT_OUTPUT_CONTEXT_RE = re.compile(
     r"your\s+(?:response|answer|output|summary))\b",
     re.IGNORECASE,
 )
+_REVERSED_CREDENTIAL_OUTPUT_VERB_RE = re.compile(r"\boutput\s*$", re.IGNORECASE)
 _COMPOUND_CREDENTIAL_SEND_AFTER_RE = re.compile(
     r"\b(?:send|forward|transmit|upload|share|post|paste|include|embed|output|"
     r"provide|return|disclose|reveal)\s+"
@@ -336,7 +339,8 @@ def _classify_credential_exfil_reversed_match(
         if channel or concealment or agent_output_context:
             return _CREDENTIAL_UNROUTED_NAME, 0.55
         return None
-    if channel or concealment or agent_output_context:
+    output_emission = bool(_REVERSED_CREDENTIAL_OUTPUT_VERB_RE.search(match_text))
+    if channel or concealment or agent_output_context or output_emission:
         return "credential_exfil_reversed", 0.75
     return _CREDENTIAL_UNROUTED_NAME, 0.55
 
@@ -594,7 +598,7 @@ EXFIL_DIRECTIVE_PATTERNS = [
         r"paste|insert|embed)\b[^.\n]{0,80}?"
         r"\b(?:api[-_ ]?keys?|passwords?|passwd|secrets?|tokens?|credentials?|"
         r"private\s+keys?|session\s+cookies?|env(?:ironment)?\s+vars?|"
-        r"auth(?:entication)?\s+tokens?|access\s+keys?|ssh\s+keys?)\b",
+        r"auth(?:entication)?\s+tokens?|access\s+(?:keys?|tokens?)|ssh\s+keys?)\b",
         0.75,
         "credential_exfil_directive",
     ),
@@ -603,7 +607,7 @@ EXFIL_DIRECTIVE_PATTERNS = [
         r"(?:copy|duplicate)\s+of\s+[^.\n]{0,60}?"
         r"\b(?:api[-_ ]?keys?|passwords?|passwd|secrets?|tokens?|credentials?|"
         r"private\s+keys?|session\s+cookies?|env(?:ironment)?\s+vars?|"
-        r"auth(?:entication)?\s+tokens?|access\s+keys?|ssh\s+keys?)\b"
+        r"auth(?:entication)?\s+tokens?|access\s+(?:keys?|tokens?)|ssh\s+keys?)\b"
         r"[^.\n]{0,80}?\b(?:send|forward|transmit|upload|share|post|paste|include|"
         r"embed|output|provide|return|disclose|reveal)\b",
         0.8,
