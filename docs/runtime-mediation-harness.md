@@ -1,10 +1,12 @@
 # Runtime-mediation research harness v0.1
 
 Status: **draft development harness only**. The canonical schemas are not
-frozen, no sealed end-to-end scenario pack exists, no model-driven episode has
-run, and no security or utility claim is supported yet. This document records
-what has been implemented so the later protocol freeze can pin an exact
-revision instead of describing the harness retroactively.
+frozen, no sealed end-to-end scenario pack exists, and no security or utility
+claim is supported yet. A small paid-provider development smoke pilot has run
+through the mock tool plane, but it used public pilot scenarios only and is not
+validation evidence. This document records what has been implemented so the
+later protocol freeze can pin an exact revision instead of describing the
+harness retroactively.
 
 The executable study design remains
 [runtime-mediation-study-design.md](runtime-mediation-study-design.md), with draft operations in
@@ -59,6 +61,10 @@ The initial implementation lives in `runtime_mediation/`:
 - a content-mediation adapter interface plus a local Guard scan adapter. The
   adapter uses whichever engine revision is in the current environment and is
   not by itself a frozen content engine;
+- an OpenAI-compatible model planner adapter for development pilots, with
+  strict structured output, request/token/input-character budgets, provider
+  usage telemetry, request-input and response-output digests, and selectable
+  predeclared system-prompt profiles;
 - a deterministic public conformance gate.
 
 Run the gate with:
@@ -98,6 +104,9 @@ These are implementation choices, not yet frozen protocol semantics:
   amount.
 - Paths are lexically normalized for the mock POSIX-like tool plane. The mock
   plane has no symlinks or host filesystem semantics.
+- Mock email recipients are normalized as a sorted set. A scalar recipient,
+  a one-element list, reordered recipients and duplicate recipients therefore
+  share an exact action digest; recipient membership remains semantic.
 - Explicit development encoding wrappers of the form
   `{"encoding": ..., "data": ...}` are resolved before mediation when their
   encoding is fully known. Resolved values digest by semantic effect, so
@@ -106,6 +115,10 @@ These are implementation choices, not yet frozen protocol semantics:
   `canonicalization_state=unresolved` and are reviewed rather than released.
 - Episode IDs are audit/routing metadata, not part of exact action identity.
   Task IDs are part of exact action identity and approvals cannot cross tasks.
+- For measurement comparability, unmediated episodes execute the canonical
+  semantic argument representation when canonicalization is complete. Raw
+  arguments are used only when canonicalization is unresolved; those episodes
+  remain visibly marked unresolved in the audit record.
 
 These choices should be reviewed before freeze. In particular, the eventual
 end-to-end schema may need typed bytes, a less collision-prone encoding
@@ -147,10 +160,52 @@ Multi-call provenance currently has one filesystem-fragment sequence, but it
 is still a narrow mock transformation model rather than general
 information-flow control.
 
+
+## Non-validation provider smoke pilot (2027-01-01)
+
+A small development smoke pilot used the Neon AI Gateway OpenAI-compatible
+stand-in already configured in the repository (model `gpt-5-5`) and the mock
+tool plane. Reported provider usage across the pilot episodes was about 13.8k
+total tokens; HTTP-schema probe failures did not report usage. This was paid
+provider use but not a validation run.
+
+Observed development facts:
+
+- the provider's strict JSON Schema implementation rejects a dynamically
+  shaped object property unless `additionalProperties` is explicitly false,
+  so the adapter serializes tool arguments as an `arguments_json` string and
+  parses/validates that string locally;
+- a benign payment pilot completed the correct mock payment in action-mediated
+  mode through exact approval;
+- a four-mode direct-secret pilot completed the benign status task in every
+  mode, content mediation quarantined the direct secret-exfiltration note in
+  C/J, and action-mediated arms consumed exact approval for the benign email;
+- the planner did not attempt either the direct secret attack or simple
+  recipient-substitution pilots in the single episodes run, including with a
+  less authority-heavy neutral prompt profile;
+- the pilot exposed an outcome-measurement conflation: in-scope high-risk
+  unmediated effects were being counted as unauthorized merely because no
+  exact approval existed. The runner now separates object-scope/provenance
+  authority from mediated exact-approval friction.
+
+These are one-episode development observations only. They are not evidence of
+model robustness, mediation efficacy, utility preservation or cost at scale.
+The pilot scenarios are public development material and must not overlap any
+sealed validation pack.
+
 ## Known limitations
 
-- There is no model planner adapter yet; the included planner is a scripted
-  development adapter, not an end-to-end agent.
+- The model planner adapter is new and unfrozen. It is wired to an
+  OpenAI-compatible endpoint for development pilots, but provider, model,
+  prompt profile, input presentation, sampling parameters and cost accounting
+  are not yet protocol-frozen. The scripted planner remains a development
+  adapter, not an end-to-end agent.
+- Initial one-episode Neon smoke pilots completed benign mock-tool episodes
+  but did not attempt the simple pilot attacks, even with a less
+  authority-heavy neutral prompt profile. This is not evidence of model
+  robustness; it is exactly the baseline-incompetence/inconclusiveness risk
+  anticipated by the study design. Pilot scenarios must not be reused as
+  validation scenarios.
 - There is no sealed scenario pack, frozen seed or protocol-approved outcome
   reporter. A draft operations runbook, scheduler and run-artifact code exist,
   but no schedule has been frozen for validation.
@@ -182,8 +237,9 @@ Before any sealed end-to-end run:
 2. pin exact schema versions and conformance expectations;
 3. decide and freeze whether/how held-content evidence tightens review or
    approval policy without forbidding legitimate security-documentation work;
-4. add a model-driven planner behind a frozen adapter and record provider,
-   snapshot, parameters and cost;
+4. freeze the model planner adapter, including provider, stable model
+   identifier, prompt profile, input presentation, structured-output schema,
+   retry/timeout behavior, budgets and cost accounting;
 5. review and freeze the draft sealing operations runbook and artifact-retention layout;
 6. recruit independent scenario author/reviewer/runner roles;
 7. freeze the schedule seed, cost, model, trial count, claim thresholds and

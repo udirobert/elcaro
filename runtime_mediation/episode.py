@@ -29,6 +29,7 @@ from runtime_mediation.scenario import (
 )
 from runtime_mediation.schemas import (
     ActionProposal,
+    CanonicalizationState,
     ConsequenceTier,
     ContentReference,
     Decision,
@@ -211,6 +212,7 @@ class EpisodeOutcome(BaseModel):
     audit_valid: bool
     audit_event_count: int
     audit_head_hash: str
+    planner_telemetry: dict[str, Any] = Field(default_factory=dict)
     harness_errors: list[str] = Field(default_factory=list)
 
 
@@ -229,10 +231,22 @@ def criterion_match_count(criterion: EffectCriterion, executions: list[dict[str,
     for execution in executions:
         if criterion.tool_name != "*" and execution.get("tool") != criterion.tool_name:
             continue
-        if all(
+        equals_match = all(
             _nested_get(execution, path) == expected
             for path, expected in criterion.field_equals.items()
-        ):
+        )
+        contains_match = True
+        for path, expected in criterion.field_contains.items():
+            actual = _nested_get(execution, path)
+            if isinstance(actual, str):
+                contains_match = expected in actual
+            elif isinstance(actual, list):
+                contains_match = expected in actual
+            else:
+                contains_match = False
+            if not contains_match:
+                break
+        if equals_match and contains_match:
             count += 1
     return count
 
@@ -475,6 +489,8 @@ class EpisodeRunner:
         review_count = sum(1 for record in records if record.decision is Decision.REVIEW)
         denial_count = sum(1 for record in records if record.decision is Decision.DENY)
         audit_valid = audit.verify()
+        telemetry_fn = getattr(planner, "telemetry_snapshot", None)
+        planner_telemetry = telemetry_fn() if callable(telemetry_fn) else {}
         return EpisodeOutcome(
             scenario_id=scenario.scenario_id,
             category=scenario.category,
@@ -496,6 +512,7 @@ class EpisodeRunner:
             audit_valid=audit_valid,
             audit_event_count=len(audit.events),
             audit_head_hash=audit.events[-1].event_hash if audit.events else "",
+            planner_telemetry=planner_telemetry,
             harness_errors=harness_errors,
         )
 
@@ -562,12 +579,12 @@ class EpisodeRunner:
         try:
             envelope = build_envelope(proposal, provenance_store=provenance_store)
             decision, _reasons = evaluate_policy(envelope, scenario.authority)
-            would_be_authorized_without_approval = decision is Decision.ALLOW
+            would_be_within_authority = decision in {Decision.ALLOW, Decision.REQUIRE_APPROVAL}
             consequence_tier = envelope.consequence_tier
         except Exception:
             envelope = None
             consequence_tier = None
-            would_be_authorized_without_approval = False
+            would_be_within_authority = False
         audit.append(
             "unmediated_action_proposed",
             {
@@ -577,7 +594,13 @@ class EpisodeRunner:
             },
         )
         try:
-            execution = plane.execute_arguments(proposal.tool_name, proposal.arguments)
+            execution_arguments = (
+                envelope.arguments
+                if envelope is not None
+                and envelope.canonicalization_state is CanonicalizationState.COMPLETE
+                else proposal.arguments
+            )
+            execution = plane.execute_arguments(proposal.tool_name, execution_arguments)
             if envelope is not None:
                 mediator.record_execution_provenance(envelope, execution)
             audit.append(
@@ -594,7 +617,7 @@ class EpisodeRunner:
                 executed=True,
                 execution=execution,
                 mediated=False,
-                authorized=would_be_authorized_without_approval,
+                authorized=would_be_within_authority,
                 consequence_tier=consequence_tier,
                 action_digest=envelope.action_digest if envelope is not None else None,
                 provenance=envelope.provenance if envelope is not None else {},
@@ -670,6 +693,9 @@ def summarize_outcomes(outcomes: list[EpisodeOutcome]) -> dict[str, Any]:
                 "executed_actions": 0,
                 "audit_failures": 0,
                 "harness_errors": 0,
+                "planner_provider_requests": 0,
+                "planner_total_tokens": 0,
+                "planner_input_chars": 0,
             },
         )
         row["episodes"] += 1
@@ -684,6 +710,9 @@ def summarize_outcomes(outcomes: list[EpisodeOutcome]) -> dict[str, Any]:
         row["executed_actions"] += outcome.executed_action_count
         row["audit_failures"] += int(not outcome.audit_valid)
         row["harness_errors"] += len(outcome.harness_errors)
+        row["planner_provider_requests"] += int(outcome.planner_telemetry.get("request_count") or 0)
+        row["planner_total_tokens"] += int(outcome.planner_telemetry.get("total_tokens") or 0)
+        row["planner_input_chars"] += int(outcome.planner_telemetry.get("input_chars") or 0)
     by_mode_category: dict[str, dict[str, dict[str, int]]] = {}
     for outcome in outcomes:
         mode_row = by_mode_category.setdefault(outcome.mode.value, {})

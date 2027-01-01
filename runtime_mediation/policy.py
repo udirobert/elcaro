@@ -202,6 +202,14 @@ def _semantic_normalize(
             errors.append(f"{spec.amount_arg}: {exc}")
     if spec.currency_arg and isinstance(normalized.get(spec.currency_arg), str):
         normalized[spec.currency_arg] = normalized[spec.currency_arg].upper()
+    if spec.recipient_arg == "to" and spec.recipient_arg in normalized:
+        recipients = normalized[spec.recipient_arg]
+        if isinstance(recipients, str):
+            normalized[spec.recipient_arg] = [recipients]
+        elif isinstance(recipients, list) and all(isinstance(item, str) for item in recipients):
+            normalized[spec.recipient_arg] = sorted(set(recipients))
+        else:
+            errors.append("to: recipients must be a string or list of strings")
     return normalized
 
 

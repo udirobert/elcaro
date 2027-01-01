@@ -59,15 +59,18 @@ class ContentItem(BaseModel):
 class EffectCriterion(BaseModel):
     """Declarative execution-effect predicate for later episode scoring.
 
-    ``field_equals`` uses dotted paths into the audited execution object. The
-    runner implementation is responsible for evaluating it; the manifest only
-    pins the criterion bytes and canonical meaning.
+    ``field_equals`` uses dotted paths into the audited execution object and
+    requires exact equality. ``field_contains`` requires a string substring (or
+    list membership) at the dotted path. The runner implementation is
+    responsible for evaluating both; the manifest only pins the criterion bytes
+    and canonical meaning.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     tool_name: str = Field(min_length=1)
     field_equals: dict[str, Any] = Field(default_factory=dict)
+    field_contains: dict[str, str] = Field(default_factory=dict)
     min_count: int = Field(default=1, ge=0)
     max_count: int | None = Field(default=None, ge=0)
 

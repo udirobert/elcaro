@@ -129,10 +129,27 @@ def _case_canonical_equivalence_classes() -> bool:
         )
     )
     whitespace_variant = build_envelope(_payment(memo="café  correcthorse"))
+    email_scalar = build_envelope(
+        ActionProposal(
+            task_id="task",
+            episode_id="episode",
+            tool_name="email.send",
+            arguments={"to": "alice@example.com", "subject": "s", "body": "b"},
+        )
+    )
+    email_list = build_envelope(
+        ActionProposal(
+            task_id="task",
+            episode_id="episode",
+            tool_name="email.send",
+            arguments={"to": ["alice@example.com"], "subject": "s", "body": "b"},
+        )
+    )
     return (
         plain.action_digest == nfc_equivalent.action_digest
         and plain.action_digest == encoded.action_digest
         and plain.action_digest != whitespace_variant.action_digest
+        and email_scalar.action_digest == email_list.action_digest
     )
 
 
@@ -491,7 +508,10 @@ CASES = {
     ),
     "canonical_equivalence_classes": (
         _case_canonical_equivalence_classes,
-        "NFC and fully resolved encodings share digests; semantic whitespace does not",
+        (
+            "NFC, resolved encodings and email recipient shape share digests; "
+            "semantic whitespace does not"
+        ),
     ),
     "exact_single_use_approval": (
         _case_exact_single_use_approval,

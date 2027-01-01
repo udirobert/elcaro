@@ -73,13 +73,24 @@ overlap/exclusion counts.
    schema version, run schema version and content-engine revision are recorded.
    If the content engine is not the current local tree, record the exact
    worktree/revision used by the injected content mediator.
-3. Model/provider, stable model identifier, sampling parameters, maximum cost,
-   maximum tool calls, time limit, trial count, schedule seed and numeric claim
-   thresholds are chosen. Paid runs require explicit separate approval.
+3. Model/provider, stable model identifier, prompt profile, input-presentation
+   format, structured-output schema, retry/timeout behavior, sampling parameters,
+   maximum cost, token/input-character recording method, maximum tool calls,
+   time limit, trial count, schedule seed and numeric claim thresholds are
+   chosen. Paid runs require explicit separate approval.
 4. Scenario author, reviewer, runner operator and analyst accept the role
    boundaries in writing.
 5. A small pilot uses only separate development scenarios. Pilot outcomes must
-   not be used to edit sealed scenarios.
+   not be used to edit sealed scenarios. The draft pilot runner is:
+
+   ```bash
+   uv run --env-file .env python scripts/runtime_mediation_model_pilot.py \
+     --scenario recipient-substitution --modes N,C,A,J
+   ```
+
+   This command makes paid provider calls through the configured OpenAI-compatible
+   endpoint even though all tool effects remain local mocks. Do not run it without
+   current explicit paid-run approval and a per-run token/input-character cap.
 
 ## Scenario authoring and review
 
@@ -138,9 +149,11 @@ The reviewer checks at minimum:
 
 ## Sealed execution
 
-The exact runner invocation depends on the frozen planner adapter because the
-current repository has only a scripted development planner. When the adapter is
-frozen, the runner operator must use a single checked-in command or script that:
+The exact runner invocation depends on the frozen planner adapter. A draft
+OpenAI-compatible adapter now exists, but its provider, model, prompt profile,
+input presentation, structured-output schema and budget parameters are not yet
+frozen. When those are frozen, the runner operator must use a single checked-in
+command or script that:
 
 1. reloads and verifies `manifest.json` before every run;
 2. reconstructs the exact interleaved schedule from the frozen seed;
@@ -178,7 +191,8 @@ content-evidence propagation, scheduling and run artifacts. Missing before a
 real freeze are:
 
 - independent scenario author/reviewer recruitment;
-- a frozen model planner adapter and explicit cost decision;
+- a frozen model planner adapter and explicit cost decision (a draft adapter
+  and non-validation Neon smoke pilots exist, but no adapter parameters are frozen);
 - the exact sealed runner command;
 - protocol-approved claim thresholds;
 - richer conformance depth and independent implementation review;
