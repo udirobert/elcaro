@@ -12,6 +12,7 @@ export type NavKey =
   | "swarm"
   | "integrate"
   | "specimen"
+  | "incidents"
   | "canary"
   | "supervise"
   | "paybox"
@@ -31,6 +32,7 @@ const NAV_ITEMS: { key: NavKey; href: string; label: string }[] = [
 const FOOTER_LINKS: { key: NavKey; href: string; label: string }[] = [
   { key: "evaluate", href: "/evaluate/gauntlet", label: "Proving ground" },
   { key: "specimen", href: "/specimen", label: "Specimen kit" },
+  { key: "incidents", href: "/incidents", label: "Incident replays" },
   { key: "canary", href: "/canary", label: "Canary lookup" },
   { key: "swarm", href: "/swarm", label: "Swarm case file" },
   { key: "paybox", href: "/paybox", label: "PayBox gauntlet" },
