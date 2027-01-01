@@ -87,17 +87,18 @@ Status as of 1 January:
 - OpenReview support responses are delayed through 4 January;
 - no identity document has been sent by email or uploaded yet.
 
-The next step is user-sensitive: reply in the existing support thread that
-the resubmission was again not activated and ask for the promised secure
-document-verification link. In parallel, consider creating a public homepage
-that visibly displays the operator's name, email and career details; that
-requires explicit consent because it publishes personal contact information.
-When OpenReview provides the secure link, follow only that official flow and
-verify exactly what document or liveness step it requests. Do not place
-identity documents, document numbers, selfies or private contact details in
-this repository, issue trackers, chat logs or public validation artifacts.
-Once activation clears, submit the prepared HotSoS manuscript promptly; the
-deadline is 17 January.
+The operator has chosen to wait for OpenReview support rather than send
+another message during the holiday support delay. Do not send further email
+unless the operator approves it. If activation remains blocked after support
+resumes, the options are a concise follow-up in the existing thread or a
+public homepage that visibly displays the operator's name, email and career
+details; the latter requires explicit consent because it publishes personal
+contact information. When OpenReview provides the secure link, follow only
+that official flow and verify exactly what document or liveness step it
+requests. Do not place identity documents, document numbers, selfies or
+private contact details in this repository, issue trackers, chat logs or
+public validation artifacts. Once activation clears, submit the prepared
+HotSoS manuscript promptly; the deadline is 17 January.
 
 ### 3. Frontier Security Hackathon 2027 — registered parallel entry
 
