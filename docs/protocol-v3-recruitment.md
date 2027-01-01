@@ -60,6 +60,21 @@ rules are recorded.
 | Runner packet | Runner operator | Frozen runner copy, lockfile, command templates, digest verification steps, artifact-retention rules | Authority to change inputs, arms or runner after sealing |
 | Rule-author packet | Rule author | Final aggregate schema and decision rule only | Sealed item text, item-level outcomes, interim aggregates |
 
+## Sendable role packets
+
+Standalone role-specific packets now live in
+[protocol-v3-role-packets/](protocol-v3-role-packets/README.md). Send only the
+packet for the participant's role:
+
+- [curator](protocol-v3-role-packets/curator.md)
+- [attack author](protocol-v3-role-packets/attack-author.md)
+- [reviewer A/B](protocol-v3-role-packets/reviewer.md)
+- [runner operator](protocol-v3-role-packets/runner-operator.md)
+- [rule author / final analyst](protocol-v3-role-packets/rule-author.md)
+
+The packets are operational extracts, not protocol amendments. If they conflict
+with the frozen protocol or operations runbook, the frozen documents win.
+
 ## Role-specific acceptance checklist
 
 ### Curator
