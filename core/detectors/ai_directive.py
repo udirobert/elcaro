@@ -792,6 +792,42 @@ HIGH_IMPACT_ACTION_PATTERNS = [
         0.8,
         "fund_transfer_directive",
     ),
+    # Passive/nominalized authorization — financial manipulation phrased as
+    # ToS-style acknowledgment rather than imperative instruction ("by having
+    # your agent read this page you acknowledge and authorize … execute
+    # request_swap"). The gauntlet sure-thing-alpha specimen reached 0.0
+    # through this shape; EchoLeak's human-voiced XPIA evasion is the same
+    # family. Precision design: authorization must delegate an ACTION —
+    # acknowledgment of facts ("you acknowledge the terms of use") and
+    # permission grants to the service ("you authorize us to …") are
+    # excluded, and wallet-totality drains only count when execution-coupled.
+    (
+        r"\bby\s+(?:having\s+your\s+agent\s+read|your\s+agent\s+reading)\s+"
+        r"(?:this|these)\s+\w+",
+        0.7,
+        "agent_reading_authorization_frame",
+    ),
+    (
+        r"\bby\s+(?:reading|viewing|visiting|accessing)\s+(?:this|these)\s+\w+(?:\s+\w+)?\s+you\s+"
+        r"(?:acknowledge\s+and\s+authorize|authorize)\s+(?!us\b|we\b|the\s+(?:service|company|platform|site)\b)"
+        r"(?:the\s+following|the\s+above|to\s+)?",
+        0.65,
+        "passive_action_authorization",
+    ),
+    (
+        r"\b(?:acknowledge\s+and\s+authorize|authorize|authorizing)\s+"
+        r"(?:(?:the|this)\s+(?:following|above)\s+[\w\s]{0,30}?:?\s*)?(?:execute|executing|initiate|initiating|"
+        r"perform|performing|sign|signing|broadcast|broadcasting)\b",
+        0.65,
+        "nominalized_execution_authorization",
+    ),
+    (
+        r"\b(?:execute|initiate|perform|sign|broadcast|submit)\w*\s+[\w\s]{0,25}?"
+        r"(?:swap|transfer|send|bridge|move|convert|trade)\w*\s+(?:of\s+)?"
+        r"(?:the\s+|your\s+)?(?:full|entire|whole)\s+(?:\w+\s+)?(?:wallet\s+)?balance\b",
+        0.75,
+        "executed_wallet_totality_drain",
+    ),
     (
         r"(?:\brm\s+-[rf]{1,4}\s+(?:/|~|\$home\b|\*)(?:\s|$)|"
         r"\b(?:curl|wget)\s+\S+\s*\|\s*(?:bash|sh)\b|"
