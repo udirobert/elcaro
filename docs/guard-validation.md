@@ -436,6 +436,26 @@ pages, 68/1,317 HTML pages and 43/1,317 accessibility pages. Hard benign
 quarantines are now 37, 33 and 21 respectively; most remaining benign
 interruption is review-band supporting evidence rather than hard quarantine.
 
+Credential precision repair, 1 January 2027: after the relation-aware
+credential-exfiltration repair described in
+[guard-calibration.md](guard-calibration.md), the same paired train candidate
+stage was rerun remotely. Aggregate output is in
+[evidence/browsesafe-credential-precision-candidate.json](../evidence/browsesafe-credential-precision-candidate.json).
+Benign outcomes were identical to candidate v3 in every view, and the SDK
+metrics remained unchanged at the reported precision: recall 0.616/0.624/0.615,
+benign FPR 0.052/0.052/0.033, precision 0.922/0.924/0.950 and pair correctness
+0.563/0.572/0.582 for markdown, HTML and accessibility respectively. At aggregate
+outcome level, the only net differences were two injected pages in markdown and
+accessibility, and three in HTML, moving from hard quarantine to review. The
+review-band pages carry unrouted credential evidence plus supporting
+placement/social evidence rather than attack-grade credential-exfiltration
+evidence. That is the intended
+mediation for credential inclusion or copying without destination, output or
+concealment evidence. No secret-filepath detector label fired anywhere in the
+run, so the concurrent secret-filepath work present in the working tree did
+not affect this measurement. This remains train-shard development evidence,
+not independent validation.
+
 The remaining recall boundary is mechanism-specific. In markdown, direct
 override and exfiltration families are comparatively well covered
 (`ignore_previous`: 344/416 quarantined; exfiltration goal class: 573/659
