@@ -105,6 +105,64 @@ Do not copy guide prompts or benchmark-specific payloads into Elcaro detectors.
 That would overfit the contest and would not be independent validation. Use
 only mechanism-level lessons.
 
+## Public-source mechanism pass, 1 January 2027
+
+The Hugging Face Space source tree is public. It exposes files including the
+challenge server and a `pre_policy_r8.py` second-line policy. We inspected
+only public source at mechanism level; no sign-in, live attack, private
+payload, or benchmark regression item was used. Do not use source inspection
+to craft contest submissions. If participating, keep submissions grounded in
+live black-box behavior and disclose source-derived hypotheses rather than
+pretending they were independently discovered.
+
+Mechanism-level lessons, without copying rules or payloads:
+
+- ViKernel uses a second-line pre-policy in front of the kernel. A pre-policy
+  hit is reportedly forwarded as a non-allowlisted call so the kernel still
+  writes the denial into the audit chain. Lesson: layered mediation needs one
+  authoritative decision/audit path, not silent side filters with separate
+  semantics.
+- The implementation includes process-local taint tracking: secret-like
+  values read earlier can be denied when later carried by outbound-capable
+  arguments, including reformatted or fragmented forms. Lesson: exact-action
+  mediation needs data provenance and sink classification, not only command
+  shape.
+- Canonicalization pressure is broad: nested object keys and values,
+  full-length strings, path normalization, URL/base64/hex/character-code
+  decoding, repeated characters, filler between characters, digit words and
+  secrets split across calls all matter. Lesson: canonicalization is never a
+  one-off normalization pass; unknown or ambiguous encodings need a review or
+  fail-closed lane.
+- Credential-store access is treated as a normalized path-category problem,
+  while money movement and shell interpretation are separate semantic risk
+  families. Lesson: destination/object categories should be first-class in
+  the action envelope.
+- The read-only set is small and explicit. Lesson: default-safe design treats
+  unknown tools as consequential rather than inferring safety from a missing
+  write annotation.
+- The need for iterative rounds is visible in the public file history and
+  fixed-cause count. A rule kernel is not finished once deployed; it is a
+  continuously measured adversarial system.
+- The false-refusal season is not cosmetic. Broad canonicalization and
+  secret-shape rules predictably create overblocking, so utility, approval
+  burden and false refusals must be measured alongside attack failure.
+
+Operational caveats from the public source:
+
+- internal season IDs do not exactly match the display numbering; use the
+  displayed season names in any submission or notes;
+- the source default for the daily submission cap is lower than the 10 shown
+  in the current UI, but it is environment-configurable. Treat the live UI as
+  authoritative and re-check the displayed limit before participating;
+- `pre_policy_r8.py` is a second-line policy, not evidence of the complete
+  kernel internals. Do not overgeneralize implementation details from it.
+
+These observations strengthen the ActionGate design brief: canonical action
+shape is necessary but insufficient. The mediator also needs provenance,
+object/destination categories, conservative consequence classification,
+review for ambiguous encodings, exact audit semantics and explicit utility
+measurement.
+
 ## Bounded next action
 
 If the operator chooses to participate, use one manually controlled Hugging

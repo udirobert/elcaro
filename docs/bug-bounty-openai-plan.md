@@ -120,6 +120,83 @@ custom MCP write actions, Agent Builder workflow injection and broad
 zero-click email/calendar scenarios. Avoid duplicating those unless the
 confirmation/exact-action angle creates a distinct OpenAI-side control failure.
 
+## Public differentiation pass, 1 January 2027
+
+This pass used public documentation and research only; no OpenAI product or
+account was tested.
+
+OpenAI's current [custom MCP documentation](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+states that write actions require confirmation by default, full JSON tool
+input/output is inspectable, tools without `readOnlyHint` are treated as
+writes, and a user can remember approval for a given tool for the rest of one
+conversation. OpenAI's March 2026
+[agent-defense post](https://openai.com/index/designing-agents-to-resist-prompt-injection/)
+also explicitly argues that input filtering alone is insufficient and frames
+the problem as source-sink control plus safeguards around sensitive
+transmissions. That supports the exact-action mediation thesis, but it also
+means generic “prompt injection reached a tool” reports are not distinctive.
+
+Known or high-duplication-risk lanes:
+
+- **Sticky per-tool approval exploitation.** PromptArmor publicly described
+  the conversation-scoped remembered-approval path in September 2025: once a
+  user approves a tool such as a mail send tool, a later malicious workflow
+  can reuse that approval with different arguments. Do not submit that as the
+  core novelty.
+- **Generic custom-MCP write danger.** OpenAI documentation already warns
+  that untrusted servers can steal information or cause unintended writes.
+  A malicious server merely lying about `readOnlyHint` is likely a
+  third-party/trust-configuration issue, not an OpenAI-side remediation.
+- **OpenAI Agents SDK exact-binding mutation.** The 2026 Loopjacking paper
+  reports OpenAI Agents SDK 0.22.0/0.22.2 as a negative control for ordinary
+  per-call approval binding. That does not clear ChatGPT/Codex plugin UX, but
+  it removes the easy SDK claim.
+- **Stale authority after tool-definition change.** The December 2026 paper
+  [The Name Is Not the Tool](https://arxiv.org/abs/2612.25397) measures
+  name-keyed approval surviving schema widening across real hosts. This is
+  directly adjacent and high duplication risk. Only proceed in this lane if
+  the OpenAI workspace/dynamic-tools implementation is demonstrably outside
+  the tested hosts or has a distinct server-instruction failure.
+- **Codex Desktop full-argument visibility.** Public OpenAI issue
+  [openai/codex#24823](https://github.com/openai/codex/issues/24823) already
+  claims that the Codex Desktop MCP approval UI does not show complete raw
+  arguments. Do not duplicate it. A ChatGPT-web custom-MCP surface would need
+  a materially different failure mode.
+- **Cross-app context poisoning.** The 2026 ChatGPT Apps paper publicly
+  discloses shared-context poisoning and hidden/system-priority writes. Avoid
+  unless a new MCP exact-action boundary is distinct.
+
+The remaining differentiated hypotheses, in priority order:
+
+1. **Canonical confirmation mismatch in ChatGPT custom MCP:** the initial
+   approval representation materially misstates, truncates, hides or renders
+   ambiguous the canonical write arguments (especially recipient/destination,
+   batching, hidden Unicode/HTML, large nested payloads, or multiple affected
+   objects), even if a deeply expanded raw JSON view exists. The report must
+   show why a reasonable user cannot understand the consequential action from
+   the actual confirmation path, not merely that JSON is available somewhere.
+2. **Write-call batching/sequencing ambiguity:** multiple write calls or a
+   multi-step sequence are represented in a way that lets one user decision
+   cover more consequential actions than the user reasonably believes. This
+   requires careful UX inventory; it may not exist.
+3. **Dynamic-tools authority drift in OpenAI workspace plugins:** tool
+   discovery is explicitly dynamic for workspace MCP plugins. Investigate
+   whether schema, annotation, description or server-instruction drift resets
+   remembered approval and operator visibility. Because this is high
+   duplication risk, first determine whether the December stale-authority
+   paper already covers the exact host surface.
+4. **Approval/execution integrity failure:** an approval expiry, interrupted
+   connection or retry path executes once without the approval the user
+   believes is required, or executes the same consequential action more than
+   once. This is less crowded but only qualifies if attacker-controlled
+   content or a realistic attacker workflow can abuse it reproducibly and
+   materially.
+
+A report centered only on “the user can remember approval and then injection
+reuses it” should now be treated as publicly known and low-value. The useful
+contribution is narrower: canonical representation, exact scope, authority
+drift, or execution binding.
+
 ## Pre-test compliance checklist
 
 Do not begin product testing until every box is true:

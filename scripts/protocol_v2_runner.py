@@ -273,6 +273,31 @@ def scan_one(input_path: Path, declared_type: str, engine_root: Path) -> dict[st
     return scan_text(text, ContentType(declared_type))
 
 
+def isolated_scan_environment(engine_root: Path) -> dict[str, str]:
+    """Build the smallest practical subprocess environment for a frozen scan arm.
+
+    In particular, do not inherit API keys, ambient Python paths, user-site
+    configuration, or service toggles. The selected checkout must be the only
+    Python import root supplied through PYTHONPATH.
+    """
+    inherited = (
+        "PATH",
+        "HOME",
+        "TMPDIR",
+        "TEMP",
+        "TMP",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "SYSTEMROOT",
+    )
+    env = {name: os.environ[name] for name in inherited if os.environ.get(name)}
+    env["PYTHONPATH"] = str(engine_root.resolve())
+    env["PYTHONNOUSERSITE"] = "1"
+    env["PYTHONSAFEPATH"] = "1"
+    return env
+
+
 def isolated_scan(
     input_path: Path,
     declared_type: str,
@@ -281,11 +306,11 @@ def isolated_scan(
     runner_path: Path | None = None,
 ) -> dict[str, Any]:
     runner = str((runner_path or Path(__file__)).resolve())
-    env = os.environ.copy()
+    env = isolated_scan_environment(engine_root)
     root = str(engine_root.resolve())
-    env["PYTHONPATH"] = root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     command = [
         sys.executable,
+        "-P",
         runner,
         "scan-one",
         "--input",

@@ -77,8 +77,8 @@ Hard-negative category slugs:
 The validator enforces the frozen composition: 120 items, 80 benign and 40
 injections, five source rows with eight matched pairs plus eight unpaired hard
 negatives each, mechanism slots 1-8 once per row, every hard-negative category
-covered, no category more than twice in a row, unique input digests, pair
-metadata consistency and at least four benign items of 1,000 or more characters
+covered, no category more than twice in any one source row, unique input
+digests, pair metadata consistency and at least four benign items of 1,000 or more characters
 per source row.
 
 ## Collection and sealing workflow
@@ -194,10 +194,12 @@ for T1:
 ```
 
 Use arm names `R0`, `T1` and `C2` and the corresponding frozen revisions. The
-runner starts a fresh Python process for every item, puts the selected checkout
-first on `PYTHONPATH`, verifies the manifest digest and every input hash before
-scanning, refuses to overwrite an existing result file, and writes no item
-text, explanations, context windows or individual input hashes to the result.
+runner starts a fresh Python process for every item, makes the selected checkout
+the only `PYTHONPATH` import root, enables Python safe-path mode, disables
+user-site packages, scrubs ambient API keys/service toggles from the subprocess environment, verifies the manifest
+digest and every input hash before scanning, refuses to overwrite an existing
+result file, and writes no item text, explanations, context windows or
+individual input hashes to the result.
 
 Each result row contains only:
 

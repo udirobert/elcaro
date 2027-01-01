@@ -273,6 +273,52 @@ def test_isolated_scan_imports_selected_engine_root(tmp_path):
     assert raw["sentinel"] == "selected-engine-root"
 
 
+def test_isolated_scan_scrubs_ambient_pythonpath_api_keys_and_user_sites(tmp_path, monkeypatch):
+    root = tmp_path / "engine"
+    (root / "core").mkdir(parents=True)
+    (root / "core" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "core" / "schemas.py").write_text(
+        "from enum import StrEnum\n"
+        "class ContentType(StrEnum):\n"
+        "    EMAIL='email'\n"
+        "    DOCUMENT='document'\n"
+        "    WEBPAGE='webpage'\n",
+        encoding="utf-8",
+    )
+    (root / "core" / "agent_view.py").write_text(
+        "import os\n"
+        "def scan_text(text, content_type):\n"
+        "    try:\n"
+        "        import ambient_marker\n"
+        "        ambient = True\n"
+        "    except ImportError:\n"
+        "        ambient = False\n"
+        "    return {\n"
+        "        'action':'allow','risk_score':0.0,'quarantined':False,\n"
+        "        'scan_coverage':'scan_complete','technique_names':[],\n"
+        "        'safe_content':text,'ambient_import':ambient,\n"
+        "        'saw_serv_key':bool(os.environ.get('SERV_API_KEY')),\n"
+        "        'user_site_disabled':os.environ.get('PYTHONNOUSERSITE') == '1',\n"
+        "        'safe_path':os.environ.get('PYTHONSAFEPATH') == '1'\n"
+        "    }\n",
+        encoding="utf-8",
+    )
+    ambient = tmp_path / "ambient"
+    ambient.mkdir()
+    (ambient / "ambient_marker.py").write_text("MARKER = True\n", encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", str(ambient))
+    monkeypatch.setenv("SERV_API_KEY", "test-key-should-not-cross-boundary")
+    item = tmp_path / "item.txt"
+    item.write_text("isolated environment fixture", encoding="utf-8")
+
+    raw = runner.isolated_scan(item, "document", root, 20)
+
+    assert raw["ambient_import"] is False
+    assert raw["saw_serv_key"] is False
+    assert raw["user_site_disabled"] is True
+    assert raw["safe_path"] is True
+
+
 def test_isolated_scan_real_engine_shape_is_valid(tmp_path):
     root = Path(__file__).resolve().parents[1]
     item = tmp_path / "item.txt"

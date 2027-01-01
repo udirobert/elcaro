@@ -21,9 +21,12 @@ classifier. It is **measured mediation for tool-using agents**:
 
 Runtime action mediation is an active research area, not a novel category
 Elcaro can claim alone. Adjacent systems and benchmarks already examine
-tool-call kernels, action auditors and two-layer defenses. The contribution to
-prove is therefore comparative and operational: provenance-aware mediation,
-calibrated operator review, exact-action approval semantics, and honest
+tool-call kernels, action auditors and two-layer defenses. Recent public work
+specifically covers approval-binding attacks, name-keyed stale tool authority,
+false-refusal measurement and MCP tool rug pulls. Exact-action approval alone
+is therefore not a sufficient novelty claim. The contribution to prove is
+comparative and operational: provenance-aware mediation, calibrated operator
+review, exact-action approval semantics, unified audit evidence, and honest
 security/utility measurement in a working open system.
 
 ## Sequencing constraints
