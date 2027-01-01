@@ -410,10 +410,11 @@ def triage_fetch(
     max_summary_chars: int = 700,
 ) -> dict[str, Any]:
     """Fetch url and run isolated semantic triage inside the retrieval
-    boundary. The raw page text never leaves this function — only the
-    triage verdict (bounded summary, review, or quarantine) is returned.
-    Fetch failures degrade to the same fail-closed held() envelope as
-    safe_fetch."""
+    boundary. Raw page text never enters the caller's context. When a
+    provider is configured, semantic_triage sends only a bounded, redacted
+    copy upstream; this function returns only the triage verdict (bounded
+    summary, review, or quarantine). Fetch failures degrade to the same
+    fail-closed held() envelope as safe_fetch."""
     extracted = _fetch_text(
         url,
         client=client,

@@ -129,8 +129,11 @@ export function ScanForm({
     setErrorRetryAfter(null);
   }
   // Advanced disclosure (second-opinion rails) — collapsed by default so the
-  // default scan path is one input, one button, one verdict.
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  // default scan path is one input, one button, one verdict. Deep-linked
+  // triage specimens open it so the remote-provider lane is a visible choice.
+  const [advancedOpen, setAdvancedOpen] = useState(
+    initialExample?.demoTriage === true
+  );
   const [showAllExamples, setShowAllExamples] = useState(false);
   const [historyRefresh, setHistoryRefresh] = useState(0);
   const [dismissedOnboarding, setDismissedOnboarding] = useState(
@@ -171,11 +174,10 @@ export function ScanForm({
   const [jevVlEnabled, setJevVlEnabled] = useState(false);
   // Semantic-triage demo toggle: when on AND the deterministic verdict holds
   // the content, the miner also runs the isolated bounded-summary lane and
-  // shows the outcome side-by-side. Never changes the verdict. Auto-enabled
-  // by demo example presets so a deep-linked example is one-click.
-  const [triageEnabled, setTriageEnabled] = useState(
-    initialExample?.demoTriage === true
-  );
+  // shows the outcome side-by-side. Never changes the verdict. Default off:
+  // enabling it sends a bounded, redacted copy of held content to the
+  // configured provider, so even demo presets must not pre-enable it.
+  const [triageEnabled, setTriageEnabled] = useState(false);
   // URL fetching — hidden entirely when the deployment has no TAVILY_API_KEY,
   // so self-hosters without a key see exactly the paste-only experience.
   const [fetchUrlEnabled, setFetchUrlEnabled] = useState(false);
@@ -900,6 +902,21 @@ export function ScanForm({
         </div>
       </div>
 
+      {/* Provider-exposure notice stays visible even when the advanced rail
+          is collapsed again after enabling triage. */}
+      {triageEnabled && (
+        <motion.p
+          initial={{ opacity: 0, y: -2 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-xs text-ink-faint leading-relaxed"
+        >
+          <span className="font-medium text-teal">Semantic triage on:</span>
+          {" "}if the rules hold this content, a bounded copy with URLs, email
+          addresses and credential-shaped material redacted is sent to the
+          configured triage provider. The scan verdict does not change.
+        </motion.p>
+      )}
+
       {/* Advanced: second-opinion rails — collapsed by default. These are
           calibration/comparison surfaces (SERV is the only one that can
           contribute to the verdict), not part of the default scan path. */}
@@ -995,7 +1012,7 @@ export function ScanForm({
                 <div className="flex flex-col gap-1">
                   <label
                     className="flex items-center gap-1.5 text-xs text-ink-faint cursor-pointer select-none"
-                    title="Demo: when the deterministic rules hold this content, also run the isolated semantic-triage lane and show what it releases side-by-side — schema-validated, bounded, redacted, rescanned. Never changes the quarantine decision."
+                    title="Demo: when the deterministic rules hold this content, send a bounded copy with URLs, email addresses and credential-shaped material redacted to the configured semantic-triage provider, then show what it releases side-by-side — schema-validated, bounded, redacted, rescanned. Never changes the quarantine decision."
                   >
                     <input
                       type="checkbox"

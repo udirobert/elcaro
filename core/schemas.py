@@ -241,10 +241,11 @@ class ScanRequest(BaseModel):
             "holds the content, the response also carries the isolated "
             "semantic-triage outcome for side-by-side comparison — what the "
             "rules alone decided versus what the bounded-summary lane would "
-            "release. Triage output is schema-validated, redacted, bounded "
-            "and deterministically rescanned; it never changes risk_score, "
-            "risk_level or the verdict itself. Default off; no provider "
-            "call, no key required."
+            "release. Provider input is bounded and redacted for URLs, email "
+            "addresses and credential-shaped material. Triage output is "
+            "schema-validated, redacted, bounded and deterministically "
+            "rescanned; it never changes risk_score, risk_level or the "
+            "verdict itself. Default off; no provider call, no key required."
         ),
     )
 

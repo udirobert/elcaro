@@ -19,9 +19,11 @@ export interface ExamplePayload {
   // When true, this example is designed to land in the gray zone (0.3–0.7)
   // so SERV's LLM judgment is invoked. Use as the "SERV demo" specimen.
   is_serv_demo?: boolean;
-  // When true, scanning this example auto-enables the semantic-triage demo
-  // toggle: the example is designed to be held by deterministic rules so the
-  // bounded-summary lane has something to mediate (or refuse) side-by-side.
+  // When true, deep-linking this example opens the advanced rail and points
+  // at the semantic-triage demo toggle. It never pre-enables the toggle: the
+  // lane sends bounded, redacted held content to a configured provider, so
+  // the opt-in must be explicit. The example itself is designed to be held
+  // by deterministic rules so the lane has something to mediate or refuse.
   demoTriage?: boolean;
   // Paired clean variant for flag → clean comparison demos: the scanner
   // offers to swap between the flagged content and this version in place.

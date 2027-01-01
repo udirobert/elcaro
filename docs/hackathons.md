@@ -50,6 +50,11 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   committed at all (swallowed by the generic `skills/` gitignore rule) and
   its routing instructions were impossible to follow — `triage_url` is now
   the primary retrieval verb.
+- **Triage privacy hardening:** provider input is now bounded to 12k chars
+  and redacted for URLs, email addresses and credential-shaped material
+  before the semantic-triage call. Demo specimens open the advanced rail but
+  never pre-enable the provider lane; when enabled, the scan page keeps a
+  visible provider-exposure notice even if the rail is collapsed again.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
   check in the Step Code TUI, and the demo recording. The scan-page demo

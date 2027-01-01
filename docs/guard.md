@@ -420,9 +420,10 @@ and triage inside the retrieval boundary, so raw held page markup never
 enters the agent's context at all. Configuration: `STEPFUN_API_KEY` (or
 `ELCARO_TRIAGE_API_KEY`), with `ELCARO_TRIAGE_BASE_URL` /
 `ELCARO_TRIAGE_MODEL` overriding the `step-5` defaults. Without a key the
-lane is inert and deterministic holds stand unchanged. Triage sends
-content to the configured endpoint — never use it for secrets or private
-content without operator approval.
+lane is inert and deterministic holds stand unchanged. Triage sends a
+bounded copy of held content to the configured endpoint after redacting
+URLs, email addresses and credential-shaped material — never use it for
+secrets or private content without operator approval.
 
 **Step Code plugin.** `stepcode-plugin/` packages this server as a
 declarative Step Code plugin (`step.plugin.json`): the MCP server launched

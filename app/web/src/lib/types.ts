@@ -215,7 +215,9 @@ export interface ScanRequest {
   // JEV-27B-VL model (via Novita). Independent of Jev and Laya.
   jev_vl_enabled?: boolean;
   // Opt-in demo toggle: when true, held content also gets a semantic-triage
-  // outcome attached for side-by-side comparison. Never changes the verdict.
+  // outcome attached for side-by-side comparison. Provider input is bounded
+  // and redacted for URLs, email addresses and credential-shaped material.
+  // Never changes the verdict.
   triage_enabled?: boolean;
 }
 

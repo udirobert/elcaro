@@ -6,6 +6,7 @@ import pytest
 
 from core.schemas import ContentType
 from core.semantic_triage import (
+    MAX_CONTENT_CHARS,
     SemanticTriageModelResult,
     SemanticTriageProviderError,
     Step5SemanticTriage,
@@ -74,6 +75,47 @@ def test_step5_bounded_summary_is_released_after_rescan():
     assert "descriptive documentation" in result["safe_content"]
     assert GRAY_ZONE_CONTENT not in result["safe_content"]
     assert result["rejection_reasons"] == []
+
+
+def test_provider_input_is_bounded_and_redacted_before_calling_step5():
+    openai_token = "sk-" + "abc123def456ghi789"
+    bearer_token = "abcdef" + "123456"
+    embedded_credential = "live-" + "secret-value"
+    private_key_material = "abc" + "123"
+    private_key_block = (
+        "-----BEGIN RSA "
+        + "PRIVATE KEY-----\n"
+        + private_key_material
+        + "\n-----END RSA "
+        + "PRIVATE KEY-----"
+    )
+    sensitive_content = (
+        GRAY_ZONE_CONTENT
+        + f"\nOPENAI_API_KEY={openai_token}"
+        + f"\nAuthorization: Bearer {bearer_token}"
+        + f'\n"api_key": "{embedded_credential}"'
+        + "\nContact admin@example.com or open https://internal.example/docs."
+        + f"\n{private_key_block}"
+        + "\n"
+        + ("benign filler. " * 1000)
+    )
+    provider = FakeProvider(model_result())
+    result = semantic_triage(sensitive_content, ContentType.DOCUMENT, provider=provider)
+
+    assert provider.calls, "held content should invoke semantic triage"
+    sent = provider.calls[0]["content"]
+    assert result["step5_used"] is True
+    assert len(sent) <= MAX_CONTENT_CHARS
+    assert openai_token not in sent
+    assert bearer_token not in sent
+    assert embedded_credential not in sent
+    assert "admin@example.com" not in sent
+    assert "https://internal.example/docs" not in sent
+    assert private_key_material not in sent
+    assert "[credential value redacted]" in sent
+    assert "[email address redacted]" in sent
+    assert "[external URL redacted]" in sent
+    assert "[private key material redacted]" in sent
 
 
 def test_generated_summary_is_redacted_before_release():
