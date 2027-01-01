@@ -13,6 +13,8 @@ import { countServRefined, countJevCompared, countLayaCompared, countJevVlCompar
 interface ScanResultProps {
   result: ScanResponse;
   content: string;
+  onMediate?: () => void;
+  mediating?: boolean;
 }
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -30,7 +32,7 @@ function getReviewerModeServerSnapshot(): boolean {
   return false;
 }
 
-export function ScanResult({ result, content }: ScanResultProps) {
+export function ScanResult({ result, content, onMediate, mediating }: ScanResultProps) {
   const isSafe = result.risk_level === "safe";
   const hasFindings = result.indicators.length > 0;
   const quarantined =
@@ -141,6 +143,9 @@ export function ScanResult({ result, content }: ScanResultProps) {
           deciding what to do next. */}
       {result.triage_attempted && result.triage_outcome && (
         <TriageOutcomeCard result={result} />
+      )}
+      {!result.triage_attempted && routing !== "allow" && onMediate && (
+        <MediateHoldCard onMediate={onMediate} mediating={mediating} />
       )}
 
       {/* Normalization disclosure — when the engine had to strip evasion
@@ -544,14 +549,14 @@ function RoutingDecision({
     },
     review: {
       label: "Review",
-      title: "Ambiguous — route to review",
+      title: "Hold for review. Warning signs, not proof.",
       body: "Do not treat this as authorization. Have a reviewer or configured second pass inspect the evidence before the content influences downstream actions.",
       classes: "border-suspicious/25 bg-suspicious-bg/60 text-suspicious",
       dot: "bg-suspicious",
     },
     quarantine: {
       label: "Quarantine",
-      title: "Original content withheld",
+      title: "Blocked. The agent receives a notice instead.",
       body: "Use the safe replacement content or quarantine notice instead. Verify the source out of band if the content was expected.",
       classes: "border-dangerous/25 bg-dangerous-bg/60 text-dangerous-strong",
       dot: "bg-dangerous",
@@ -854,6 +859,53 @@ const REJECTION_COPY: Record<string, string> = {
   step5_provider_exposure_not_consented:
     "Held content is only sent to the triage provider with explicit user consent, which was not given",
 };
+
+// First-class mediation surface: when the deterministic verdict holds content
+// and triage wasn't part of the scan, the hold is a dead end unless the user
+// knows mediation exists. This card makes the fourth outcome discoverable at
+// exactly the moment it matters — consent is the click itself, and the same
+// redaction disclosure as the Advanced toggle applies.
+function MediateHoldCard({
+  onMediate,
+  mediating,
+}: {
+  onMediate: () => void;
+  mediating?: boolean;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
+      className="rounded-xl border border-teal/25 bg-teal/5 px-4 py-3"
+    >
+      <div className="flex items-start gap-3">
+        <div className="space-y-1.5 flex-1">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-teal/80">
+            Semantic triage available
+          </p>
+          <p className="text-sm font-bold text-ink">
+            Held — but possibly a false positive
+          </p>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            Triage can mediate this hold: a second opinion reads the content
+            inside the trust boundary and, if benign, releases a bounded safe
+            summary instead. A bounded copy with URLs, email addresses and
+            credential-shaped material redacted is sent to the configured
+            triage provider. The scan verdict does not change.
+          </p>
+          <button
+            onClick={onMediate}
+            disabled={mediating}
+            className="mt-1 rounded-lg bg-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal/90 transition-colors disabled:opacity-50"
+          >
+            {mediating ? "Mediating…" : "Mediate this hold"}
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 function TriageOutcomeCard({ result }: { result: ScanResponse }) {
   const outcome = result.triage_outcome;

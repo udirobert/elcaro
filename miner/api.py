@@ -632,6 +632,7 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
         "step5_status": outcome.get("step5_status"),
         "rejection_reasons": outcome.get("rejection_reasons") or [],
         "provider_exposure": outcome.get("provider_exposure"),
+        "rewrite_attempts": outcome.get("rewrite_attempts", 0),
         "safe_content": outcome.get("safe_content") or "",
         "human_summary": outcome.get("human_summary") or "",
     }

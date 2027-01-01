@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Scan",
   description:
-    "Paste what your agent retrieved. Elcaro returns an allow, review, or quarantine decision before it reaches the model.",
+    "Paste anything your agent read. Elcaro shows whether it is safe to use, why, and what your agent receives instead — in milliseconds.",
 };
 
 // ?example=<id> deep-links a preset — prefilled, never auto-scanned.

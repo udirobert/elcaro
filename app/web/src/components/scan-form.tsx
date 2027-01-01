@@ -332,7 +332,11 @@ export function ScanForm({
     });
   }, [shakeControls]);
 
-  async function runScanWith(nextContent: string, nextType: ContentType) {
+  async function runScanWith(
+    nextContent: string,
+    nextType: ContentType,
+    overrides?: { triage?: boolean }
+  ) {
     if (!nextContent.trim()) {
       return { error: "Scan failed", detail: "content is empty" };
     }
@@ -373,7 +377,7 @@ export function ScanForm({
         jev_enabled: jevEnabled,
         laya_enabled: layaEnabled,
         jev_vl_enabled: jevVlEnabled,
-        triage_enabled: triageEnabled,
+        triage_enabled: overrides?.triage ?? triageEnabled,
       });
 
       if (isError(response)) {
@@ -422,6 +426,14 @@ export function ScanForm({
       return;
     }
     await runScanWith(content, contentType);
+  }
+
+  // First-class mediation: the per-verdict action. Consent is explicit — the
+  // user clicked the button on this verdict — and persists for the session by
+  // flipping the toggle on, matching the disclosure copy next to it.
+  async function handleMediate() {
+    setTriageEnabled(true);
+    await runScanWith(content, contentType, { triage: true });
   }
 
   // Shared specimen loader — clears verdict/error/history annotations and
@@ -607,10 +619,8 @@ export function ScanForm({
           Scan
         </h1>
         <p className="text-base text-ink-muted leading-relaxed max-w-xl">
-          Paste what your agent retrieved. Deterministic rules return allow,
-          review, or quarantine before the content reaches the model — and the
-          semantic-triage demo shows what a bounded safe summary would release
-          when the rules hold a false positive.
+          Paste anything your agent read. Elcaro shows whether it&apos;s safe
+          to use, why, and what your agent receives instead — in milliseconds.
         </p>
       </div>
 
@@ -620,7 +630,7 @@ export function ScanForm({
         !hasContent &&
         !result && (
           <p className="text-xs text-ink-faint font-mono">
-            Armed — waiting for retrieved content
+            Ready. Paste content, or try an example.
           </p>
         )
       )}
@@ -1278,7 +1288,7 @@ export function ScanForm({
                 <WaitingForIntent />
               </div>
             )}
-            <ScanResult result={result} content={content} />
+            <ScanResult result={result} content={content} onMediate={handleMediate} mediating={scanning} />
           </motion.div>
         )}
       </AnimatePresence>
