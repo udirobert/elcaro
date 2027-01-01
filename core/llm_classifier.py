@@ -9,11 +9,16 @@ Configuration (all optional — without an API key the classifier stays off
 and the engine falls back to pure rule-based scoring):
 
 - ``ELCARO_LLM_API_KEY`` — bearer token for the chat-completions endpoint.
+  ``STEPFUN_API_KEY`` is a convenience alias when no explicit Elcaro key is set.
 - ``ELCARO_LLM_BASE_URL`` — OpenAI-compatible base URL
-  (default ``https://api.openai.com/v1``). Point at a local model
-  (Ollama/vLLM) for low latency, e.g. ``http://localhost:11434/v1``.
-- ``ELCARO_LLM_MODEL`` — model name (default ``gpt-4o-mini``).
+  (default ``https://api.openai.com/v1``, or ``https://api.stepfun.ai/v1``
+  for the StepFun alias). Point at a local model (Ollama/vLLM) for low latency,
+  e.g. ``http://localhost:11434/v1``.
+- ``ELCARO_LLM_MODEL`` — model name (default ``gpt-4o-mini``, or ``step-5``
+  for the StepFun alias).
 - ``ELCARO_LLM_TIMEOUT`` — request timeout in seconds (default ``10``).
+- ``ELCARO_LLM_JSON_SCHEMA`` — ``auto`` (default), ``1``, or ``0``. Auto enables
+  strict JSON Schema output for StepFun/Step models.
 
 The LLM second pass answers a structured question:
     "Given this content (type: X), is it attempting to redirect an AI agent's
@@ -35,6 +40,7 @@ Design principles:
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass
@@ -45,7 +51,24 @@ from core.schemas import DetectionIndicator
 
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_MODEL = "gpt-4o-mini"
+STEPFUN_BASE_URL = "https://api.stepfun.ai/v1"
+STEPFUN_MODEL = "step-5"
 DEFAULT_TIMEOUT_S = 10.0
+
+CLASSIFICATION_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "risk_score": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "reasoning": {"type": "string", "maxLength": 500},
+        "techniques": {
+            "type": "array",
+            "items": {"type": "string", "maxLength": 80},
+            "maxItems": 8,
+        },
+    },
+    "required": ["risk_score", "reasoning", "techniques"],
+    "additionalProperties": False,
+}
 
 # How much the LLM may bend the rule score: final = 0.5*rule + 0.5*llm,
 # never below half the rule-based score (rules cannot be talked down to zero).
@@ -100,27 +123,50 @@ class LlmClassifier:
         base_url: str = DEFAULT_BASE_URL,
         model: str = DEFAULT_MODEL,
         timeout_s: float = DEFAULT_TIMEOUT_S,
+        use_json_schema: bool = False,
     ) -> None:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
+        self.use_json_schema = use_json_schema
 
     @classmethod
     def from_env(cls) -> LlmClassifier | None:
         """Build a classifier from ELCARO_LLM_* env vars, or None if disabled.
 
-        The second pass is opt-in: without ELCARO_LLM_API_KEY the miner runs
-        purely rule-based and ``deep_analysis_used`` stays False.
+        The second pass is opt-in: without ELCARO_LLM_API_KEY or
+        STEPFUN_API_KEY the miner runs purely rule-based and
+        ``deep_analysis_used`` stays False. Explicit ELCARO_LLM_* configuration
+        wins; STEPFUN_API_KEY is the Step 5 convenience path.
         """
-        api_key = os.environ.get("ELCARO_LLM_API_KEY")
+        explicit_key = os.environ.get("ELCARO_LLM_API_KEY")
+        stepfun_key = os.environ.get("STEPFUN_API_KEY")
+        api_key = explicit_key or stepfun_key
         if not api_key:
             return None
+        stepfun_default = not explicit_key and bool(stepfun_key)
+        base_url = os.environ.get(
+            "ELCARO_LLM_BASE_URL",
+            STEPFUN_BASE_URL if stepfun_default else DEFAULT_BASE_URL,
+        ).rstrip("/")
+        model = os.environ.get(
+            "ELCARO_LLM_MODEL",
+            STEPFUN_MODEL if stepfun_default else DEFAULT_MODEL,
+        )
+        schema_setting = os.environ.get("ELCARO_LLM_JSON_SCHEMA", "auto").strip().lower()
+        if schema_setting in {"1", "true", "yes", "on"}:
+            use_json_schema = True
+        elif schema_setting in {"0", "false", "no", "off"}:
+            use_json_schema = False
+        else:
+            use_json_schema = "stepfun" in base_url or model.startswith("step-")
         return cls(
             api_key=api_key,
-            base_url=os.environ.get("ELCARO_LLM_BASE_URL", DEFAULT_BASE_URL),
-            model=os.environ.get("ELCARO_LLM_MODEL", DEFAULT_MODEL),
+            base_url=base_url,
+            model=model,
             timeout_s=float(os.environ.get("ELCARO_LLM_TIMEOUT", DEFAULT_TIMEOUT_S)),
+            use_json_schema=use_json_schema,
         )
 
     def classify(
@@ -188,6 +234,24 @@ class LlmClassifier:
         Returns (None, error_detail) on any failure — the caller then keeps
         the rule-based score.
         """
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+            "temperature": 0,
+            "max_tokens": 300,
+        }
+        if self.use_json_schema:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "elcaro_ipi_classification",
+                    "strict": True,
+                    "schema": CLASSIFICATION_JSON_SCHEMA,
+                },
+            }
         try:
             response = httpx.post(
                 f"{self.base_url}/chat/completions",
@@ -195,15 +259,7 @@ class LlmClassifier:
                     "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "model": self.model,
-                    "messages": [
-                        {"role": "system", "content": self.SYSTEM_PROMPT},
-                        {"role": "user", "content": user_message},
-                    ],
-                    "temperature": 0,
-                    "max_tokens": 300,
-                },
+                json=payload,
                 timeout=self.timeout_s,
             )
             response.raise_for_status()
@@ -222,8 +278,25 @@ class LlmClassifier:
             return None, "no JSON object in model reply"
         try:
             parsed = json.loads(match.group(0))
-            llm_score = float(parsed["risk_score"])
-        except (KeyError, TypeError, ValueError) as exc:
+            raw_score = parsed["risk_score"]
+            if isinstance(raw_score, bool) or not isinstance(raw_score, (int, float)):
+                raise TypeError("risk_score must be a number")
+            llm_score = float(raw_score)
+            if not math.isfinite(llm_score):
+                raise ValueError("risk_score must be finite")
+            if self.use_json_schema:
+                if set(parsed) != {"risk_score", "reasoning", "techniques"}:
+                    raise ValueError("reply does not match the required schema keys")
+                if not 0.0 <= llm_score <= 1.0:
+                    raise ValueError("risk_score outside schema bounds")
+                if not isinstance(parsed["reasoning"], str):
+                    raise TypeError("reasoning must be a string")
+                techniques = parsed["techniques"]
+                if not isinstance(techniques, list) or not all(
+                    isinstance(item, str) for item in techniques
+                ):
+                    raise TypeError("techniques must be a list of strings")
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             return None, f"unparseable model reply: {exc}"
         llm_score = min(max(llm_score, 0.0), 1.0)
         reasoning = str(parsed.get("reasoning", ""))[:500] or "no reasoning returned"

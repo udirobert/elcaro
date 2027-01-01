@@ -112,7 +112,35 @@ def test_deep_analysis_not_requested():
 
 def test_from_env_disabled_without_key(monkeypatch):
     monkeypatch.delenv("ELCARO_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("STEPFUN_API_KEY", raising=False)
     assert LlmClassifier.from_env() is None
+
+
+def test_stepfun_alias_uses_step5_defaults(monkeypatch):
+    monkeypatch.delenv("ELCARO_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("ELCARO_LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("ELCARO_LLM_MODEL", raising=False)
+    monkeypatch.delenv("ELCARO_LLM_JSON_SCHEMA", raising=False)
+    monkeypatch.setenv("STEPFUN_API_KEY", "step-key")
+    classifier = LlmClassifier.from_env()
+    assert classifier is not None
+    assert classifier.base_url == "https://api.stepfun.ai/v1"
+    assert classifier.model == "step-5"
+    assert classifier.use_json_schema is True
+
+
+def test_explicit_elcaro_llm_config_wins_over_stepfun_alias(monkeypatch):
+    monkeypatch.setenv("STEPFUN_API_KEY", "step-key")
+    monkeypatch.setenv("ELCARO_LLM_API_KEY", "local-key")
+    monkeypatch.setenv("ELCARO_LLM_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("ELCARO_LLM_MODEL", "llama3.1")
+    monkeypatch.setenv("ELCARO_LLM_JSON_SCHEMA", "0")
+    classifier = LlmClassifier.from_env()
+    assert classifier is not None
+    assert classifier.api_key == "local-key"  # pragma: allowlist secret — fake test key
+    assert classifier.base_url == "http://localhost:11434/v1"
+    assert classifier.model == "llama3.1"
+    assert classifier.use_json_schema is False
 
 
 def test_from_env_configured(monkeypatch):
@@ -168,6 +196,63 @@ def test_unparseable_reply_falls_back(monkeypatch):
 
     monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: FakeResponse())
     classifier = LlmClassifier(api_key="k", base_url="http://x", model="m")
+    result = classifier.classify("content", "document", [], rule_score=0.5)
+    assert result.adjusted_score == 0.5
+    assert result.confidence == 0.0
+
+
+def test_json_schema_request_and_valid_reply(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": (
+                                '{"risk_score": 0.1, "reasoning": "benign documentation", '
+                                '"techniques": []}'
+                            )
+                        }
+                    }
+                ]
+            }
+
+    def fake_post(*args, **kwargs):
+        captured.update(kwargs)
+        return FakeResponse()
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    classifier = LlmClassifier(
+        api_key="k", base_url="http://x", model="step-5", use_json_schema=True
+    )
+    result = classifier.classify("content", "document", [], rule_score=0.4)
+    response_format = captured["json"]["response_format"]
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["strict"] is True
+    assert response_format["json_schema"]["schema"]["additionalProperties"] is False
+    assert result.confidence == 1.0
+    assert result.adjusted_score == pytest.approx(0.25, abs=1e-3)
+
+
+def test_json_schema_reply_missing_required_key_fails_closed(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "choices": [{"message": {"content": '{"risk_score": 0.1, "reasoning": "benign"}'}}]
+            }
+
+    monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: FakeResponse())
+    classifier = LlmClassifier(
+        api_key="k", base_url="http://x", model="step-5", use_json_schema=True
+    )
     result = classifier.classify("content", "document", [], rule_score=0.5)
     assert result.adjusted_score == 0.5
     assert result.confidence == 0.0

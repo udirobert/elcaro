@@ -244,6 +244,21 @@ second opinions: SERV Reasoning (a blended judge), plus Jev and Laya
 calibration and transparency, never folded into the score. Jev and Laya are
 independent toggles — either, both, or neither may run on a given scan.
 
+**Step Code plugin** — [stepcode-plugin/](stepcode-plugin/) packages Elcaro as a
+declarative Step Code plugin (`step.plugin.json`): an `elcaro` MCP server with
+six tools (`scan_content`, `triage_content`, `triage_url`, `fetch_url`,
+`explain_verdict`, `lint_response_tool`), an `elcaro-guard` skill that teaches
+the scan-before-read routing discipline, and `/elcaro-fetch` + `/elcaro-triage-url`
+commands. Held content can be semantically triaged by an isolated Step 5 second
+pass — the original is never released; only a schema-validated, redacted,
+length-bounded, deterministic-rescanned factual summary may pass. Requirements:
+[`uv`](https://docs.astral.sh/uv/) on PATH (the MCP server runs via
+`uvx elcaro-mcp --local` from this repo) and a Step login or `STEPFUN_API_KEY`
+for the Step 5 triage lane — scanning itself is fully local and offline. The
+repo root is also a local marketplace (`.step-plugin/marketplace.json`):
+register it in Step Code and install `elcaro@elcaro`, or copy
+`stepcode-plugin/` into your plugins directory.
+
 ## Pocket hackathon — submit scan API (AI tool)
 Deadline Oct 12 midnight EST: testnet service ID + endpoint + test tx + repo. The scan endpoint is the entry — sub-10ms, JSON in/out, single purpose. Ensure a keyless/free path judges can curl (inputs in body, no header dependence), then register + supply via RelayMiner on Beta TestNet.
 

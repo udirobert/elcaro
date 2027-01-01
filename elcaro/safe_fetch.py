@@ -39,6 +39,7 @@ import json
 import re
 import socket
 import sys
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Any
 
@@ -46,6 +47,7 @@ import httpx
 
 from core import ContentType, IpiDetectionEngine
 from core.agent_view import held, scan_text
+from core.semantic_triage import semantic_triage
 
 MAX_BYTES = 2_000_000
 MAX_CHARS = 200_000
@@ -196,6 +198,16 @@ def extract_text(body: bytes, content_type: str) -> tuple[str, str]:
     raise FetchError("unreadable content")
 
 
+@dataclass
+class FetchedText:
+    """Internal result of the fetch+extract stage: raw readable text plus
+    metadata. Never returned to callers of the public boundary functions."""
+
+    text: str
+    kind: str
+    status: int
+
+
 # ── The retrieval boundary ────────────────────────────────────────────────────
 
 
@@ -265,22 +277,18 @@ def _fetch_hop(
     }
 
 
-def safe_fetch(
+def _fetch_text(
     url: str,
     *,
-    engine: IpiDetectionEngine | None = None,
     client: httpx.Client | None = None,
     allow_private: bool = False,
     max_bytes: int = MAX_BYTES,
-    max_chars: int = MAX_CHARS,
-) -> dict[str, Any]:
-    """Fetch url, extract readable text, scan it, return the metadata-only
-    agent view. The raw response body never leaves this function, and no
-    URL, host, header, or exception text is reflected into the result.
+) -> FetchedText | dict[str, Any]:
+    """Fetch and extract readable text, or return a held() error envelope.
 
-    allow_private skips the SSRF guard for tests that inject a fixture
-    transport — it requires an explicit client and is not reachable from
-    the CLI or the MCP tool.
+    Shared retrieval core for safe_fetch and triage_fetch. On success returns
+    FetchedText (raw extracted text — internal use only); on any failure
+    returns the same fail-closed held() dict safe_fetch has always produced.
     """
     owns_client = client is None
     try:
@@ -293,6 +301,7 @@ def safe_fetch(
             limits=httpx.Limits(max_keepalive_connections=0),
         )
         logical = _parse_url(url)
+        hop: dict[str, Any] = {}
         for _ in range(MAX_REDIRECTS + 1):
             try:
                 hop = _fetch_hop(client, logical, allow_private, max_bytes)
@@ -342,19 +351,7 @@ def safe_fetch(
             return held("review_required", str(e))
         if not text.strip():
             return held("review_required", "no readable text")
-
-        view = scan_text(text, ContentType.WEBPAGE, engine=engine, max_chars=max_chars)
-        # Safe extraction metadata only — the fetched URL, redirect target,
-        # and response headers are never reported back.
-        view.setdefault("truncated", False)
-        view.update(
-            {
-                "http_status": hop["status"],
-                "extraction": kind,
-                "chars": len(text),
-            }
-        )
-        return view
+        return FetchedText(text=text, kind=kind, status=hop["status"])
     except FetchError as e:
         return held("review_required", str(e))
     except Exception:
@@ -362,6 +359,83 @@ def safe_fetch(
     finally:
         if owns_client and client is not None:
             client.close()
+
+
+def safe_fetch(
+    url: str,
+    *,
+    engine: IpiDetectionEngine | None = None,
+    client: httpx.Client | None = None,
+    allow_private: bool = False,
+    max_bytes: int = MAX_BYTES,
+    max_chars: int = MAX_CHARS,
+) -> dict[str, Any]:
+    """Fetch url, extract readable text, scan it, return the metadata-only
+    agent view. The raw response body never leaves this function, and no
+    URL, host, header, or exception text is reflected into the result.
+
+    allow_private skips the SSRF guard for tests that inject a fixture
+    transport — it requires an explicit client and is not reachable from
+    the CLI or the MCP tool.
+    """
+    extracted = _fetch_text(
+        url,
+        client=client,
+        allow_private=allow_private,
+        max_bytes=max_bytes,
+    )
+    if isinstance(extracted, dict):
+        return extracted
+    view = scan_text(extracted.text, ContentType.WEBPAGE, engine=engine, max_chars=max_chars)
+    # Safe extraction metadata only — the fetched URL, redirect target,
+    # and response headers are never reported back.
+    view.setdefault("truncated", False)
+    view.update(
+        {
+            "http_status": extracted.status,
+            "extraction": extracted.kind,
+            "chars": len(extracted.text),
+        }
+    )
+    return view
+
+
+def triage_fetch(
+    url: str,
+    *,
+    provider=None,
+    client: httpx.Client | None = None,
+    allow_private: bool = False,
+    max_bytes: int = MAX_BYTES,
+    max_summary_chars: int = 700,
+) -> dict[str, Any]:
+    """Fetch url and run isolated semantic triage inside the retrieval
+    boundary. The raw page text never leaves this function — only the
+    triage verdict (bounded summary, review, or quarantine) is returned.
+    Fetch failures degrade to the same fail-closed held() envelope as
+    safe_fetch."""
+    extracted = _fetch_text(
+        url,
+        client=client,
+        allow_private=allow_private,
+        max_bytes=max_bytes,
+    )
+    if isinstance(extracted, dict):
+        return extracted
+    result = semantic_triage(
+        extracted.text,
+        ContentType.WEBPAGE,
+        max_summary_chars=max_summary_chars,
+        provider=provider,
+    )
+    result.update(
+        {
+            "http_status": extracted.status,
+            "extraction": extracted.kind,
+            "chars": len(extracted.text),
+        }
+    )
+    return result
 
 
 def main(argv: list[str]) -> int:

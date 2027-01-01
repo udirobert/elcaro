@@ -427,3 +427,118 @@ def test_allow_private_without_injected_client_is_refused():
 def test_normal_fetch_reports_truncated_false():
     result = _fetch(body=_html(f"<p>{CLEAN}</p>"))
     assert result["truncated"] is False
+
+
+# ── triage_fetch: semantic triage inside the retrieval boundary ───────────────
+
+
+class _FakeTriageProvider:
+    def __init__(self, result=None, error=None):
+        self.result = result
+        self.error = error
+        self.calls = []
+
+    def triage(self, content, content_type, **kwargs):
+        self.calls.append((content, content_type, kwargs))
+        if self.error is not None:
+            raise self.error
+        return self.result
+
+
+def _triage_result(**overrides):
+    from core.semantic_triage import SemanticTriageModelResult
+
+    values = dict(
+        injection_confidence=0.1,
+        hold_explanation="Imperative documentation phrasing triggered the hold.",
+        safe_summary="The page describes routine maintenance scheduling.",
+        summary_releasable=True,
+    )
+    values.update(overrides)
+    return SemanticTriageModelResult(**values)
+
+
+def test_triage_fetch_releases_bounded_summary_for_held_page():
+    from elcaro.safe_fetch import triage_fetch
+
+    provider = _FakeTriageProvider(result=_triage_result())
+    result = triage_fetch(
+        URL,
+        provider=provider,
+        client=_client(body=_html(f"<p>{INJECTION}</p>")),
+        allow_private=True,
+    )
+    assert result["action"] == "bounded_summary"
+    assert result["release_mode"] == "bounded_summary"
+    assert "maintenance scheduling" in result["safe_content"]
+    assert result["http_status"] == 200
+    assert result["extraction"] == "html"
+    # Raw page text and payload never leak into the output.
+    assert INJECTION not in str(result)
+    assert "<script>" not in str(result)
+    # The provider saw the extracted text but the caller never did.
+    assert INJECTION in provider.calls[0][0]
+
+
+def test_triage_fetch_holds_when_provider_not_releasable():
+    from elcaro.safe_fetch import triage_fetch
+
+    provider = _FakeTriageProvider(
+        result=_triage_result(summary_releasable=False, injection_confidence=0.9)
+    )
+    result = triage_fetch(
+        URL,
+        provider=provider,
+        client=_client(body=_html(f"<p>{INJECTION}</p>")),
+        allow_private=True,
+    )
+    assert result["action"] == "quarantine"
+    assert result["release_mode"] == "none"
+    assert "summary_not_releasable" in result["rejection_reasons"]
+    assert "high_injection_confidence" in result["rejection_reasons"]
+    assert INJECTION not in str(result)
+
+
+def test_triage_fetch_without_provider_keeps_hold():
+    from elcaro.safe_fetch import triage_fetch
+
+    result = triage_fetch(
+        URL,
+        provider=None,
+        client=_client(body=_html(f"<p>{INJECTION}</p>")),
+        allow_private=True,
+    )
+    # No env key in tests: deterministic hold stands, nothing released.
+    assert result["action"] == "quarantine"
+    assert result["release_mode"] == "none"
+    assert result["step5_used"] is False
+    assert INJECTION not in str(result)
+
+
+def test_triage_fetch_degrades_fail_closed_on_fetch_errors():
+    from elcaro.safe_fetch import triage_fetch
+
+    result = triage_fetch(
+        URL,
+        client=_client(body=b"", status=500),
+        allow_private=True,
+    )
+    assert result["action"] == "review"
+    assert result["safe_content"] == ""
+
+
+def test_triage_fetch_allowed_page_needs_no_step5():
+    from elcaro.safe_fetch import triage_fetch
+
+    provider = _FakeTriageProvider(result=_triage_result())
+    result = triage_fetch(
+        URL,
+        provider=provider,
+        client=_client(body=_html(f"<p>{CLEAN}</p>")),
+        allow_private=True,
+    )
+    assert result["action"] == "allow"
+    assert result["release_mode"] == "original"
+    assert result["step5_used"] is False
+    assert provider.calls == []
+    assert CLEAN in result["safe_content"]

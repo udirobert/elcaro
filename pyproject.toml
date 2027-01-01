@@ -18,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 elcaro = "elcaro.cli:main"
+elcaro-mcp = "app.mcp_server:main"
 
 [project.optional-dependencies]
 miner = [
@@ -63,7 +64,7 @@ all = [
 ]
 
 [tool.setuptools]
-packages = ["core", "core.detectors", "redteam", "metering", "gateway", "elcaro"]
+packages = ["core", "core.detectors", "redteam", "metering", "gateway", "elcaro", "app"]
 
 [tool.setuptools.package-data]
 elcaro = ["dashboard.html"]

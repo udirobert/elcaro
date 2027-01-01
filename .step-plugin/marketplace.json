@@ -1,0 +1,11 @@
+{
+  "name": "elcaro",
+  "description": "Elcaro prompt-injection defense plugins for Step Code. Source: https://github.com/udirobert/elcaro",
+  "plugins": [
+    {
+      "name": "elcaro",
+      "description": "Prompt-injection defense for Step Code agents: scan-before-read retrieval boundaries plus isolated Step 5 semantic triage with bounded safe summaries.",
+      "source": "./stepcode-plugin"
+    }
+  ]
+}
