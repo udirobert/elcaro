@@ -40,10 +40,22 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   `quarantine` at 0.66 (triage confidence 0.97, nothing released); benign
   StepFun docs pages pass or mediate to bounded summaries (the quickstart
   page releases a schema-validated 1090-char summary instead of raw markup).
+- **Demo surface built (2027-01-01, `397aa88`/`a0922d0`):** the scan page now
+  shows the triage lane — an opt-in toggle renders rules-alone verdicts
+  side-by-side with the bounded-summary outcome, with one-click specimens
+  (benign docs held at 0.45 mediating to a summary; secret-path exfiltration
+  quarantined at 0.66 with triage concurring at 0.97). Verified end-to-end
+  through the live endpoint with the Neon stand-in and remotely with a clean
+  `next build`. Also fixed in passing: the plugin skill had never been
+  committed at all (swallowed by the generic `skills/` gitignore rule) and
+  its routing instructions were impossible to follow — `triage_url` is now
+  the primary retrieval verb.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
-  check in the Step Code TUI, and the demo recording. Note the StepFun docs
-  restructured in late December — sweep URLs use the `/docs/en/` tree.
+  check in the Step Code TUI, and the demo recording. The scan-page demo
+  needs the miner deployed with a triage provider key to light up for
+  judges. Note the StepFun docs restructured in late December — sweep URLs
+  use the `/docs/en/` tree.
 
 ## Frontier Security Hackathon 2027 — registered
 
