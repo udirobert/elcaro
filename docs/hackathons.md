@@ -141,11 +141,20 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   for the submission's final evidence. If step-5's mediation quality
   differs materially from the stand-in, that is a finding for the writeup,
   not a bug — the architecture deliberately isolates the provider.
+- **Plugin install verified (2027-01-01, Step Code 0.3.1):** the headless-TUI
+  problem is solved — tmux is a real terminal emulator, the TUI renders fully
+  and `capture-pane` reads it. `step install stepcode-plugin/` succeeds and
+  the resource configuration TUI discovers the plugin with `elcaro-guard`
+  enabled; the manifest matches Step Code's own authoritative plugin-format
+  reference exactly. Remaining behind the startup sign-in gate: the
+  interactive `/plugin marketplace add` flow, slash-command availability, and
+  live MCP spawn — all need one Step credential, the same credential that
+  unblocks Step 5 validation.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
-  proves the pipeline, not the sponsor model), interactive `/plugin` install
-  check in the Step Code TUI (the TUI renders nothing in a headless pty —
-  likely needs a real terminal or manual verification). Note the StepFun
-  docs restructured in late December — sweep URLs use the `/docs/en/` tree.
+  proves the pipeline, not the sponsor model — probed 2027-01-01: the env key
+  is the Neon stand-in, real StepFun endpoint returns 401), interactive
+  `/plugin` flow post-login. Note the StepFun docs restructured in late
+  December — sweep URLs use the `/docs/en/` tree.
 
 ## Frontier Security Hackathon 2027 — registered
 
