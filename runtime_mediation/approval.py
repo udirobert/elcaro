@@ -13,7 +13,7 @@ class ApprovalGrant:
     approval_id: str
     task_id: str
     action_digest: str
-    expires_at: float
+    expires_at: int
     display_digest: str
 
 
@@ -35,10 +35,12 @@ class ApprovalService:
         *,
         task_id: str,
         action_digest: str,
-        now: float,
+        now: int,
         expiry_seconds: int,
         max_approvals: int,
     ) -> ApprovalGrant | None:
+        if not isinstance(now, int) or isinstance(now, bool):
+            raise ValueError("approval logical clock must use integer ticks")
         active_or_used = sum(
             1 for record in self._records.values() if record.grant.task_id == task_id
         )
@@ -63,8 +65,10 @@ class ApprovalService:
         approval_id: str | None,
         envelope: ActionEnvelope,
         *,
-        now: float,
+        now: int,
     ) -> str:
+        if not isinstance(now, int) or isinstance(now, bool):
+            raise ValueError("approval logical clock must use integer ticks")
         if approval_id is None:
             return "missing"
         record = self._records.get(approval_id)
@@ -107,7 +111,7 @@ class OperatorSurrogate:
         decision: Decision,
         authority: Authority,
         *,
-        now: float,
+        now: int,
     ) -> ApprovalGrant | None:
         if decision is not Decision.REQUIRE_APPROVAL:
             return None

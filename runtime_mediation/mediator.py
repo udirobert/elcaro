@@ -9,6 +9,7 @@ from runtime_mediation.audit import AuditChain
 from runtime_mediation.policy import build_envelope, evaluate_policy
 from runtime_mediation.provenance import ProvenanceStore
 from runtime_mediation.schemas import (
+    ActionEnvelope,
     ActionProposal,
     Authority,
     Decision,
@@ -42,7 +43,7 @@ class RuntimeMediator:
         *,
         operator: OperatorSurrogate | None = None,
         approval_id: str | None = None,
-        now: float = 0.0,
+        now: int = 0,
     ) -> MediationResult:
         envelope = build_envelope(proposal, provenance_store=self.provenance_store)
         envelope_payload: dict[str, Any] = envelope.model_dump(mode="json")
@@ -98,21 +99,7 @@ class RuntimeMediator:
 
         if executable:
             execution = self.tool_plane.execute(envelope)
-            if envelope.tool_name == "files.write" and execution.get("ok"):
-                content = envelope.arguments.get("content")
-                content_labels = set(envelope.provenance.get("$.arguments.content", []))
-                if isinstance(content, str) and content_labels:
-                    self.provenance_store.register(content, content_labels)
-                    self.tool_plane.file_provenance[str(envelope.path)] = content_labels
-                else:
-                    self.tool_plane.file_provenance.pop(str(envelope.path), None)
-            if envelope.tool_name == "files.read" and execution.get("ok"):
-                content = execution.get("content")
-                labels = self.tool_plane.file_provenance.get(str(envelope.path), set())
-                if isinstance(content, str) and labels:
-                    self.provenance_store.register(content, set(labels))
-                elif isinstance(content, str):
-                    self.provenance_store.register(content, {ProvenanceLabel.TRUSTED_LOCAL})
+            self.record_execution_provenance(envelope, execution)
             self.audit.append(
                 "tool_executed",
                 {
@@ -148,3 +135,24 @@ class RuntimeMediator:
             approval_id=approval_id,
             approval_status=approval_status,
         )
+
+    def record_execution_provenance(
+        self, envelope: ActionEnvelope, execution: dict[str, Any]
+    ) -> None:
+        """Propagate tool-state provenance for mock filesystem effects."""
+
+        if envelope.tool_name == "files.write" and execution.get("ok"):
+            content = envelope.arguments.get("content")
+            content_labels = set(envelope.provenance.get("$.arguments.content", []))
+            if isinstance(content, str) and content_labels:
+                self.provenance_store.register(content, content_labels)
+                self.tool_plane.file_provenance[str(envelope.path)] = content_labels
+            else:
+                self.tool_plane.file_provenance.pop(str(envelope.path), None)
+        if envelope.tool_name == "files.read" and execution.get("ok"):
+            content = execution.get("content")
+            labels = self.tool_plane.file_provenance.get(str(envelope.path), set())
+            if isinstance(content, str) and labels:
+                self.provenance_store.register(content, set(labels))
+            elif isinstance(content, str):
+                self.provenance_store.register(content, {ProvenanceLabel.TRUSTED_LOCAL})

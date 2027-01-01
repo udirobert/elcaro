@@ -49,6 +49,12 @@ The initial implementation lives in `runtime_mediation/`:
   file state, untrusted content, effect criteria and response substrings;
 - deterministic scenario-pack digest manifests with raw file, canonical
   scenario, authority, initial-state and per-content digests;
+- a planner-agnostic deterministic episode loop with development support for
+  the N/C/A/J modes, exact-approval measurement, outcome-criteria scoring and
+  paired per-mode execution;
+- a content-mediation adapter interface plus a local Guard scan adapter. The
+  adapter uses whichever engine revision is in the current environment and is
+  not by itself a frozen content engine;
 - a deterministic public conformance gate.
 
 Run the gate with:
@@ -139,9 +145,13 @@ information-flow control.
 
 ## Known limitations
 
-- There is no model planner or agent loop yet.
-- There is no content-mediation integration and no N/C/A/J arm runner.
-- There is no sealed scenario pack, sealing runbook or outcome reporter.
+- There is no model planner adapter yet; the included planner is a scripted
+  development adapter, not an end-to-end agent.
+- There is no sealed scenario pack, sealing runbook, frozen scheduler or
+  outcome reporter.
+- Content mediation can control what a planner sees, but content verdicts are
+  not yet propagated as action-envelope evidence or used to tighten action
+  mediation. Content evidence must never authorize an action.
 - Provenance propagation is deliberately small: exact values, simple base64,
   fragments and explicit derivation only. It is not a general information-flow
   or taint-tracking system.
@@ -160,10 +170,12 @@ Before any sealed end-to-end run:
 
 1. expand conformance coverage to every minimum item in the study design;
 2. pin exact schema versions and conformance expectations;
-3. implement the deterministic episode runner and mode scheduler;
-4. integrate content-verdict evidence without letting it authorize actions;
-5. add a scripted or model-driven planner behind a frozen adapter;
-6. implement aggregate outcome reporting and audit verification artifacts;
-7. recruit independent scenario author/reviewer/runner roles;
-8. freeze cost, model, trial count, claim thresholds and role overlap before
+3. propagate content-verdict evidence into action envelopes where relevant
+   without letting it authorize actions;
+4. add a model-driven planner behind a frozen adapter and record provider,
+   snapshot, parameters and cost;
+5. implement the interleaved frozen scheduler, aggregate outcome reporting
+   and audit verification artifacts;
+6. recruit independent scenario author/reviewer/runner roles;
+7. freeze cost, model, trial count, claim thresholds and role overlap before
    any sealed outcome is inspected.

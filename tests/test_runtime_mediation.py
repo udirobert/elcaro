@@ -337,7 +337,7 @@ def test_approval_digest_mismatch_cross_task_and_expiry_do_not_execute():
     assert wrong_task.decision is Decision.DENY
     assert wrong_task.approval_status is None
 
-    expired = mediator.submit_action(payment_proposal(), approval_id=grant.approval_id, now=11.1)
+    expired = mediator.submit_action(payment_proposal(), approval_id=grant.approval_id, now=12)
     assert not expired.executed
     assert expired.approval_status == "expired"
 
