@@ -104,6 +104,10 @@ coverage.xml
 .zencoder/
 skills/
 skills-lock.json
+# The Step Code plugin ships its own skill resources — these are product,
+# not local agent-skill state.
+!stepcode-plugin/skills/
+!stepcode-plugin/skills/**
 
 # Local-only docs (not for public repo)
 docs/hackathon-tracker.md
