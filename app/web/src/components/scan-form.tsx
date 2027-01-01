@@ -4,7 +4,7 @@ import { useState, useRef, useCallback, useEffect, useSyncExternalStore } from "
 import Link from "next/link";
 import { motion, AnimatePresence, useAnimation, useReducedMotion } from "framer-motion";
 import type { ContentType, ScanError, ScanResponse } from "@/lib/types";
-import { scanContent, isError, fetchUrlAvailable, fetchUrlContent, isFetchUrlError, fetchMinerConfig } from "@/lib/api";
+import { scanContent, scanUrl, isError, fetchUrlAvailable, fetchUrlContent, isFetchUrlError, fetchMinerConfig } from "@/lib/api";
 import type { MinerConfig } from "@/lib/api";
 import { trackFunnel } from "@/lib/analytics";
 import { CONTENT_TYPES, EXAMPLES, type ExamplePayload } from "@/lib/constants";
@@ -436,6 +436,49 @@ export function ScanForm({
     await runScanWith(content, contentType, { triage: true });
   }
 
+  // Scan-any-URL: server-side retrieval inside the miner's SSRF guard,
+  // robots.txt respected. Honest envelopes (robots_disallowed, fetch_failed)
+  // surface as guidance text, not fabricated verdicts.
+  const [scanningUrl, setScanningUrl] = useState(false);
+  async function handleScanUrl(url: string) {
+    if (scanningRef.current) return;
+    scanningRef.current = true;
+    setScanningUrl(true);
+    setUrlIntercepted(false);
+    setScanning(true);
+    setScanStatusIndex(0);
+    setResult(null);
+    resultRef.current = null;
+    clearScanError();
+    trackFunnel("scan.started", { content_type: "webpage", url_scan: true });
+    try {
+      const response = await scanUrl(url, { triage: triageEnabled });
+      if ("error" in response && !("risk_score" in response)) {
+        // honest envelope — robots refusal, fetch failure, transport error
+        const detail = "detail" in response ? response.detail : undefined;
+        setError(
+          response.error === "robots_disallowed"
+            ? "That site's robots.txt doesn't permit automated fetching — respecting it is the point. Paste the page text instead."
+            : response.error === "fetch_failed"
+              ? "The URL couldn't be retrieved inside the fetch guard — it may be unreachable, or not a public page. Paste the page text instead."
+              : detail || "The URL scan failed."
+        );
+      } else {
+        const verdict = response as ScanResponse;
+        setResult(verdict);
+        resultRef.current = verdict;
+        trackFunnel("scan.verdict", {
+          risk_level: verdict.risk_level,
+          risk_score: Number((verdict.risk_score ?? 0).toFixed(2)),
+        });
+      }
+    } finally {
+      scanningRef.current = false;
+      setScanningUrl(false);
+      setScanning(false);
+    }
+  }
+
   // Shared specimen loader — clears verdict/error/history annotations and
   // cancels in-flight typing before replacing the input. It never scans and
   // never touches the reasoner toggles.
@@ -789,10 +832,16 @@ export function ScanForm({
           <span className="text-ink-muted">
             Scanning the URL text itself says nothing about the page behind it — a clean
             verdict here would be meaningless, so the scan wasn&apos;t run.{" "}
-            {fetchUrlEnabled
-              ? "Fetch the page below, then scan what comes back."
-              : "Paste the page's text instead, or use elcaro fetch locally — it retrieves and scans inside the trust boundary."}
+            Scan the page server-side instead — the miner fetches inside its
+            SSRF guard and respects robots.txt — or paste the page&apos;s text.
           </span>
+          <button
+            onClick={() => handleScanUrl(content.trim())}
+            disabled={scanningUrl}
+            className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal/90 transition-colors disabled:opacity-50"
+          >
+            {scanningUrl ? "Fetching and scanning…" : "Scan this URL"}
+          </button>
         </motion.div>
       )}
 

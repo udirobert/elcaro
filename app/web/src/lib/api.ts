@@ -1,5 +1,34 @@
 import type { ScanRequest, ScanResponse, ScanError, FetchUrlResponse, FetchUrlError } from "./types";
 
+// Scan-any-URL: the miner fetches inside its SSRF guard, respects
+// robots.txt, and scans what comes back. Error envelopes (robots_disallowed,
+// fetch_failed) arrive as 200s from the miner — they describe reality, not
+// failure — so the caller inspects the payload rather than the status.
+export async function scanUrl(
+  url: string,
+  opts?: { triage?: boolean }
+): Promise<(ScanResponse & { fetched?: boolean; extraction?: string; fetched_chars?: number; http_status?: number }) | ScanError | { error: string; detail?: string }> {
+  try {
+    const response = await fetch("/api/scan-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, triage_enabled: opts?.triage ?? false }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      return {
+        error: data.error || "URL scan failed",
+        detail: data.detail || data.message,
+        retry_after_seconds: data.retry_after_seconds,
+        upgrade: data.upgrade,
+      };
+    }
+    return data;
+  } catch {
+    return { error: "Network error", detail: "Could not reach the scanner." };
+  }
+}
+
 export async function scanContent(
   request: ScanRequest
 ): Promise<ScanResponse | ScanError> {

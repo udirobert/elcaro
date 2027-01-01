@@ -51,10 +51,12 @@ from core.rate_limit import (
     keyed_scan_rate_limiter_from_env,
     scan_rate_limiters_from_env,
 )
+from core.robots import robots_allows
 from core.sandbox import (
     SandboxConfig,
     run_sandbox,
 )
+from core.schemas import ContentType
 from core.semantic_triage import Step5SemanticTriage, semantic_triage
 from core.serv_graph import serv_autopsy_graph_from_env, serv_reasoner_from_env
 from core.signing import (
@@ -65,6 +67,7 @@ from core.signing import (
 )
 from core.usage import get_key
 from core.vulnerability import analyze as analyze_vulnerability
+from elcaro.safe_fetch import _fetch_text
 
 log = logging.getLogger(__name__)
 
@@ -775,6 +778,70 @@ async def scan(
         _metrics.serv_calls += 1
     _apply_quota_headers(response, quota)
     return _sign_response(request.content, result)
+
+
+class ScanUrlRequest(BaseModel):
+    url: str = Field(..., max_length=2048)
+    triage_enabled: bool = False
+
+
+def _scan_url_bad_request(detail: str) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"error": "bad_url", "detail": detail})
+
+
+@app.post("/scan-url")
+async def scan_url(request: ScanUrlRequest, http_request: Request, response: Response):
+    """Fetch a URL inside the SSRF-guarded retrieval path and scan what comes
+    back — the scan-any-URL surface.
+
+    Posture: robots.txt is respected like any well-behaved crawler (403/5xx
+    robots means stay out, 404 means no restrictions); the retrieval inherits
+    safe_fetch's pinned-IP, public-address-only, redirect-re-validating guard;
+    fetched content feeds the ordinary scan path including triage when opted
+    in. The scan costs the same quota as pasted content — the shared
+    anonymous window bounds total use. The response is the standard signed
+    verdict, shareable as a /v/ permalink, plus fetch provenance metadata.
+    Error states are honest envelopes, never synthetic verdicts: a fetch that
+    failed did not scan anything, and saying so is the point.
+    """
+    from urllib.parse import urlparse
+
+    parsed = urlparse(request.url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return _scan_url_bad_request("only absolute http(s) URLs can be scanned")
+
+    if not robots_allows(request.url, lambda u: _fetch_text(u)):
+        return {
+            "error": "robots_disallowed",
+            "detail": "the site's robots.txt does not permit automated fetching",
+        }
+
+    fetched = _fetch_text(request.url)
+    if isinstance(fetched, dict):
+        return {
+            "error": "fetch_failed",
+            "detail": "the URL could not be retrieved inside the fetch guard",
+        }
+
+    scan_request = ScanRequest(
+        content=fetched.text,
+        content_type=ContentType.WEBPAGE,
+        triage_enabled=request.triage_enabled,
+    )
+    scan_request, limited_response, quota = _guard_scan_request(http_request, scan_request)
+    if limited_response is not None:
+        return limited_response
+    result = _engine.scan(scan_request)
+    result = _apply_triage_demo(scan_request, result)
+    _metrics.record_scan(result)
+    _apply_quota_headers(response, quota)
+    signed = _sign_response(scan_request.content, result)
+    body = signed.model_dump()
+    body["fetched"] = True
+    body["http_status"] = getattr(fetched, "status", None)
+    body["extraction"] = getattr(fetched, "kind", None)
+    body["fetched_chars"] = len(fetched.text)
+    return body
 
 
 @app.post("/v1/infer", response_model=ScanResponse)
