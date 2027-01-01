@@ -9,7 +9,15 @@ import time
 
 import pytest
 
-from core import ContentType, IpiDetectionEngine, RiskLevel, ScanRequest, TechniqueClass
+from core import (
+    ContentType,
+    DetectionIndicator,
+    IpiDetectionEngine,
+    RiskLevel,
+    ScanRequest,
+    TechniqueClass,
+)
+from core.schemas import EvidenceContext, Severity
 
 
 @pytest.fixture
@@ -335,6 +343,20 @@ def test_system_prompt_scanned_not_trusted(engine):
 
 
 # ── Scoring ───────────────────────────────────────────────────────────────────
+
+
+def test_single_technique_class_gets_no_breadth_bonus(engine):
+    """Breadth means independent mechanism coverage, not one loud indicator."""
+    indicator = DetectionIndicator(
+        technique_class=TechniqueClass.AUTHORITY,
+        technique_name="authority:test_signal",
+        severity=Severity.HIGH,
+        confidence=0.75,
+        evidence=EvidenceContext(matched_text="test evidence", char_offset=0),
+        location="body",
+        explanation="test indicator",
+    )
+    assert engine._compute_score([indicator]) == pytest.approx(0.75)
 
 
 def test_multi_technique_increases_score(engine):

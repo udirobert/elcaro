@@ -696,7 +696,7 @@ class IpiDetectionEngine:
         distinct_classes = {ind.technique_class for ind in indicators}
         class_bonus = (
             min(len(distinct_classes) * 0.08, 0.3)
-            if max_confidence >= BREADTH_BONUS_CONFIDENCE_FLOOR
+            if len(distinct_classes) >= 2 and max_confidence >= BREADTH_BONUS_CONFIDENCE_FLOOR
             else 0.0
         )
 

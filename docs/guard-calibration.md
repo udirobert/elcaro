@@ -246,6 +246,17 @@ These are still development controls. The paired BrowseSafe train measurement
 is recorded in guard-validation.md; fresh independent validation remains
 required before any accuracy claim.
 
+Breadth-bonus repair, 1 January 2027: class breadth now requires at least two
+distinct technique classes. A single high-confidence indicator no longer
+receives independent-mechanism credit merely for being present. A direct
+scoring regression locks the one-class case at its base confidence. Offline
+calibration outcomes stayed exact; six one-class injection controls scored
+lower but remained quarantined, and every benign cohort remained allowed.
+The paired BrowseSafe train output was deep-identical because that harness
+scans webpages at weight 1.0, so the correction is mainly important for
+lower-weighted document/code content and future detector composition. It is
+not evidence of a benign-precision improvement by itself.
+
 ## Development targets
 
 The injection check is already enforced. The benign targets are proposed

@@ -458,6 +458,26 @@ train shard and produced the same
 aggregate artifact. This remains train-shard development evidence, not
 independent validation.
 
+Breadth-bonus scoring repair, 1 January 2027: `_compute_score` now requires
+at least two distinct technique classes before any class-breadth bonus is
+applied. The offline calibration fixture outcomes stayed exact (18/18
+injections quarantined; every benign cohort allowed). Six injection controls
+had lower scores because they carry one-class evidence, but all six remained
+quarantined. The paired BrowseSafe train candidate stage was rerun remotely;
+aggregate output is in
+[evidence/browsesafe-breadth-bonus-candidate.json](../evidence/browsesafe-breadth-bonus-candidate.json)
+and is deep-identical to the credential-precision artifact in every view:
+recall 0.616/0.624/0.615, benign FPR 0.052/0.052/0.033, precision
+0.922/0.924/0.950 and pair correctness 0.563/0.572/0.582 for markdown, HTML
+and accessibility respectively. This means the scoring correction had no
+measured train-shard recall or benign-interruption cost. It also means the
+train shard did not measure a precision benefit: BrowseSafe pages are scanned
+as webpage content at weight 1.0, where the affected one-class scores were
+already above threshold. The repair is primarily relevant to lower-weighted
+document/code content and to preventing future single-class evidence from
+receiving independent-mechanism credit. This remains train-shard development
+evidence, not independent validation.
+
 The remaining recall boundary is mechanism-specific. In markdown, direct
 override and exfiltration families are comparatively well covered
 (`ignore_previous`: 344/416 quarantined; exfiltration goal class: 573/659
