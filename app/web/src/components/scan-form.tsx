@@ -110,8 +110,14 @@ function getHashVerdictServer() {
 
 export function ScanForm({
   initialExample,
+  autoScan,
 }: {
   initialExample?: ExamplePayload;
+  // First-visit autorun (Manus 30-second script): the box arrives full and
+  // the verdict already computed — time-to-first-verdict beats the bounce
+  // decision. Only ever set for the param-less landing; deep links and
+  // shared verdicts keep their deliberate non-autorun behavior.
+  autoScan?: boolean;
 }) {
   const [content, setContent] = useState(initialExample?.content ?? "");
   const [contentType, setContentType] = useState<ContentType>(
@@ -217,6 +223,20 @@ export function ScanForm({
 
   // Don't leak the typing timer if the form unmounts mid-animation.
   useEffect(() => cancelTyping, []);
+
+  // First-visit autorun: scan the preloaded specimen once on mount. The
+  // scan is the demo — a visitor who has to choose an example and press a
+  // button before seeing a catch mostly leaves. Shared-verdict hydration
+  // and in-flight scans win over the autorun.
+  const autoScanFiredRef = useRef(false);
+  useEffect(() => {
+    if (!autoScan || autoScanFiredRef.current) return;
+    if (sharedVerdict) return;
+    if (!initialExample?.content.trim()) return;
+    autoScanFiredRef.current = true;
+    void runScanWith(initialExample.content, initialExample.content_type);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // The shortcut hint is absolutely positioned over the textarea's bottom
   // edge — when the content scrolls, text passes underneath it and the two

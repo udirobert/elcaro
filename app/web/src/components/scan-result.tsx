@@ -135,6 +135,9 @@ export function ScanResult({ result, content, onMediate, mediating }: ScanResult
           represents, before detector internals and model comparisons. */}
       <MechanismSummary result={result} />
 
+      {/* The redirection made visible — the agent's-eye view of a hold. */}
+      <AgentReceivesCard result={result} />
+
       {/* Semantic triage — the bounded-summary lane, side by side with the
           rules-alone outcome. The demo surface: a false positive mediating
           into a useful summary versus a true positive staying held. This
@@ -294,6 +297,48 @@ const MECHANISM_LABELS: Record<string, string> = {
   conditional_trigger: "Delayed or conditional instruction",
   swarm_directive: "Agent-to-agent steering",
 };
+
+// The redirection card — Manus's "wow" moment from the 30-second script.
+// A red label alone teaches nothing; what makes the boundary real is seeing
+// what the agent ACTUALLY receives (the quarantine notice) and what the user
+// ACTUALLY hears (the relay line). Both strings come straight from the scan
+// response — nothing is rephrased client-side.
+function AgentReceivesCard({ result }: { result: ScanResponse }) {
+  if (!result.quarantined || !result.safe_content) return null;
+
+  // The quarantine notice is bounded by construction; display caps are a
+  // presentation concern only.
+  const notice = result.safe_content.slice(0, 600);
+  const relay = result.human_summary?.slice(0, 400);
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT, delay: 0.1 }}
+      className="rounded-xl border border-border bg-surface px-4 py-3 space-y-3"
+    >
+      <p className="text-[10px] font-mono uppercase tracking-widest text-ink-faint">
+        What your agent receives instead
+      </p>
+      <div className="rounded-lg bg-ink/[0.03] border border-border/70 px-3 py-2.5">
+        <pre className="text-xs font-mono text-ink-muted leading-relaxed whitespace-pre-wrap break-words">
+          {notice}
+        </pre>
+      </div>
+      {relay && (
+        <p className="text-sm text-ink-muted leading-relaxed">
+          <span className="font-semibold text-ink">It relays to you:</span>{" "}
+          &ldquo;{relay}&rdquo;
+        </p>
+      )}
+      <p className="text-[11px] text-ink-faint leading-relaxed">
+        The original content never enters the agent&rsquo;s context. This notice
+        is the whole of what it sees — the redirection, not just the block.
+      </p>
+    </motion.section>
+  );
+}
 
 function MechanismSummary({ result }: { result: ScanResponse }) {
   if (result.risk_level === "safe" && result.indicators.length === 0) return null;
