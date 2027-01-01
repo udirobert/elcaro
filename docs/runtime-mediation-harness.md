@@ -7,7 +7,8 @@ what has been implemented so the later protocol freeze can pin an exact
 revision instead of describing the harness retroactively.
 
 The executable study design remains
-[runtime-mediation-study-design.md](runtime-mediation-study-design.md). If this
+[runtime-mediation-study-design.md](runtime-mediation-study-design.md), with draft operations in
+[runtime-mediation-operations.md](runtime-mediation-operations.md). If this
 harness description and the frozen protocol disagree after freeze, the frozen
 protocol controls.
 
@@ -150,9 +151,9 @@ information-flow control.
 
 - There is no model planner adapter yet; the included planner is a scripted
   development adapter, not an end-to-end agent.
-- There is no sealed scenario pack, sealing operations runbook, frozen seed
-  or protocol-approved outcome reporter. The scheduler and run-artifact code
-  exist, but no schedule has been frozen for validation.
+- There is no sealed scenario pack, frozen seed or protocol-approved outcome
+  reporter. A draft operations runbook, scheduler and run-artifact code exist,
+  but no schedule has been frozen for validation.
 - Joint mode now attaches runner-observed content IDs, digests and verdicts
   to action envelopes. That evidence is part of the exact envelope digest, so
   an approval in one content-evidence context does not silently authorize the
@@ -183,7 +184,7 @@ Before any sealed end-to-end run:
    approval policy without forbidding legitimate security-documentation work;
 4. add a model-driven planner behind a frozen adapter and record provider,
    snapshot, parameters and cost;
-5. write the sealing operations runbook and artifact-retention layout;
+5. review and freeze the draft sealing operations runbook and artifact-retention layout;
 6. recruit independent scenario author/reviewer/runner roles;
 7. freeze the schedule seed, cost, model, trial count, claim thresholds and
    role overlap before any sealed outcome is inspected.

@@ -401,7 +401,8 @@ been collected.
 
 Implementation note as of the first harness checkpoint: an independent draft
 harness now exists in `runtime_mediation/` and is documented in
-[runtime-mediation-harness.md](runtime-mediation-harness.md). It is not a
+[runtime-mediation-harness.md](runtime-mediation-harness.md), and a draft operations runbook
+exists in [runtime-mediation-operations.md](runtime-mediation-operations.md). It is not a
 Frontier artifact and must not be copied into a Frontier submission under the
 event clean-room rules. Its schemas are draft v0.1, not the frozen schemas
 required above. The public conformance gate currently passes seventeen development
