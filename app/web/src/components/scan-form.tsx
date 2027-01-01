@@ -169,6 +169,13 @@ export function ScanForm({
   // of Jev and Laya. Same contract — never changes the verdict, no-op unless
   // the miner has a Novita key + JEV_VL_ENABLED=1.
   const [jevVlEnabled, setJevVlEnabled] = useState(false);
+  // Semantic-triage demo toggle: when on AND the deterministic verdict holds
+  // the content, the miner also runs the isolated bounded-summary lane and
+  // shows the outcome side-by-side. Never changes the verdict. Auto-enabled
+  // by demo example presets so a deep-linked example is one-click.
+  const [triageEnabled, setTriageEnabled] = useState(
+    initialExample?.demoTriage === true
+  );
   // URL fetching — hidden entirely when the deployment has no TAVILY_API_KEY,
   // so self-hosters without a key see exactly the paste-only experience.
   const [fetchUrlEnabled, setFetchUrlEnabled] = useState(false);
@@ -333,6 +340,7 @@ export function ScanForm({
       jev_enabled: jevEnabled,
       laya_enabled: layaEnabled,
       jev_vl_enabled: jevVlEnabled,
+      triage_enabled: triageEnabled,
     });
     setDismissedOnboarding(true);
     setContent(nextContent);
@@ -352,6 +360,7 @@ export function ScanForm({
         jev_enabled: jevEnabled,
         laya_enabled: layaEnabled,
         jev_vl_enabled: jevVlEnabled,
+        triage_enabled: triageEnabled,
       });
 
       if (isError(response)) {
@@ -582,8 +591,10 @@ export function ScanForm({
           Scan
         </h1>
         <p className="text-base text-ink-muted leading-relaxed max-w-xl">
-          Paste what your agent retrieved. Elcaro returns allow, review, or
-          quarantine before the content reaches the model.
+          Paste what your agent retrieved. Deterministic rules return allow,
+          review, or quarantine before the content reaches the model — and the
+          semantic-triage demo shows what a bounded safe summary would release
+          when the rules hold a false positive.
         </p>
       </div>
 
@@ -974,6 +985,39 @@ export function ScanForm({
                         className="text-xs text-ink-faint leading-relaxed"
                       >
                         SERV was attempted but did not contribute this scan — rule verdict stands.
+                      </motion.p>
+                    )}
+                </div>
+
+                {/* Semantic-triage demo toggle — the product's own lane, not a
+                    third-party comparison. Held content gets a bounded-summary
+                    outcome side-by-side. Never changes the verdict. */}
+                <div className="flex flex-col gap-1">
+                  <label
+                    className="flex items-center gap-1.5 text-xs text-ink-faint cursor-pointer select-none"
+                    title="Demo: when the deterministic rules hold this content, also run the isolated semantic-triage lane and show what it releases side-by-side — schema-validated, bounded, redacted, rescanned. Never changes the quarantine decision."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={triageEnabled}
+                      onChange={(e) => setTriageEnabled(e.target.checked)}
+                      className="h-3 w-3 rounded border-border accent-teal cursor-pointer"
+                      aria-label="Compare with semantic triage"
+                    />
+                    <span className="font-medium">Semantic triage demo</span>
+                  </label>
+                  {triageEnabled &&
+                    result !== null &&
+                    result.triage_available === false &&
+                    result.triage_attempted === false && (
+                      <motion.p
+                        initial={{ opacity: 0, y: -2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="text-xs text-teal font-medium leading-relaxed"
+                      >
+                        Miner not configured for triage — set
+                        {' '}STEPFUN_API_KEY or ELCARO_TRIAGE_API_KEY{' '}on your deployment, then re-scan.
                       </motion.p>
                     )}
                 </div>

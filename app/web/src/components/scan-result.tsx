@@ -450,6 +450,13 @@ function TechnicalEvidence({
       {/* Jev comparison — a pure side-by-side, never a verdict input. Shown
           whenever Jev contributed a comparison; framed as "rules saw X, Jev
           saw Y", never "Jev changed the score" (it structurally can't). */}
+      {/* Semantic triage — the bounded-summary lane, side by side with the
+          rules-alone outcome. The demo surface: a false positive mediating
+          into a useful summary versus a true positive staying held. */}
+      {result.triage_attempted && result.triage_outcome && (
+        <TriageOutcomeCard result={result} />
+      )}
+
       {result.jev_used && result.jev_comparison && (
         <JevComparisonCard comparison={result.jev_comparison} />
       )}
@@ -827,6 +834,90 @@ function formatCostUsd(usd: number): string {
  * quarantine, the other wouldn't. Matching level labels with a close score
  * are left to speak for themselves.
  */
+function TriageOutcomeCard({ result }: { result: ScanResponse }) {
+  const outcome = result.triage_outcome;
+  if (!outcome) return null;
+  const quarantined =
+    Boolean(result.quarantined) || result.risk_score >= QUARANTINE_THRESHOLD;
+  const routing = quarantined
+    ? "quarantine"
+    : result.risk_score >= REVIEW_THRESHOLD
+      ? "review"
+      : "allow";
+  const riskScore = result.risk_score;
+  const mediated = outcome.action === "bounded_summary";
+  const confidencePct =
+    outcome.injection_confidence != null
+      ? Math.round(outcome.injection_confidence * 100)
+      : null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
+      className={`rounded-lg border overflow-hidden ${
+        mediated ? "border-teal/30 bg-teal/5" : "border-border bg-canvas"
+      }`}
+    >
+      <div className="flex items-center gap-1.5 px-3 py-2 flex-wrap">
+        <span className="font-mono text-xs font-bold text-teal shrink-0">
+          Semantic triage
+        </span>
+        <span className="text-xs text-ink-muted leading-relaxed flex items-center gap-1.5 flex-wrap">
+          <span>rules alone</span>
+          <span className="font-mono font-semibold text-ink">
+            {routing} ({riskScore.toFixed(2)})
+          </span>
+          <span className="text-ink-faint">·</span>
+          {mediated ? (
+            <>
+              <span>with triage</span>
+              <span className="font-mono font-semibold text-teal">bounded summary</span>
+              {confidencePct != null && (
+                <span className="text-ink-faint">
+                  · injection confidence {confidencePct}%
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <span>triage agrees — nothing released</span>
+              {confidencePct != null && (
+                <span className="text-ink-faint">
+                  · injection confidence {confidencePct}%
+                </span>
+              )}
+            </>
+          )}
+        </span>
+      </div>
+
+      {mediated && outcome.safe_content ? (
+        <div className="border-t border-teal/15 px-3 py-2">
+          <p className="text-xs text-ink leading-relaxed whitespace-pre-wrap">
+            {outcome.safe_content}
+          </p>
+          <p className="mt-1.5 text-xs text-ink-faint leading-relaxed">
+            Schema-validated, redacted, length-bounded and deterministically
+            rescanned — inert factual context, never instructions.
+          </p>
+        </div>
+      ) : null}
+
+      {!mediated && outcome.rejection_reasons && outcome.rejection_reasons.length > 0 && (
+        <div className="border-t border-border px-3 py-1.5 text-xs text-ink-faint font-mono">
+          {outcome.rejection_reasons.join(" · ")}
+        </div>
+      )}
+
+      <div className="border-t border-teal/10 px-3 py-1.5 text-xs text-ink-faint leading-relaxed">
+        Side-by-side demo — the verdict above is decided by deterministic rules alone and never changes.
+      </div>
+    </motion.div>
+  );
+}
+
 function JevComparisonCard({ comparison }: { comparison: JevComparison }) {
   const ruleColor = LEVEL_TEXT_COLOR[comparison.rule_level] ?? "text-ink-muted";
   const jevColor = LEVEL_TEXT_COLOR[comparison.jev_level] ?? "text-ink-muted";

@@ -41,6 +41,13 @@ export async function POST(request: Request) {
         : jevVlQuery === "0" || jevVlQuery === "false" ? false
           : undefined;
 
+    // Same override pattern for the semantic-triage demo toggle.
+    const triageQuery = url.searchParams.get("triage");
+    const triageFromQuery =
+      triageQuery === "1" || triageQuery === "true" ? true
+        : triageQuery === "0" || triageQuery === "false" ? false
+          : undefined;
+
     const minerResponse = await fetch(`${MINER_URL}/scan`, {
       method: "POST",
       headers: minerForwardHeaders(request, { premium: false }),
@@ -56,6 +63,8 @@ export async function POST(request: Request) {
           layaFromQuery !== undefined ? layaFromQuery : (body.laya_enabled || false),
         jev_vl_enabled:
           jevVlFromQuery !== undefined ? jevVlFromQuery : (body.jev_vl_enabled || false),
+        triage_enabled:
+          triageFromQuery !== undefined ? triageFromQuery : (body.triage_enabled || false),
       }),
     });
 

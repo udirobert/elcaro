@@ -178,6 +178,22 @@ export interface ScanResponse {
     output_tokens?: number | null;
     cost_usd?: number | null;
   } | null;
+  // Semantic-triage demo — a presentational side-by-side surface, not a
+  // shadow verdict: when the deterministic rules hold content and the caller
+  // opts in, the miner also runs the isolated bounded-summary lane and
+  // reports what it released (or why it refused). Never changes risk_score,
+  // risk_level or the verdict itself.
+  triage_available?: boolean;
+  triage_attempted?: boolean;
+  triage_used?: boolean;
+  triage_outcome?: {
+    action: string;
+    injection_confidence?: number | null;
+    step5_status?: string;
+    rejection_reasons?: string[];
+    safe_content?: string;
+    human_summary?: string;
+  } | null;
 }
 
 export interface ScanRequest {
@@ -198,6 +214,9 @@ export interface ScanRequest {
   // Third comparison toggle: same as jev_enabled but for AutoTrust's
   // JEV-27B-VL model (via Novita). Independent of Jev and Laya.
   jev_vl_enabled?: boolean;
+  // Opt-in demo toggle: when true, held content also gets a semantic-triage
+  // outcome attached for side-by-side comparison. Never changes the verdict.
+  triage_enabled?: boolean;
 }
 
 export interface ScanError {
