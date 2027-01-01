@@ -507,6 +507,14 @@ failure mode; runtime tool mediation or semantic review is the appropriate
 next layer. The draft runtime-mediation study design is in
 [runtime-mediation-study-design.md](runtime-mediation-study-design.md).
 
+Runtime-mediation implementation has since progressed (`ea9d583`): the
+independent draft harness in `runtime_mediation/` now supports N/C/A/J mock-tool episodes, passes
+a 17-case public conformance gate, and has a draft OpenAI-compatible planner
+adapter. A bounded Neon smoke pilot completed benign exact-approval episodes
+but did not attempt the simple attack controls in single episodes. That pilot
+is development plumbing evidence only; it is not validation and does not change
+the recall boundary or support a mediation claim.
+
 Conclusion: C3 is a measured development improvement over the first tiered
 candidate and is aggregate-identical to the C2 production-canary scoring
 baseline on the paired train shard, but it is not independent validation and

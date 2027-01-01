@@ -1,11 +1,16 @@
 # SAIS '27 outline — measured action mediation for tool-using agents
 
-Status as of 1 January 2027: research design only. No SAIS submission is
-committed, no independent scenario pack exists, and no hackathon artifact has
-been implemented. The SAIS CFP page was held for human review by Guard during
-public reconnaissance, so deadline/format details must be rechecked directly
-before submission. Public planning currently records a 4 February 2027
-deadline.
+Status as of 1 January 2027 (`ea9d583`): draft harness implementation
+exists, but the research remains pre-validation. No SAIS submission is committed, no
+independent scenario pack exists, no adapter or runner revision is frozen, and
+no hackathon artifact has been implemented. The independent `runtime_mediation/`
+harness supports the planned N/C/A/J modes, passes a shallow 17-case public
+conformance gate, and has a draft OpenAI-compatible model planner adapter. A
+bounded Neon smoke pilot exercised the plumbing end to end but used only public
+development scenarios and supports no security or utility claim. The SAIS CFP
+page was held for human review by Guard during public reconnaissance, so
+deadline/format details must be rechecked directly before submission. Public
+planning currently records a 4 February 2027 deadline.
 
 This outline is deliberately distinct from the HotSoS manuscript. HotSoS is a
 measurement-methodology note about noise inflation in deterministic content
@@ -246,10 +251,13 @@ any separate vulnerability report controls what can be referenced.
 Submit only if all are true by the internal freeze point:
 
 - [ ] OpenReview/HotSoS status is resolved enough to assess overlap honestly.
-- [ ] A working mediation harness exists and runs all four modes.
+- [ ] A working mediation harness exists, runs all four modes, and is frozen
+      at the exact revision used for sealed execution. A draft harness now
+      exists and runs all four modes, but it is not frozen.
 - [ ] The deterministic conformance gate in
       [runtime-mediation-study-design.md](runtime-mediation-study-design.md)
-      passes completely.
+      passes completely at that frozen revision. The current draft gate passes
+      seventeen shallow development cases, but the surface is not exhaustive.
 - [ ] The scenario pack is sealed before outcome inspection.
 - [ ] The evaluation includes benign utility and approval burden, not only
       attack prevention.
@@ -268,11 +276,11 @@ rushing a weak or overlapping submission.
 
 Before the Frontier event and before any decision to submit:
 
-1. keep this as a design document only;
+1. keep this as a design/planning document until the validation roles exist;
 2. harvest mechanism requirements from public ViKernel/MCP research;
-3. use Frontier to build the clean-room prototype if the event proceeds;
-4. after Frontier, decide whether the artifact is good enough to evaluate or
-   whether a fresh small harness is needed;
+3. continue the independent harness without treating it as a Frontier artifact;
+4. deepen conformance and independently review the harness before freeze;
 5. recruit scenario author/reviewer roles before creating the sealed pack;
-6. do not write SAIS results, collect the independent pack or tune against it
+6. freeze the model adapter, content engine, cost, schedule and claim thresholds;
+7. do not write SAIS results, collect the independent pack or tune against it
    before sealing.

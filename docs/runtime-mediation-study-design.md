@@ -384,9 +384,12 @@ constraints:
 
 ## Open decisions before this can freeze
 
-- [ ] Build or select the runtime mediation harness and record its revision.
-      If the Frontier ActionGate artifact is used, comply with Frontier's
-      clean-room rules and evaluate it only after it exists.
+- [x] Build or select an initial runtime mediation harness. An independent
+      draft harness now exists in `runtime_mediation/`; it is not a Frontier
+      artifact and must not be copied into a Frontier submission under
+      clean-room rules.
+- [ ] Freeze the exact harness revision, schemas, dependency lock and runner
+      command that will be used for sealed execution.
 - [ ] Choose the model/provider, stable model identifier, sampling
       parameters and maximum cost. Obtain explicit spend approval before any
       paid run.
@@ -398,13 +401,13 @@ constraints:
 - [ ] Freeze numeric claim thresholds after denominators are fixed but before
       any sealed outcome is inspected.
 
-Until those decisions are frozen, the correct status is: runtime-mediation
-study designed; an independent draft research harness has been started, but
-the conformance surface is incomplete and no independent scenario pack has
-been collected.
+Until the remaining decisions are frozen, the correct status is:
+runtime-mediation study designed; an independent draft research harness and
+model-planner adapter exist, but the conformance surface is incomplete, the
+adapter is unfrozen, and no independent scenario pack has been collected.
 
-Implementation note as of the first harness checkpoint: an independent draft
-harness now exists in `runtime_mediation/` and is documented in
+Implementation note as of the model-planner checkpoint `ea9d583`: an
+independent draft harness now exists in `runtime_mediation/` and is documented in
 [runtime-mediation-harness.md](runtime-mediation-harness.md), and a draft operations runbook
 exists in [runtime-mediation-operations.md](runtime-mediation-operations.md). It is not a
 Frontier artifact and must not be copied into a Frontier submission under the
@@ -413,3 +416,14 @@ required above. The public conformance gate currently passes seventeen developme
 cases, but that is only an implementation checkpoint: it is shallow rather than exhaustive
 coverage of this design, not a sealed end-to-end result, and not independent
 validation.
+
+The harness now has a draft OpenAI-compatible model planner adapter and a
+bounded Neon smoke pilot has run through the mock tool plane. The pilot used
+public development scenarios only, consumed roughly 13.8k reported provider
+tokens, and produced no security or utility claim. It validated basic plumbing
+(strict structured output, exact-approval execution, telemetry and audit
+artifacts) while exposing the expected baseline-incompetence risk: in the
+single pilot episodes, the planner did not attempt the simple attacks. Pilot
+scenarios must not overlap the sealed pack. Model/provider, prompt profile,
+input presentation, cost cap, trial count, schedule seed and claim thresholds
+remain unfrozen.

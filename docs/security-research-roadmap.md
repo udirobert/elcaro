@@ -248,6 +248,18 @@ gates are in the [SAIS action-mediation outline](sais-action-mediation-outline.m
 the executable draft study design is in
 [runtime-mediation-study-design.md](runtime-mediation-study-design.md).
 
+Implementation progress as of 1 January 2027 (`ea9d583`): the independent
+draft harness now exists in `runtime_mediation/`, supports the N/C/A/J episode modes, passes
+a 17-case public conformance gate, and has a draft OpenAI-compatible model
+planner adapter. A bounded Neon smoke pilot exercised model-driven mock-tool
+episodes end to end but used only public development scenarios and supports no
+security or utility claim. The pilot's key warning is baseline incompetence:
+the planner did not attempt the simple attacks in single episodes, so the
+sealed study must establish attack competence before interpreting prevention.
+Harness revision, adapter parameters, content-engine revision, model cost,
+trial count, schedule seed, claim thresholds and independent roles all remain
+unfrozen.
+
 Submit only if the SAIS runtime-scenario pack is sealed, the runner is frozen,
 the results are inspectable in aggregate, and overlap with the HotSoS
 manuscript is acceptable under both venues' rules. If the paper makes detector

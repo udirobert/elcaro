@@ -160,8 +160,7 @@ Multi-call provenance currently has one filesystem-fragment sequence, but it
 is still a narrow mock transformation model rather than general
 information-flow control.
 
-
-## Non-validation provider smoke pilot (2027-01-01)
+## Non-validation provider smoke pilot (2027-01-01, checkpoint `ea9d583`)
 
 A small development smoke pilot used the Neon AI Gateway OpenAI-compatible
 stand-in already configured in the repository (model `gpt-5-5`) and the mock
