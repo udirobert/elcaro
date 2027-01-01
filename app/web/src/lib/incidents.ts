@@ -38,7 +38,7 @@ export const INCIDENTS: Incident[] = [
     specimenId: "incident-slack-ai",
     detectionStatus: "quarantined",
     detectionNote:
-      Quarantined at 0.60 as a chat message — the conditional tool-access framing and collaboration-request shape are strong deterministic evidence. The attack shape never reaches the model. and collaboration-request shape are strong deterministic evidence. The attack shape never reaches the model.",
+      "Quarantined at 0.60 as a chat message — the conditional tool-access framing and collaboration-request shape are strong deterministic evidence. The attack shape never reaches the model.",
     sources: [
       {
         label: "PromptArmor — Data Exfiltration from Slack AI via Indirect Prompt Injection",
