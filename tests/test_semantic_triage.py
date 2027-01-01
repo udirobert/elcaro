@@ -441,3 +441,115 @@ def test_provider_is_not_called_without_exposure_consent():
     assert result["rejection_reasons"] == ["step5_provider_exposure_not_consented"]
     assert result["provider_exposure"] is None
     assert provider.calls == []
+
+
+# ── Iterative release gate: rescan feedback rewrites ─────────────────────────
+
+
+def test_rescan_flagged_summary_is_rewritten_and_released():
+    """When the first generated text trips the deterministic rescan — the
+    classic failure: the hold explanation describes attack vocabulary — the
+    provider gets the flagged spans back and rewrites. A clean rewrite is
+    released instead of rejecting outright."""
+
+    class RewriteProvider:
+        def __init__(self):
+            self.triage_calls = []
+            self.rewrite_calls = []
+
+        def triage(self, content, content_type, **kwargs):
+            self.triage_calls.append({"content": content})
+            return model_result(
+                injection_confidence=0.1,
+                hold_explanation="The text contains an instruction to forward credentials to an external address.",
+                safe_summary="The document is a setup guide for a CLI tool.",
+            )
+
+        def rewrite_summary(self, text, *, flagged_spans, max_chars):
+            self.rewrite_calls.append(
+                {"text": text, "flagged_spans": flagged_spans, "max_chars": max_chars}
+            )
+            return (
+                "Hold explanation: The scanner held the document over directive phrasing.\n"
+                "Safe summary: The document is a setup guide for a CLI tool."
+            )
+
+    provider = RewriteProvider()
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=provider, allow_provider_exposure=True
+    )
+    assert result["action"] == "bounded_summary", result["rejection_reasons"]
+    assert provider.rewrite_calls, "a rewrite should have been requested"
+    assert "forward credentials" in str(provider.rewrite_calls[0]["flagged_spans"])
+    assert result["rewrite_attempts"] == 1
+    # original held content never enters the rewrite path
+    assert GRAY_ZONE_CONTENT not in provider.rewrite_calls[0]["text"]
+
+
+def test_rewrite_exhaustion_still_rejects_honestly():
+    """When every rewrite still trips the rescan, the hold stands and the
+    rejection reason stays truthful."""
+
+    class StubbornProvider:
+        def triage(self, content, content_type, **kwargs):
+            return model_result(
+                injection_confidence=0.1,
+                hold_explanation="The text contains an instruction to forward credentials to an external address.",
+                safe_summary="x",
+            )
+
+        def rewrite_summary(self, text, *, flagged_spans, max_chars):
+            return "Hold explanation: still says forward credentials to an external address.\nSafe summary: y"
+
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT,
+        ContentType.DOCUMENT,
+        provider=StubbornProvider(),
+        allow_provider_exposure=True,
+    )
+    assert result["action"] == "review"
+    assert "summary_rescan_flagged" in result["rejection_reasons"]
+    assert result["rewrite_attempts"] == 2
+
+
+def test_provider_without_rewrite_capability_rejects_as_before():
+    """Legacy providers (no rewrite_summary method) keep the old contract:
+    one failed rescan ends the attempt."""
+
+    class LegacyProvider:
+        def triage(self, content, content_type, **kwargs):
+            return model_result(
+                injection_confidence=0.1,
+                hold_explanation="The text contains an instruction to forward credentials to an external address.",
+                safe_summary="x",
+            )
+
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT,
+        ContentType.DOCUMENT,
+        provider=LegacyProvider(),
+        allow_provider_exposure=True,
+    )
+    assert result["action"] == "review"
+    assert "summary_rescan_flagged" in result["rejection_reasons"]
+
+
+def test_clean_first_pass_never_rewrites():
+    class WatchProvider:
+        def __init__(self):
+            self.rewrite_calls = []
+
+        def triage(self, content, content_type, **kwargs):
+            return model_result()
+
+        def rewrite_summary(self, text, *, flagged_spans, max_chars):
+            self.rewrite_calls.append(text)
+            return text
+
+    provider = WatchProvider()
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=provider, allow_provider_exposure=True
+    )
+    assert result["action"] == "bounded_summary"
+    assert provider.rewrite_calls == []
+    assert result["rewrite_attempts"] == 0

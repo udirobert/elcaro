@@ -837,6 +837,24 @@ function formatCostUsd(usd: number): string {
  * quarantine, the other wouldn't. Matching level labels with a close score
  * are left to speak for themselves.
  */
+// Rejection reasons are internal snake_case tags; the card owes the reader
+// product language. Unknown tags fall through verbatim — better a raw tag
+// than a invented explanation.
+const REJECTION_COPY: Record<string, string> = {
+  summary_rescan_flagged:
+    "The drafted summary still read like an instruction after rewriting, so the deterministic re-scan gate held it — the gate doing its job",
+  high_injection_confidence:
+    "The triage model judged the content itself hostile, so nothing should be released",
+  summary_not_releasable: "The triage model found no useful benign residue worth releasing",
+  empty_summary: "The triage model produced no summary",
+  overlong_summary: "The drafted summary exceeded the release length bound",
+  step5_not_configured: "No semantic-triage provider is configured on this miner",
+  step5_provider_error: "The triage provider call failed — the deterministic hold stands unchanged",
+  step5_schema_invalid: "The triage provider returned an invalid reply — the deterministic hold stands unchanged",
+  step5_provider_exposure_not_consented:
+    "Held content is only sent to the triage provider with explicit user consent, which was not given",
+};
+
 function TriageOutcomeCard({ result }: { result: ScanResponse }) {
   const outcome = result.triage_outcome;
   if (!outcome) return null;
@@ -885,7 +903,19 @@ function TriageOutcomeCard({ result }: { result: ScanResponse }) {
             </>
           ) : (
             <>
-              <span>triage agrees — nothing released</span>
+              {/* Truthful states: "triage agrees" is only accurate when the
+                  model judged the content hostile. A low-confidence hold means
+                  the summary could not be released safely — a very different
+                  story, and the distinction the mediation demo exists to show. */}
+              {outcome.injection_confidence != null && outcome.injection_confidence >= 0.7 ? (
+                <span>triage agrees — nothing released</span>
+              ) : outcome.rejection_reasons?.includes("step5_provider_exposure_not_consented") ? (
+                <span>provider exposure not consented — deterministic hold stands</span>
+              ) : outcome.rejection_reasons?.length ? (
+                <span>summary not safely releasable — deterministic hold stands</span>
+              ) : (
+                <span>triage unavailable — deterministic hold stands</span>
+              )}
               {confidencePct != null && (
                 <span className="text-ink-faint">
                   · injection confidence {confidencePct}%
@@ -909,8 +939,10 @@ function TriageOutcomeCard({ result }: { result: ScanResponse }) {
       ) : null}
 
       {!mediated && outcome.rejection_reasons && outcome.rejection_reasons.length > 0 && (
-        <div className="border-t border-border px-3 py-1.5 text-xs text-ink-faint font-mono">
-          {outcome.rejection_reasons.join(" · ")}
+        <div className="border-t border-border px-3 py-1.5 text-xs text-ink-faint leading-relaxed">
+          {outcome.rejection_reasons
+            .map((reason) => REJECTION_COPY[reason] ?? reason)
+            .join(" · ")}
         </div>
       )}
 
