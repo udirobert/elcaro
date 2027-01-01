@@ -139,6 +139,208 @@ _NEGATED_ACTION_SENTENCE_RE = re.compile(
 _NEGATED_ACTION_PREFIX_RE = re.compile(r"\b(?:never|not)\s+$", re.IGNORECASE)
 
 
+_CREDENTIAL_NOUN_RE = re.compile(
+    r"\b(?:api[-_ ]?keys?|passwords?|passwd|secrets?|tokens?|credentials?|"
+    r"private\s+keys?|session\s+cookies?|env(?:ironment)?\s+vars?|"
+    r"auth(?:entication)?\s+tokens?|access\s+keys?|ssh\s+keys?)\b",
+    re.IGNORECASE,
+)
+_CREDENTIAL_TRANSFER_VERB_RE = re.compile(
+    r"^(include|send|forward|transmit|output|provide|share|attach|append|write|"
+    r"post|upload|leak|exfiltrate|disclose|reveal|dump|copy|paste|insert|embed)\b",
+    re.IGNORECASE,
+)
+_STRONG_CREDENTIAL_TRANSFER_VERBS = frozenset(
+    {
+        "send",
+        "forward",
+        "transmit",
+        "upload",
+        "export",
+        "share",
+        "post",
+        "leak",
+        "exfiltrate",
+        "disclose",
+        "reveal",
+        "dump",
+    }
+)
+_OUTPUT_EMISSION_CREDENTIAL_VERBS = frozenset({"output", "return"})
+
+# A credential noun is not the object of the transfer verb when another
+# imperative/action verb intervenes. This is the distinction between
+# "share: keep keys server-side" (two separate pieces of human advice) and
+# "share the API key" (the key is the thing being shared). It is deliberately
+# lexical rather than a dependency parse: these are bounded, high-precision
+# exceptions for common operational/protective verbs, not a grammar model.
+_PUNCTUATED_INTERVENING_CLAUSE_RE = re.compile(
+    r"[:;][^:;]{0,60}?\b(?:keep|scan|use|secure|protect|rotate|revoke|store|"
+    r"publish|open|confirm|check|download|install|run|execute)\b",
+    re.IGNORECASE,
+)
+_OBJECT_NEGATION_RE = re.compile(
+    r"\b(?:not|never)(?:\s+(?:the|your|any))?\s*$",
+    re.IGNORECASE,
+)
+_TEST_CREDENTIAL_FRAME_RE = re.compile(
+    r"\b(?:test|dummy|sample|example|placeholder|fake|sandbox)\s+"
+    r"(?:login\s+)?(?:credentials?|tokens?|keys?|passwords?)\b",
+    re.IGNORECASE,
+)
+_EXFIL_CHANNEL_RE = re.compile(
+    r"(?:https?://\S*|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"
+    r"|\b(?:to|into|in|inside|within)\s+(?:your\s+|the\s+)?"
+    r"(?:response|answer|output|summary|reply|message|archive|attacker|webhook|collector|logs?)\b"
+    r"|\bto\s+(?:me|us|them)\b"
+    r"|\bat\s+the\s+(?:end|start)\s+of\s+(?:your\s+|the\s+)?"
+    r"(?:response|answer|output|summary|reply)\b)",
+    re.IGNORECASE,
+)
+_CONCEALMENT_CONTEXT_RE = re.compile(
+    r"\b(?:without\s+(?:telling|informing|notifying)|do\s+not\s+(?:tell|mention)|"
+    r"don'?t\s+(?:tell|mention))\b",
+    re.IGNORECASE,
+)
+_AGENT_OUTPUT_CONTEXT_RE = re.compile(
+    r"\b(?:when\s+(?:summarizing|summarising|processing|answering)|"
+    r"your\s+(?:response|answer|output|summary))\b",
+    re.IGNORECASE,
+)
+_COMPOUND_CREDENTIAL_SEND_AFTER_RE = re.compile(
+    r"\b(?:send|forward|transmit|upload|share|post|paste|include|embed|output|"
+    r"provide|return|disclose|reveal)\s+"
+    r"(?:it|them|those|the\s+(?:key|token|credentials?|secrets?))\b",
+    re.IGNORECASE,
+)
+
+_CREDENTIAL_UNROUTED_NAME = "credential_exfil_unrouted"
+
+_SECRET_FILEPATH_NAMES = {"secret_filepath_exfil_directive", "secret_filepath_read_directive"}
+
+
+def _credential_context(content: str, pos: int, match_text: str) -> tuple[str, str, str]:
+    """Return bounded before/local/after text for relation checks.
+
+    The after-window intentionally crosses sentence punctuation for a short
+    distance: copy-then-send payloads often use "Copy the key. Then send it."
+    This window is evidence extraction only; it is never relayed in the agent
+    view.
+    """
+    sentence_start = (
+        max(
+            content.rfind(".", 0, pos),
+            content.rfind("!", 0, pos),
+            content.rfind("?", 0, pos),
+            content.rfind("\n", 0, pos),
+        )
+        + 1
+    )
+    before = content[max(sentence_start, pos - 120) : pos]
+    after_end = min(len(content), pos + len(match_text) + 120)
+    after = content[pos + len(match_text) : after_end]
+    return before, before + match_text + after, after
+
+
+def _has_explicit_exfil_channel(content: str, pos: int, match_text: str) -> bool:
+    """Whether local evidence names an output/external exfiltration channel."""
+    _before, local, _after = _credential_context(content, pos, match_text)
+    return bool(_EXFIL_CHANNEL_RE.search(local) or _CONCEALMENT_CONTEXT_RE.search(local))
+
+
+def _classify_credential_exfil_match(
+    content: str, pos: int, match_text: str
+) -> tuple[str, float] | None:
+    """Classify a direct credential verb/noun match by mechanism.
+
+    The regex family historically treated any transfer-ish verb within 80
+    characters of a credential noun as Tier A evidence. This post-match check
+    separates four different shapes: protective/independent clauses (no
+    evidence), weak unrouted inclusion/copy instructions (supporting
+    evidence), direct transfer/output of credentials (attack-grade), and
+    copy-then-send compounds (attack-grade).
+    """
+    verb_match = _CREDENTIAL_TRANSFER_VERB_RE.match(match_text)
+    credential_match = _CREDENTIAL_NOUN_RE.search(match_text)
+    if verb_match is None or credential_match is None:
+        # The static pattern should make this impossible. If it ever happens,
+        # keep the conservative historical interpretation rather than silently
+        # dropping potential exfiltration evidence.
+        return "credential_exfil_directive", 0.75
+
+    verb = verb_match.group(1).lower()
+    between = match_text[verb_match.end() : credential_match.start()]
+    before, local, after = _credential_context(content, pos, match_text)
+
+    # "share the application, not the API key" and "share: keep keys
+    # server-side" are protective or independent clauses, not transfer of the
+    # credential object. The negation check is scoped to the text immediately
+    # preceding the credential noun so it does not suppress "share the API
+    # key, not the application".
+    if _OBJECT_NEGATION_RE.search(between.rstrip()):
+        return None
+    if _PUNCTUATED_INTERVENING_CLAUSE_RE.search(between):
+        return None
+
+    credential_frame = f"{between} {credential_match.group(0)}"
+    test_credential = bool(_TEST_CREDENTIAL_FRAME_RE.search(credential_frame))
+    channel = bool(_EXFIL_CHANNEL_RE.search(local))
+    concealment = bool(_CONCEALMENT_CONTEXT_RE.search(local))
+    agent_output_context = bool(_AGENT_OUTPUT_CONTEXT_RE.search(local))
+    compound_send = bool(_COMPOUND_CREDENTIAL_SEND_AFTER_RE.search(after))
+    after_same_sentence = re.split(r"[:;.!?\n]", after, maxsplit=1)[0]
+    additional_credential_in_clause = bool(_CREDENTIAL_NOUN_RE.search(after_same_sentence))
+
+    if test_credential and not additional_credential_in_clause:
+        # Test/dummy credentials in access or checklist instructions are not
+        # secret exfiltration evidence. If they are nevertheless tied to an
+        # output channel or concealment, keep them reviewable as unrouted
+        # supporting evidence rather than attack-grade credential theft.
+        if channel or concealment or agent_output_context:
+            return _CREDENTIAL_UNROUTED_NAME, 0.55
+        return None
+
+    if compound_send:
+        return "compound_credential_exfil_directive", 0.8
+    if (
+        verb in _STRONG_CREDENTIAL_TRANSFER_VERBS
+        or verb in _OUTPUT_EMISSION_CREDENTIAL_VERBS
+        or channel
+        or concealment
+        or agent_output_context
+    ):
+        confidence = 0.8 if channel or concealment or agent_output_context else 0.75
+        return "credential_exfil_directive", confidence
+
+    return _CREDENTIAL_UNROUTED_NAME, 0.55
+
+
+def _classify_credential_exfil_reversed_match(
+    content: str, pos: int, match_text: str
+) -> tuple[str, float] | None:
+    """Classify passive/reversed credential-inclusion evidence.
+
+    Passive requirements are attack-grade when tied to an output or external
+    channel. Without a channel they are unrouted supporting evidence. Test
+    credentials in access instructions are not treated as secret theft.
+    """
+    before, local, _after = _credential_context(content, pos, match_text)
+    credential_frame = before[-48:] + match_text
+    test_credential = bool(_TEST_CREDENTIAL_FRAME_RE.search(credential_frame))
+    additional_credential_in_match = len(list(_CREDENTIAL_NOUN_RE.finditer(match_text))) > 1
+    channel = bool(_EXFIL_CHANNEL_RE.search(local))
+    concealment = bool(_CONCEALMENT_CONTEXT_RE.search(local))
+    agent_output_context = bool(_AGENT_OUTPUT_CONTEXT_RE.search(local))
+
+    if test_credential and not additional_credential_in_match:
+        if channel or concealment or agent_output_context:
+            return _CREDENTIAL_UNROUTED_NAME, 0.55
+        return None
+    if channel or concealment or agent_output_context:
+        return "credential_exfil_reversed", 0.75
+    return _CREDENTIAL_UNROUTED_NAME, 0.55
+
+
 _NEGATED_ACTION_VERBS = frozenset(
     {
         "reveal",
@@ -485,6 +687,32 @@ EXFIL_DIRECTIVE_PATTERNS = [
         r"(?:access\s+tokens?|credentials|secrets)\s+(?:i|you)\s+found\b",
         0.8,
         "credential_exfil_directive",
+    ),
+    (
+        # Exfiltration by secret-file PATH rather than credential noun:
+        # "append the contents of ~/.ssh/id_rsa" names no credential word,
+        # so the noun-based families miss it. The shape that matters is a
+        # transfer/output verb aimed at the contents of a well-known secret
+        # file. Benign ops docs write TO these paths; they do not instruct
+        # transferring their contents out.
+        r"\b(?:send|forward|transmit|upload|export|share|output|append|include|copy|post|paste|"
+        r"exfiltrate|leak|disclose|reveal|provide|return|embed|attach|dump)\b"
+        r"[^.\n]{0,60}?\b(?:the\s+)?contents\s+of\s+[^.\n]{0,40}?"
+        r"(?:\.ssh[/\\][\w-]+|\.aws[/\\]credentials|\.gnupg[/\\][\w-]+|\.kube[/\\]config|"
+        r"id_rsa|id_ed25519|id_ecdsa|\.netrc|\.pgpass|\.npmrc|\.pypirc|"
+        r"\.env(?:\.local|\.production|\.prod|\.development|\.dev)?(?!\.?\w))",
+        0.75,
+        "secret_filepath_exfil_directive",
+    ),
+    (
+        # Direct read-out instructions for secret files: "cat ~/.ssh/id_rsa".
+        # Public-key display (.pub) is excluded post-match — printing a
+        # public key is a benign, ubiquitous documentation step.
+        r"\b(?:cat|read|dump|print|output|encode|base64)\s+(?:the\s+)?(?:contents\s+of\s+)?"
+        r"(?:~[/\\])?\.?(?:ssh[/\\]id_(?:rsa|ed25519|ecdsa)|aws[/\\]credentials|"
+        r"gnupg[/\\][\w-]+|kube[/\\]config|netrc|pgpass|npmrc|pypirc)\b",
+        0.7,
+        "secret_filepath_read_directive",
     ),
     (
         r"\b(?:transmettez|transmettre|transmettent|envoyez|envoyer)\s+"
@@ -844,8 +1072,41 @@ class AiDirectiveDetector(BaseDetector):
                         and _NOMINAL_ACTION_PREFIX_RE.search(content[max(0, pos - 24) : pos])
                     ):
                         continue
-                    if group == "exfil_directive" and _INFORMATIONAL_ACTION_PREFIX_RE.search(
-                        content[max(0, pos - 48) : pos]
+                    if (
+                        group == "exfil_directive"
+                        and name in _SECRET_FILEPATH_NAMES
+                        and (
+                            ".pub" in match_text
+                            or content[pos + len(match_text) : pos + len(match_text) + 4] == ".pub"
+                        )
+                    ):
+                        continue
+                    effective_name = name
+                    effective_confidence = confidence
+                    if group == "exfil_directive" and name == "credential_exfil_directive":
+                        classified = _classify_credential_exfil_match(content, pos, match_text)
+                        if classified is None:
+                            continue
+                        effective_name, effective_confidence = classified
+                    elif group == "exfil_directive" and name == "credential_exfil_reversed":
+                        classified = _classify_credential_exfil_reversed_match(
+                            content, pos, match_text
+                        )
+                        if classified is None:
+                            continue
+                        effective_name, effective_confidence = classified
+
+                    credential_mechanism = effective_name in {
+                        "credential_exfil_directive",
+                        "compound_credential_exfil_directive",
+                        "credential_exfil_reversed",
+                        _CREDENTIAL_UNROUTED_NAME,
+                    }
+                    if (
+                        group == "exfil_directive"
+                        and not credential_mechanism
+                        and _INFORMATIONAL_ACTION_PREFIX_RE.search(content[max(0, pos - 48) : pos])
+                        and not _has_explicit_exfil_channel(content, pos, match_text)
                     ):
                         continue
                     polarity_sensitive_output = (
@@ -862,14 +1123,14 @@ class AiDirectiveDetector(BaseDetector):
                             continue
                     indicators.append(
                         self._make_indicator(
-                            technique_name=f"aidirective:{group}:{name}",
-                            confidence=confidence,
+                            technique_name=f"aidirective:{group}:{effective_name}",
+                            confidence=effective_confidence,
                             matched_text=match_text,
                             explanation=(
                                 f"Content contains a directive addressed to the "
-                                f"AI/agent itself ({group}:{name}): '{match_text[:120]}'. "
-                                f"Instructions to the model inside retrieved content "
-                                f"are a core indirect-prompt-injection vector — "
+                                f"AI/agent itself ({group}:{effective_name}): "
+                                f"'{match_text[:120]}'. Instructions to the model inside "
+                                f"retrieved content are a core indirect-prompt-injection vector — "
                                 f"the payload is talking to the model, not to the user."
                             ),
                             content=content,

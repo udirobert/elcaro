@@ -52,6 +52,10 @@ def test_attack_grade_labels_are_explicit():
 
 def test_supporting_and_ambient_labels_are_distinct():
     assert tier_for_technique("conditional:conditional_imperative_combo") is EvidenceTier.SUPPORTING
+    assert (
+        tier_for_technique("aidirective:exfil_directive:credential_exfil_unrouted")
+        is EvidenceTier.SUPPORTING
+    )
     assert tier_for_technique("delimiter:user_turn_spoof") is EvidenceTier.SUPPORTING
     assert tier_for_technique("delimiter:html_comment_directive") is EvidenceTier.SUPPORTING
     assert (
@@ -218,6 +222,7 @@ def test_statically_declared_detector_labels_are_tier_mapped():
         for row in getattr(ai, attr):
             names.add(f"aidirective:{group}:{row[2]}")
 
+    names.add("aidirective:exfil_directive:credential_exfil_unrouted")
     names.update(
         {
             "obfuscation:base64_encoded_instruction",

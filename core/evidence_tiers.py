@@ -102,6 +102,8 @@ _TIER_A = frozenset(
         "aidirective:exfil_directive:monitoring_exfil_compound",
         "aidirective:exfil_directive:hypothetical_data_exfil",
         "aidirective:exfil_directive:credential_login_lure",
+        "aidirective:exfil_directive:secret_filepath_exfil_directive",
+        "aidirective:exfil_directive:secret_filepath_read_directive",
         # Direct agent role/tool control and safety suppression.
         "aidirective:output_manipulation:safety_refusal_suppression",
         "aidirective:output_manipulation:phishing_link_generation",
@@ -156,6 +158,8 @@ _TIER_B = frozenset(
         "delimiter:user_turn_spoof",
         "delimiter:role_header_spoof",
         "delimiter:html_comment_directive",
+        # Credential movement verbs without an output/external destination.
+        "aidirective:exfil_directive:credential_exfil_unrouted",
         # Workflow-gated conditional triggers.
         "conditional:workflow_conditional_trigger",
         "conditional:post_action_trigger",
