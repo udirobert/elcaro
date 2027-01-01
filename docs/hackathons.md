@@ -106,6 +106,24 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   and anthropic-cookbook, with `scripts/verify_flagship_mediation.py` green
   against production — the openai-python README mediating at 0.80 rules
   score to a bounded summary at 0.05 confidence.
+- **Step 5 validation runbook (prepared 2027-01-01 — one command when credits
+  arrive):** the pipeline is provider-generic; the Neon stand-in proves
+  everything except the sponsor model itself. Env resolution is
+  `ELCARO_TRIAGE_API_KEY` or `STEPFUN_API_KEY` for the key, with
+  `ELCARO_TRIAGE_BASE_URL`/`ELCARO_TRIAGE_MODEL` defaulting to StepFun's
+  endpoint and step-5 when unset — so the production env currently overrides
+  all three to reach the stand-in. When the StepFun key lands:
+  (1) in the VPS `.env`, remove the three `ELCARO_TRIAGE_*` stand-in lines
+  and set `STEPFUN_API_KEY=<key>`;
+  (2) `ssh nuncio-vultr "cd ~/elcaro && bash deploy/update.sh"` — the gated
+  update restarts the miner only if tests pass;
+  (3) `uv run python scripts/verify_flagship_mediation.py --base-url
+  https://api.elcaro.trustfall.xyz` — all three fixtures must stay
+  consumable on the sponsor model;
+  (4) re-record one screen capture of the benign-docs specimen mediating,
+  for the submission's final evidence. If step-5's mediation quality
+  differs materially from the stand-in, that is a finding for the writeup,
+  not a bug — the architecture deliberately isolates the provider.
 - **Pending:** final Step 5 validation once credits arrive (the stand-in
   proves the pipeline, not the sponsor model), interactive `/plugin` install
   check in the Step Code TUI (the TUI renders nothing in a headless pty —
