@@ -8,8 +8,14 @@ Hard deadline: **YouTube demo (≤3 min) linked near the top of the README by
 
 StepFun builds the agents and publicly admits the missing piece — no sandbox,
 permissions that are not enforcement, multi-agent authorization "logged but not
-blocked at the execution layer" — and **elcaro is that execution layer, built
-entirely on Step primitives.**
+blocked at the execution layer" — and **elcaro filters what their agents read
+from tools, built entirely on Step primitives: the injection never reaches the
+model, and step-5 recovers the facts legitimate content still needs.**
+
+(Precision matters — this is the post-critique framing. Elcaro mediates what
+the model *perceives*; it is not a sandbox and does not undo execution.
+Overclaiming the execution-layer framing was the critique's central judge-side
+hit — see the critique-response section below.)
 
 ## Language alignment — speak their vocabulary everywhere
 
@@ -18,18 +24,54 @@ research doc for sources):
 
 - **"agentic work"** / "agentic workloads" — their flagship positioning, not
   "AI security" in the abstract
-- **"the execution layer"** — their own words for what is missing; elcaro IS it
+- **"the execution layer"** — their own words for what is missing, but use it
+  precisely: elcaro is the execution layer *for content mediation* — what the
+  model reads — never a claim about process isolation or undoing execution
 - **"token efficiency"** and **"task-completion cost"** — CTO Yibo Zhu: speed is
   finishing the user's task quickly, not token throughput. Our cost-tiered
   triage is token-efficiency engineering, and we say so
 - **"long-horizon reliability"** — their Step Code tagline; mediation is what
-  makes long tool-heavy trajectories safe to run unattended
+  keeps long tool-heavy trajectories on-task. Never "safe to run unattended" —
+  a fail-open availability trade-off plus a perception filter does not make
+  unattended work safe, and the critique correctly flagged the overclaim
 - **"the model proposes; the application validates"** — their cookbook's own
   boundary; elcaro is the validation layer done properly
 - Engineering quality signals they reward: clean minimal diffs, consistency
   with existing conventions, honest labeling of what is real vs simulated
 
 Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
+
+## Critique response (2027-01-02) — external judge/user review, acted on
+
+A third-party judge/user-perspective critique (`docs/stepup-manus-critique.md`,
+scored the entry 5/10) tested the live API and read the code. Its two central
+findings were real bugs — both fixed, deployed and production-verified the same
+day in `4fb5a13`:
+
+1. **The hold leaked in the review band.** The scan response's top-level
+   `safe_content` carries the original below the 0.5 quarantine threshold by
+   scanner design, but the extension and voice bridge hold from 0.3 — so in
+   the 0.3–0.5 band both displayed a hold while handing the model the
+   original. Fix: the scan API embeds the strict-routing `agent_view` (held
+   means withheld — notice or empty, never the original); both consumers now
+   draw only from it, release-gated triage summaries, or locally generated
+   notices. Regression tests pin every band.
+2. **False Step 5 attribution.** `step5_used` was true and summaries said
+   "Step 5" even when flash did the work. Fix: `triage_model` names the real
+   decider, `step5_used` is true only for step-5-family deciders, summaries
+   name the actual model. Production probe after deploy: `tier=fast,
+   triage_model=step-3.5-flash, step5_used=false` — honest.
+
+Positioning corrections adopted everywhere: the precise pitch above (perception
+mediation, not sandbox); no "unattended safety" claims; the hosted-scanner
+data flow disclosed in the extension header and README install path; README
+leads with the StepUp entry rather than prior hackathon history.
+
+Demo guidance adopted from the critique: keep two proofs — Step Code
+interception showing the *actual text delivered to the model*, and step-5
+recovery structured as a failing test that passes only because triage
+recovered the needed fact. Voice and StepPage move to supporting evidence,
+not the spine.
 
 ## Status (2027-01-02)
 

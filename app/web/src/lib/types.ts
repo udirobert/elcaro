@@ -190,6 +190,10 @@ export interface ScanResponse {
     action: string;
     injection_confidence?: number | null;
     step5_status?: string;
+    step5_tier?: string | null;
+    step5_escalated?: boolean;
+    step5_used?: boolean;
+    triage_model?: string | null;
     rejection_reasons?: string[];
     provider_exposure?: {
       input_sha256: string;

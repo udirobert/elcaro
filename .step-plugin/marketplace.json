@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "elcaro",
-      "description": "Prompt-injection defense for Step Code agents: scan-before-read retrieval boundaries plus isolated Step 5 semantic triage with bounded safe summaries.",
+      "description": "Prompt-injection defense for Step Code agents: scan-before-read retrieval boundaries plus isolated cost-tiered semantic triage (step-3.5-flash first, step-5 escalation — outcomes name the deciding model) with bounded safe summaries. Automatic interception is the companion extension, a separate one-line install — see stepcode-plugin/extension/elcaro-guard.ts.",
       "source": "./stepcode-plugin"
     }
   ]

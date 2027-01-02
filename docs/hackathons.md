@@ -274,6 +274,39 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   now available), the YouTube demo video due Jan 6 15:00 UTC. Note the StepFun docs restructured in late
   December — sweep URLs use the `/docs/en/` tree.
 
+
+### 2027-01-02 — external critique, two real bugs fixed same-day
+
+A judge/user-perspective critique was commissioned through Manus
+(`docs/stepup-manus-critique.md`): it read the code, ran the live API, and
+scored the entry **5/10**. Its two central findings were verified as real
+defects and fixed in `4fb5a13`, deployed and production-verified within hours:
+
+1. **Hold-band leak (severe).** The scan response's top-level `safe_content`
+   carries the original below the 0.5 quarantine threshold by scanner design;
+   the extension and voice bridge hold from 0.3 — so the 0.3–0.5 band showed
+   a hold notice while the original text rode through to the model. Fix: the
+   scan API now embeds the strict-routing `agent_view`; enforcement consumers
+   draw only from it, release-gated triage summaries, or locally generated
+   notices. Live probe after deploy: risk 0.450 → `action: review`,
+   `agent_view.safe_content` empty.
+2. **False Step 5 attribution.** Triage outcomes credited Step 5 even when
+   flash decided. Fix: `triage_model` names the deciding model, `step5_used`
+   is true only for step-5-family deciders. Live probe after deploy:
+   `tier=fast, triage_model=step-3.5-flash, step5_used=false` — honest.
+
+Positioning corrections adopted everywhere (README leads with the StepUp
+entry, precise perception-mediation framing replaces the grandiose
+execution-layer claim, "unattended safety" deleted, hosted-scanner data flow
+disclosed in the extension header and install docs, plugin manifest now
+states the extension is a separate install). Demo guidance adopted: two
+proofs — interception showing the actual model-facing text, and a failing
+test that passes only because triage recovered the fact.
+
+The critique is exactly the judge-side evidence base the demo must answer;
+`docs/stepup-plan.md` carries the full response program.
+
+
 ## Frontier Security Hackathon 2027 — registered
 
 - **Event:** [Frontier Security Hackathon 2027](https://luma.com/jdrcdows) ·

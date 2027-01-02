@@ -1,10 +1,14 @@
 {
   "id": "elcaro",
   "name": "Elcaro Guard",
-  "description": "Prompt-injection defense for Step Code agents: scans retrieved content, enforces allow/review/quarantine routing, and uses isolated Step 5 semantic triage for bounded safe summaries. Requires uv for the Python MCP runtime; Step login or STEPFUN_API_KEY enables Step 5 triage.",
+  "description": "Prompt-injection defense for Step Code agents: scans retrieved content, enforces allow/review/quarantine routing, and uses isolated cost-tiered semantic triage (step-3.5-flash first, step-5 escalation) for bounded safe summaries. NOTE: this declarative plugin scans when the agent chooses to — automatic interception of every tool result requires the companion extension: cp extension/elcaro-guard.ts ~/.stepcode/agent/extensions/ (mediates what the model reads; posts tool text to the scan endpoint — see the extension header before installing). Requires uv for the Python MCP runtime; Step login or STEPFUN_API_KEY enables triage.",
   "version": "0.1.0",
-  "skills": ["skills"],
-  "commands": ["commands"],
+  "skills": [
+    "skills"
+  ],
+  "commands": [
+    "commands"
+  ],
   "mcpServers": {
     "elcaro": {
       "command": "uvx",

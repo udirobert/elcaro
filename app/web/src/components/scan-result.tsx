@@ -988,6 +988,19 @@ function TriageOutcomeCard({ result }: { result: ScanResponse }) {
             {routing} ({riskScore.toFixed(2)})
           </span>
           <span className="text-ink-faint">·</span>
+          {outcome.triage_model ? (
+            <span
+              className="text-ink-faint"
+              title={
+                outcome.step5_escalated
+                  ? "the fast tier read first and escalated the ambiguous band — the strong tier decided"
+                  : "the model that actually produced this triage read — attribution is honest by construction"
+              }
+            >
+              decided by {outcome.triage_model}
+              {outcome.step5_escalated ? " (escalated)" : ""}
+            </span>
+          ) : null}
           {mediated ? (
             <>
               <span>with triage</span>
