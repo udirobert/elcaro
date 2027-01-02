@@ -264,6 +264,7 @@ async def test_server_registers_both_tools():
         "explain_verdict",
         "lint_response_tool",
         "fetch_url",
+        "scan_image",
     }
     # Tool descriptions are UX copy for the model choosing tools — they must
     # say WHEN to call, not just what the tool does.

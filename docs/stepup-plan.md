@@ -50,7 +50,22 @@ Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
       content rescued at `tier=fast`. Flash caveat measured: it reasons inline
       and needs generous `max_tokens` headroom; ~15s/call, timeouts raised.
 - [ ] T1.3 demo video — next major deliverable (see below)
-- [ ] T2.4/T2.5/T2.6 — scoped, not started
+- [x] **T2.4 multimodal injection detection — DONE, live-verified.**
+      `core/vision_scan.py`: step-5 vision transcribes pixel-rendered text
+      (sensor), deterministic engine judges (never the model). Injection baked
+      into an image — invisible to any text-layer scan — quarantined; benign
+      figure passes. Wired as the seventh MCP tool `scan_image` with the same
+      provider-exposure consent contract as triage. Two measured integration
+      findings: (1) strict json_schema mode intermittently truncates vision
+      transcription to just the headline — freeform transcribes fully across
+      step-5 and step-3.7-flash; the schema buys nothing here since
+      transcription is only ever scanned as data, never released; (2) small
+      prompt changes ("every line, large and small") decide whether fine print
+      is transcribed at all — sensor reliability is a prompt-engineering
+      property, exactly why judgment stays deterministic.
+- [ ] T2.5 realtime voice guard — realtime API mapped (WebSocket, accepts
+      text input — scripted demo feasible), not started
+- [ ] T2.6 StepPage verdict reports — not started
 
 ## The tiers (all greenlit 2027-01-01)
 

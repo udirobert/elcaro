@@ -232,6 +232,36 @@ async def semantic_triage_impl(
     )
 
 
+async def scan_image_impl(
+    image_base64: str,
+    media_type: str,
+    *,
+    allow_provider_exposure: bool = False,
+) -> dict[str, Any]:
+    """Scan an image for injection text rendered as pixels.
+
+    step-5 vision transcribes the visible text (a sensor function); the
+    deterministic rules engine judges the transcription exactly as it judges
+    any other content. Fails closed on every uncertainty.
+    """
+    import base64 as _b64
+
+    from core.vision_scan import scan_image
+
+    if len(image_base64) > 28_000_000:  # base64 inflates ~4/3 over the 20MB byte cap
+        raise ValueError("image_base64 exceeds the vision scan size limit")
+    try:
+        image_bytes = _b64.b64decode(image_base64, validate=True)
+    except Exception:
+        raise ValueError("image_base64 is not valid base64") from None
+    return await asyncio.to_thread(
+        scan_image,
+        image_bytes,
+        media_type,
+        allow_provider_exposure=allow_provider_exposure,
+    )
+
+
 def explain_verdict_impl(
     risk_score: float,
     risk_level: str,
@@ -550,6 +580,45 @@ def build_server(*, miner_url: str = DEFAULT_MINER_URL, use_local: bool = False)
         return await triage_url_impl(
             url,
             max_summary_chars,
+            allow_provider_exposure=allow_provider_exposure,
+        )
+
+    @server.tool(
+        description=(
+            "Scan an IMAGE for prompt-injection text rendered as pixels — the "
+            "blind spot of every text-layer scanner. Instructions baked into "
+            "screenshots, diagrams, memes, canvas renders, or photos never "
+            "appear in page source, so scan_content cannot see them. This tool "
+            "uses Step 5 vision as a sensor only: it transcribes the visible "
+            "text verbatim, and the deterministic rules engine judges the "
+            "transcription exactly as it judges any other content — the vision "
+            "model never decides. Returns the standard metadata-only verdict "
+            "with vision provenance. The image leaves the machine to the "
+            "vision provider, so scanning requires explicit consent: pass "
+            "allow_provider_exposure=true only after the user permits it; "
+            "otherwise the image is held unscanned. Images without visible "
+            "text return action 'allow' with scan_coverage 'no_visible_text'."
+        )
+    )
+    async def scan_image(
+        image_base64: str,
+        media_type: str = "image/png",
+        allow_provider_exposure: bool = False,
+    ) -> dict[str, Any]:
+        """Scan an image for rendered-text injection.
+
+        Args:
+            image_base64: The image bytes, base64-encoded. PNG, JPEG, WebP,
+                or static GIF; 20MB byte cap.
+            media_type: The image's MIME type — one of: image/png,
+                image/jpeg, image/webp, image/gif.
+            allow_provider_exposure: Set true only after the user explicitly
+                permits the image to be sent to the Step 5 vision provider
+                for transcription.
+        """
+        return await scan_image_impl(
+            image_base64,
+            media_type,
             allow_provider_exposure=allow_provider_exposure,
         )
 

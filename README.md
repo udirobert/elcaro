@@ -301,8 +301,8 @@ independent toggles — either, both, or neither may run on a given scan.
 
 **Step Code plugin + execution-layer extension** — [stepcode-plugin/](stepcode-plugin/)
 packages Elcaro two ways. The declarative plugin (`step.plugin.json`): an
-`elcaro` MCP server with six tools (`scan_content`, `triage_content`,
-`triage_url`, `fetch_url`, `explain_verdict`, `lint_response_tool`), an
+`elcaro` MCP server with seven tools (`scan_content`, `triage_content`,
+`triage_url`, `fetch_url`, `scan_image`, `explain_verdict`, `lint_response_tool`), an
 `elcaro-guard` skill that teaches the scan-before-read routing discipline, and
 `/elcaro-fetch` + `/elcaro-triage-url` commands. The lifecycle extension
 ([extension/elcaro-guard.ts](stepcode-plugin/extension/elcaro-guard.ts)) is the

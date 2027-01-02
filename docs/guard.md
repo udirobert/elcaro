@@ -393,8 +393,8 @@ accepts `{ record: true }` to append history events.
 
 ### MCP
 
-`app/mcp_server.py` (console script `elcaro-mcp`) exposes six tools:
-`scan_content`, `triage_content`, `triage_url`, `fetch_url`,
+`app/mcp_server.py` (console script `elcaro-mcp`) exposes seven tools:
+`scan_content`, `triage_content`, `triage_url`, `fetch_url`, `scan_image`,
 `explain_verdict`, and `lint_response_tool`. With `ELCARO_MCP_LOCAL=1` (or
 `--local`) `scan_content` routes through the same rules-only `scan_text`
 boundary — no network, `deep_analysis` ignored. The remote default is
@@ -403,6 +403,18 @@ and returns the strict projection; `include_evidence=True` remains the
 auditor-only full artifact. `explain_verdict` follows the same doctrine —
 block at >= 0.5 (an explicit `quarantined` flag always wins), review from
 0.3 — and never recommends processing withheld content.
+
+**Vision scan (multimodal injection detection).** `scan_image` closes the
+text-layer blind spot: instructions rendered as pixels — baked into
+screenshots, diagrams, canvas renders, or photos — never appear in page
+source, so no amount of text scanning can see them. Step 5 vision is a
+sensor, never the judge: it transcribes the visible text verbatim, and the
+deterministic rules engine judges the transcription exactly as it judges
+any other content. The image leaves the machine to the vision provider, so
+scanning requires the same explicit `allow_provider_exposure=true` consent
+as triage; without it the image is held unscanned. Images without visible
+text return `action: allow` with `scan_coverage: no_visible_text`. Fails
+closed on unsupported types, oversize input, and provider errors.
 
 **Semantic triage (Step 5 second pass).** `triage_content` and `triage_url`
 mediate the false-positive problem: legitimate documentation that uses
