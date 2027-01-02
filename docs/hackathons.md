@@ -271,8 +271,19 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
   live MCP spawn — all need one Step credential, the same credential that
   unblocks Step 5 validation.
 - **Pending:** interactive `/plugin` flow post-login (same Step credential,
-  now available), the YouTube demo video due Jan 6 15:00 UTC. Note the StepFun docs restructured in late
+  now available). Note the StepFun docs restructured in late
   December — sweep URLs use the `/docs/en/` tree.
+- **Demo video SUBMITTED (2027-01-02):** the final deliverable — a YouTube
+  demo of up to three minutes near the top of the registered README — is in
+  place four days early: https://youtu.be/LGdp4dZtJ8g (2:55, unlisted,
+  verified published and transcoded). Second-cut film after user review:
+  cold open on OWASP LLM01:2025 + EchoLeak CVE-2025-32711 with source
+  attributions, karaoke captions word-locked from whisper timings, terminal
+  plates re-cropped to ~15px/char legibility, condensed cost beat,
+  contribution framing with honest limits. Narration stepaudio-3-tts, score
+  stepaudio-3-music. The first cut (165s, terminal-wallpaper style) was
+  reviewed by the user as too dry and rebuilt same-day. Video description
+  carries judge chapters, repo and scan-API links.
 
 
 ### 2027-01-02 — external critique, two real bugs fixed same-day
