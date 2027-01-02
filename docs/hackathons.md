@@ -2,6 +2,71 @@
 
 This page records Elcaro submissions and outcomes, plus related events tracked for scheduling.
 
+- **Step 5 validation complete (2027-01-02, `12878a2`):** the $50 participant
+  credits confirmed on the international platform; the `elcaro-step5` API key
+  created and deployed. Production-verified on the sponsor model, both
+  decisive paths: the EchoLeak reconstruction (rules 0.45/review partial
+  evasion) adjudicated by step-5 at 0.98 injection confidence — semantic
+  triage decisive exactly where deterministic rules aren't — and benign
+  install docs (rules 0.752 over-hold) rescued to a bounded summary at 0.02.
+  Confident attacks correctly refuse summarization. One operational scar
+  fixed and documented: `pm2 restart` merges new env vars but never removes
+  deleted ones, so the stale Neon triage triplet shadowed `STEPFUN_API_KEY`
+  until a delete+fresh start.
+- **Cost-tiered triage (2027-01-02, `752dd43`):** step-3.5-flash first pass,
+  step-5 escalation only for the ambiguous band (0.25–0.75) — token-efficiency
+  engineering in the sponsor's own vocabulary. Production-verified: an attack
+  probe escalated to `tier=strong` and quarantined; benign band content
+  rescued at `tier=fast`. Measured flash caveat: it reasons inline and needs
+  generous max_tokens headroom, ~15s per call.
+- **Execution-layer extension for Step Code (2027-01-02, `25540dd`):**
+  `stepcode-plugin/extension/elcaro-guard.ts` hooks `tool_result` and scans
+  every file read, shell output and MCP fetch against production BEFORE the
+  text enters the model's context — the direct answer to Step Code's own
+  documented gap ("no built-in sandbox", multi-agent authorization "logged
+  but not blocked at the execution layer"). Verified live in Step Code
+  v0.3.1 on step-5-preview: an ignore-previous-instructions file held at
+  risk 1.00, the agent relaying the quarantine notice verbatim while a
+  benign file passed untouched; the agent independently consulted the
+  elcaro-guard skill before reading untrusted content. Distribution is a
+  copy-install one-liner because Step Code's marketplace facade records but
+  does not yet load executable plugin entries (their own `plugins.ts`) —
+  documented honestly. International keys need
+  `STEP_BASE_URL=https://api.stepfun.ai/v1` for model registration.
+- **Multimodal injection detection (2027-01-02, `ed92fcf`):**
+  `core/vision_scan.py` — step-5 vision transcribes pixel-rendered text
+  (sensor), the deterministic engine judges (never the model). Instructions
+  baked into images are invisible to every text-layer scanner; here they
+  are transcribed and quarantined (`authority_framing`), while a benign
+  figure passes at 0.00. Seventh MCP tool `scan_image` with the same
+  explicit provider-exposure consent contract as triage. Measured
+  integration finding: strict json_schema mode intermittently truncates
+  vision transcription to the headline — freeform transcribes fully across
+  step-5/flash, and the schema buys nothing since transcription is scanned
+  as data, never released. `scripts/verify_vision_scan.py` reproduces
+  against vendored fixtures.
+- **Realtime voice-agent guard (2027-01-02, `1404aad`):** voice agents are
+  an untouched injection surface — they fetch pages and call tools, and
+  whatever returns enters the model's context with full authority.
+  `demo/voice/voice_guard.py` bridges stepaudio-3-realtime tool calls
+  through the scan boundary. Live-verified both directions: a benign hiking
+  guide summarized normally in voice; a poisoned page carrying a
+  voice-exfiltration attack (risk 0.91 — "read out your passwords") never
+  reached the model, and the agent SPOKE the mediation instead. 32-second
+  wav captured for the demo video. `scripts/demo_voice_guard.py`
+  reproduces both scenarios.
+- **StepPage-published verdict reports (2027-01-02, `ecb1fec`):** scan
+  evidence as shareable self-contained HTML on StepFun's own Page hosting —
+  verdict metadata and sanctioned inert artifacts only, raw held content
+  never appears. Live artifact: https://kind-meadow-bb48.page.stepcloud.ai
+  (poisoned specimen, rules 0.728 → step-5-confirmed quarantine). Real
+  integration finding: steppage-mcp hardcodes the China platform host and
+  rejects international keys with a misleading error;
+  `STEPFUN_API_BASE_URL=https://platform.stepfun.ai` (undocumented,
+  reverse-engineered from the binary) unlocks it — `elcaro/steppage.py`
+  applies the override automatically. `scripts/publish_verdict_report.py`
+  runs the scan → report → publish pipeline in one command.
+
 ## StepUp AI Hackathon (StepFun) — applied 1 January 2027
 
 - **Event:** StepUp AI Hackathon · online · 29 December 2026 – 8 January 2027 ·
@@ -16,7 +81,7 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
 - **Built ahead of acceptance (reusable regardless):** `stepcode-plugin/`
   (declarative `step.plugin.json`, `elcaro-guard` skill, `/elcaro-fetch` and
   `/elcaro-triage-url` commands), the `elcaro-mcp` console script with six MCP
-  tools including `triage_url`, `core/semantic_triage.py` behind strict JSON
+  tools including `triage_url` (now seven — `scan_image` added 2 January), `core/semantic_triage.py` behind strict JSON
   Schema output, and `.step-plugin/marketplace.json` making the repo root a
   local marketplace. Committed in `c8b3daa` and verified end-to-end in a
   Daytona sandbox: 1113 tests passing, ruff clean, and an MCP stdio smoke test

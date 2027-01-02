@@ -72,7 +72,12 @@ When using or tuning the Guard:
   `app/mcp_server.py`, `core/semantic_triage.py`): it never releases the
   held original — only a schema-validated, redacted, length-bounded,
   deterministic-rescanned summary as inert `safe_content`. Without a
-  `STEPFUN_API_KEY` the lane is inert and holds stand unchanged.
+  `STEPFUN_API_KEY` the lane is inert and holds stand unchanged. The same
+  consent contract governs the vision-scan lane (`scan_image` in
+  `app/mcp_server.py`, `core/vision_scan.py`): Step 5 vision transcribes
+  pixel-rendered text as a sensor only, the deterministic engine judges
+  the transcription, and images are held unscanned without explicit
+  provider-exposure approval.
 - Evaluate detector changes against both injection controls and benign
   documentation/how-to pages; passing only one side is not a successful
   calibration.
