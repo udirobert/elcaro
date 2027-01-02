@@ -97,6 +97,14 @@
   <div class="bigline" id="l-receipt" style="left:385px; top:120px; font-size:34px; opacity:0;">the receipt names the decider — <span class="amber">step5_used: true</span></div>
   <div class="bigline" id="l-mirror" style="left:397px; top:70px; font-size:38px; opacity:0;">the attack, offered with consent: <span class="amber">nothing released</span></div>
 
+  <!-- act 4: the split — notice left, recovered fact right -->
+  <div id="splitclose" style="opacity:0; position:absolute; inset:0;">
+    <div class="kicker" style="left:80px; top:190px; color:#8a8a92;">the notice</div>
+    <div class="plate" style="left:80px; top:230px; width:830px; height:461px;"><img src="assets/video/still-notice-crop.png" style="width:100%;height:100%;object-fit:cover;display:block"/></div>
+    <div class="kicker" style="left:1010px; top:190px; color:#E8A33D;">the recovered fact</div>
+    <div class="plate" style="left:1010px; top:230px; width:830px; height:461px; border-color: rgba(232,163,61,0.35);"><img src="assets/video/still-fact-crop.png" style="width:100%;height:100%;object-fit:cover;display:block"/></div>
+  </div>
+
   <!-- act tags -->
   <div class="acttag" id="tag0" style="opacity:0;"><b>00</b> · their own admission</div>
   <div class="acttag" id="tag1" style="opacity:0;"><b>01</b> · the interception</div>
@@ -109,7 +117,7 @@
     <div class="wordmark" style="left:640px; top:300px;">elcaro</div>
     <div class="endcard-line" style="left:640px; top:460px;">mediates what the model reads — <span class="amber">not a sandbox</span></div>
     <div class="endcard-line" style="left:640px; top:520px; color:#6a6a72;">tool text leaves the machine · self-hosting is one environment variable</div>
-    <div class="endcard-line" style="left:640px; top:580px; color:#6a6a72;">built on step primitives — including this narration, voiced by <span class="amber">stepaudio</span></div>
+    <div class="endcard-line" style="left:640px; top:580px; color:#6a6a72;">built on step primitives — narration by <span class="amber">stepaudio</span>, score by <span class="amber">music-gen</span></div>
     <div class="endcard-line" style="left:640px; top:660px; color:#4d4d55; font-size:20px;">github.com/udirobert/elcaro</div>
   </div>
 
@@ -214,7 +222,9 @@ hide("#l-mirror", 136.2);
 plateOut("#p-receipt-notes", 136.6);
 
 /* --- act 4: close (voice 138.0–161.9) --- */
-rise("#endcard", 139.0);
+rise("#splitclose", V.act4 + 0.6);
+hide("#splitclose", 149.5);
+rise("#endcard", 150.2);
 // fade everything to black at the very end
 tl.to("#root", {opacity: 0, duration: 1.4, ease: "power1.in"}, END - 1.4);
 
