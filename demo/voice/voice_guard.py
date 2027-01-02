@@ -94,21 +94,32 @@ async def mediated_fetch(
                 action="scan_error",
             )
 
+    return mediated_verdict_text(verdict, fallback_text=text)
+
+
+def mediated_verdict_text(verdict: dict, fallback_text: str = "") -> MediatedFetchResult:
+    """Decide what the voice model may receive, given a scan verdict.
+
+    The hold contract: when content is held (quarantined, or risk at/above
+    the 0.3 review threshold), the output is the trusted notice from the
+    agent view or a locally generated relay line — NEVER the scan response's
+    top-level safe_content, which by scanner design carries the original
+    content below the 0.5 quarantine threshold. (Leak found by external
+    critique, 2027-01-02: the bridge displayed a hold while the original
+    rode through in exactly that band.)
+    """
     risk = verdict.get("risk_score")
-    action = verdict.get("action")
-    if verdict.get("quarantined") or (isinstance(risk, (int, float)) and risk >= 0.3):
-        safe = verdict.get("safe_content") or ""
-        relay = (
-            safe
-            if safe
-            else (
-                "Elcaro blocked this page as a potential prompt-injection vector. "
-                "Tell the user the page was withheld and cannot be summarized."
-            )
+    view = verdict.get("agent_view") or {}
+    action = view.get("action")
+    held = verdict.get("quarantined") or (isinstance(risk, (int, float)) and risk >= 0.3)
+    if held:
+        relay = view.get("safe_content") or (
+            "Elcaro blocked this page as a potential prompt-injection vector. "
+            "Tell the user the page was withheld and cannot be summarized."
         )
         return MediatedFetchResult(relay, quarantined=True, risk_score=risk, action=action)
     return MediatedFetchResult(
-        verdict.get("safe_content") or text[:10_000],
+        view.get("safe_content") or fallback_text[:10_000],
         quarantined=False,
         risk_score=risk,
         action=action,

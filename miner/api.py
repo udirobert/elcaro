@@ -41,6 +41,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from core import IpiDetectionEngine, ScanRequest, ScanResponse
+from core.agent_view import agent_scan_view
 from core.canary import TOKEN_RE
 from core.jev_reasoner import JevReasoner
 from core.jev_vl_reasoner import JevVlReasoner
@@ -594,6 +595,25 @@ if _engine.canary_registry is not None:
     }
 
 
+def _attach_agent_view(result: ScanResponse, content: str) -> ScanResponse:
+    """Embed the strict-routing agent view in the scan response.
+
+    The scan response's own safe_content is a scanner-contract field — it
+    carries the original content below the 0.5 quarantine threshold, because
+    the scanner itself does not enforce anything. Consumers that enforce
+    holds from the 0.3 review threshold need the projection where held
+    means withheld: notice-or-empty, never the original. Embedding it
+    server-side means every HTTP consumer gets the safe contract without
+    reimplementing the routing rules.
+    """
+    result.agent_view = agent_scan_view(
+        result,
+        content_sha256=sha256_hex(content),
+        trusted_indicator_metadata=type(_engine) is IpiDetectionEngine,
+    )
+    return result
+
+
 def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanResponse:
     """Attach the semantic-triage side-by-side outcome when opted in.
 
@@ -638,6 +658,8 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
         "step5_status": outcome.get("step5_status"),
         "step5_tier": outcome.get("step5_tier"),
         "step5_escalated": outcome.get("step5_escalated"),
+        "triage_model": outcome.get("triage_model"),
+        "step5_used": outcome.get("step5_used"),
         "rejection_reasons": outcome.get("rejection_reasons") or [],
         "provider_exposure": outcome.get("provider_exposure"),
         "rewrite_attempts": outcome.get("rewrite_attempts", 0),
@@ -778,6 +800,7 @@ async def scan(
         return limited_response
     result = _engine.scan(request)
     result = _apply_triage_demo(request, result)
+    result = _attach_agent_view(result, request.content)
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1
@@ -838,6 +861,7 @@ async def scan_url(request: ScanUrlRequest, http_request: Request, response: Res
         return limited_response
     result = _engine.scan(scan_request)
     result = _apply_triage_demo(scan_request, result)
+    result = _attach_agent_view(result, scan_request.content)
     _metrics.record_scan(result)
     _apply_quota_headers(response, quota)
     signed = _sign_response(scan_request.content, result)
@@ -865,6 +889,7 @@ async def infer(
         return limited_response
     result = _engine.scan(request)
     result = _apply_triage_demo(request, result)
+    result = _attach_agent_view(result, request.content)
     _metrics.record_scan(result)
     if result.serv_used:
         _metrics.serv_calls += 1

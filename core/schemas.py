@@ -327,6 +327,22 @@ class ScanResponse(BaseModel):
             "unchanged."
         ),
     )
+    agent_view: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "The strict-routing projection machine consumers must use when "
+            "they enforce holds: keys action (allow/review/quarantine), "
+            "safe_content, scan_coverage, human_summary. When action is not "
+            "allow, safe_content is a locally regenerated trusted notice or "
+            "empty — NEVER the original content. Warning: the top-level "
+            "safe_content field follows the scanner contract — it carries "
+            "the original content below the 0.5 quarantine threshold by "
+            "design. Consumers that hold from the 0.3 review threshold (the "
+            "Step Code extension, the voice bridge) MUST read this "
+            "projection instead; the top-level field is only meaningful to "
+            "callers that treat the scan as advisory."
+        ),
+    )
     deep_analysis_used: bool = Field(
         default=False,
         description="Whether the LLM second pass was invoked",

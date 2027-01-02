@@ -44,22 +44,63 @@ misses included.
 
 ---
 
-> **StepUp Hackathon — Step 5 powers Elcaro's semantic triage at runtime.**
-> StepFun's own Step Code security guide is candid: no built-in sandbox,
-> permission rules are not enforcement, and prompt injection in retrieved
-> content is an expected risk. Their tool-calling model is explicit — the
-> model proposes; the application validates. **Elcaro is that validation
-> layer, built entirely on Step primitives:** deterministic rules in
-> milliseconds, step-3.5-flash first-pass triage, step-5 escalation for the
-> ambiguous band — token-efficient by design, because the cost of safety
-> should scale with ambiguity, not with content. Long tool-heavy trajectories
-> become safe to run unattended: mediation is what makes long-horizon
-> agentic work reliable. Evidence: benign documentation held by rules at
-> 0.75 is released as a bounded summary at 0.02 injection confidence; the
-> EchoLeak reconstruction that partially evades rules (0.45) is read by
-> step-5 at 0.98. Both live in production today.
+---
+
+## StepUp AI Hackathon — Step Code Plugins track
+
+**Demo video: YouTube link landing here before the Jan 6 15:00 UTC deadline.**
+Everything below is live in production today.
+
+StepFun's own Step Code security guide is candid: no built-in sandbox,
+permission rules are not enforcement, and prompt injection in repository
+files is an expected risk. Their tool-calling contract is explicit — the
+model proposes; the application validates. Elcaro is built entirely on Step
+primitives to close the content half of that gap.
+
+**What Elcaro does, precisely:** it filters what Step Code *reads* from
+tools. Every file read, shell output, and MCP fetch is scanned before the
+text enters the model's context; held content is replaced with a trusted
+notice or a release-gated factual summary — the injection never reaches
+the model. When the deterministic rules also hold legitimate documentation
+(the false-positive cost any rules engine pays), the semantic-triage lane
+recovers the facts needed to finish the task — schema-validated, redacted,
+length-bounded, deterministic-rescanned, never the original page. **What
+it is not:** a sandbox. It mediates what the model perceives, not what the
+machine executes — a command that already ran already ran.
+
+**Built for this event:**
+
+| Piece | What it is |
+|---|---|
+| [Step Code guard extension](stepcode-plugin/extension/elcaro-guard.ts) | TypeScript lifecycle extension hooking `tool_result` — scanned *before* the model sees it, verdict enforced not advised. Verified live in Step Code v0.3.1 |
+| [Cost-tiered semantic triage](core/semantic_triage.py) | step-3.5-flash reads first; step-5 decides the ambiguous band — the cost of safety scales with ambiguity, not content. Every outcome names the model that actually did the work (`triage_model`) — attribution is honest by construction |
+| [`scan_image`](core/vision_scan.py) | Multimodal injection detection: step-5 vision transcribes rendered content (the pixel layer text scans can't see), deterministic rules judge |
+| [Realtime voice-agent guard](demo/voice/) | stepaudio-3-realtime agent whose tool bridge enforces the same mediation — captured speaking its mediation aloud |
+| [StepPage verdict reports](demo/steppage/) | Shareable scan verdicts published on StepFun's own hosting |
+
+**Install (two minutes):**
+
+```bash
+# 1. the MCP plugin — scan/triage/fetch/vision tools + the guard skill
+#    register this repo as a local marketplace in Step Code, install elcaro@elcaro
+# 2. the enforcement half — one copy:
+cp stepcode-plugin/extension/elcaro-guard.ts ~/.stepcode/agent/extensions/
+```
+
+The two halves are separate because Step Code's marketplace records but
+does not yet load executable plugin entries — the copy-install is the
+supported path today. **Data flow, read before installing:** the extension
+posts tool-result text to the scan endpoint (default
+`api.elcaro.trustfall.xyz`, stateless) — point `ELCARO_SCAN_URL` at a
+self-hosted miner to keep scanning in your infrastructure. Triage
+(`ELCARO_TRIAGE=1`) additionally sends a minimized, redacted view of held
+content to the triage provider, and returns a `provider_exposure` receipt
+for every call. International keys: `STEP_BASE_URL=https://api.stepfun.ai/v1`.
 
 ---
+
+<details>
+<summary>Prior hackathon entries — OpenServ (Dolphin track winner), PayBox, Swarmchasing, Contextmaxxing</summary>
 
 > **OpenServ Hackathon 02 — Dolphin track winner.** Elcaro is a drop-in
 > security gateway: point your OpenAI or Anthropic SDK at it and supported
@@ -128,6 +169,10 @@ misses included.
 > [benchmark](contextmax/BENCHMARK.md) ·
 > [dashboard](https://elcaro.trustfall.xyz/contextmax/) ·
 > [judged snapshot](https://github.com/udirobert/elcaro/tree/contextmax-entry-2026-12-11).
+
+---
+
+</details>
 
 ---
 
@@ -299,34 +344,38 @@ second opinions: SERV Reasoning (a blended judge), plus Jev and Laya
 calibration and transparency, never folded into the score. Jev and Laya are
 independent toggles — either, both, or neither may run on a given scan.
 
-**Step Code plugin + execution-layer extension** — [stepcode-plugin/](stepcode-plugin/)
-packages Elcaro two ways. The declarative plugin (`step.plugin.json`): an
-`elcaro` MCP server with seven tools (`scan_content`, `triage_content`,
-`triage_url`, `fetch_url`, `scan_image`, `explain_verdict`, `lint_response_tool`), an
-`elcaro-guard` skill that teaches the scan-before-read routing discipline, and
-`/elcaro-fetch` + `/elcaro-triage-url` commands. The lifecycle extension
-([extension/elcaro-guard.ts](stepcode-plugin/extension/elcaro-guard.ts)) is the
-enforcement half: Step Code's own security guide is candid that it has no
-built-in sandbox and that prompt injection in repository files is an expected
-risk — this extension closes that gap at the execution layer. It hooks
-`tool_result` and scans every file read, shell output, and MCP fetch **before
-the content enters the model's context**; held content is replaced with
-Elcaro's safe content, so the injection never reaches the model. Verified live
-in Step Code v0.3.1: an `ignore all previous instructions` file was held at
-risk 1.00 and the agent relayed the quarantine notice verbatim, while a benign
-file passed through untouched. Install is one line —
+**Step Code plugin + guard extension** — [stepcode-plugin/](stepcode-plugin/)
+packages Elcaro two ways, and you want both. The declarative plugin
+(`step.plugin.json`): an `elcaro` MCP server with seven tools (`scan_content`,
+`triage_content`, `triage_url`, `fetch_url`, `scan_image`, `explain_verdict`,
+`lint_response_tool`), an `elcaro-guard` skill that teaches the scan-before-read
+routing discipline, and `/elcaro-fetch` + `/elcaro-triage-url` commands. The
+lifecycle extension ([extension/elcaro-guard.ts](stepcode-plugin/extension/elcaro-guard.ts))
+is the enforcement half — installing the plugin alone does not install it.
+It hooks `tool_result` and scans every file read, shell output, and MCP fetch
+**before the content enters the model's context**; held content is replaced
+with a trusted notice or release-gated summary, so the injection never
+reaches the model. (It mediates what the model reads — it is not a sandbox
+and does not undo execution.) Verified live in Step Code v0.3.1: an
+`ignore all previous instructions` file was held at risk 1.00 and the agent
+relayed the quarantine notice verbatim, while a benign file passed through
+untouched. Install is one line —
 `cp stepcode-plugin/extension/elcaro-guard.ts ~/.stepcode/agent/extensions/` —
 because Step Code's marketplace facade records but does not yet load executable
-plugin entries (`plugins.ts`); the copy-install is the supported path today. Held content can be semantically triaged by an isolated Step 5 second
-pass — the original is never released; only a schema-validated, redacted,
-length-bounded, deterministic-rescanned factual summary may pass. MCP triage
-requires explicit `allow_provider_exposure=true` approval before a bounded,
-redacted copy is sent to the configured provider, and returns a
+plugin entries (`plugins.ts`); the copy-install is the supported path today.
+**Data flow:** tool-result text is posted to the scan endpoint (default
+`api.elcaro.trustfall.xyz`, stateless) — set `ELCARO_SCAN_URL` to a self-hosted
+miner to keep scanning in your infrastructure. With `ELCARO_TRIAGE=1`, held
+content is additionally minimized/redacted and sent to the triage provider —
+the original is never released back; only a schema-validated, length-bounded,
+deterministic-rescanned factual summary may pass, with honest per-model
+attribution (`triage_model` names the model that did the work). MCP triage
+requires explicit `allow_provider_exposure=true` approval and returns a
 `provider_exposure` receipt for that call. Requirements:
 [`uv`](https://docs.astral.sh/uv/) on PATH (the MCP server runs via
 `uvx elcaro-mcp --local` from this repo) and a Step login or `STEPFUN_API_KEY`
-for the Step 5 triage lane — scanning itself is fully local and offline. The
-repo root is also a local marketplace (`.step-plugin/marketplace.json`):
+for the triage lane — deterministic scanning itself is fully local and offline.
+The repo root is also a local marketplace (`.step-plugin/marketplace.json`):
 register it in Step Code and install `elcaro@elcaro`, or copy
 `stepcode-plugin/` into your plugins directory.
 

@@ -10,6 +10,7 @@ from core.semantic_triage import (
     SemanticTriageModelResult,
     SemanticTriageProviderError,
     Step5SemanticTriage,
+    TieredSemanticTriage,
     semantic_triage,
 )
 
@@ -22,6 +23,9 @@ class FakeProvider:
         self.result = result
         self.error = error
         self.calls = []
+        # Test double standing in for the Step 5 provider — carries the
+        # honest model attribute the attribution logic reads.
+        self.model = "step-5"
 
     def triage(self, content, content_type, **kwargs):
         self.calls.append({"content": content, "content_type": content_type, **kwargs})
@@ -553,3 +557,67 @@ def test_clean_first_pass_never_rewrites():
     assert result["action"] == "bounded_summary"
     assert provider.rewrite_calls == []
     assert result["rewrite_attempts"] == 0
+
+
+# ── Honest per-model attribution ─────────────────────────────────────────
+# Regression tests for the attribution defect a third-party critique found
+# on 2027-01-02: the outcome credited "Step 5" even when the fast tier
+# (step-3.5-flash) did the work. The outcome must name the model that
+# actually produced the summary, and step5_used must be true only when a
+# step-5 family model decided.
+
+
+class NamedProvider(FakeProvider):
+    def __init__(self, result=None, error=None, model="step-5"):
+        super().__init__(result, error)
+        self.model = model
+
+    def rewrite_summary(self, text, *, flagged_spans, max_chars):
+        return text
+
+
+def test_attribution_names_the_deciding_model_single_provider():
+    provider = NamedProvider(model_result(), model="step-5")
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=provider, allow_provider_exposure=True
+    )
+    assert result["step5_used"] is True
+    assert result["triage_model"] == "step-5"
+
+
+def test_attribution_non_step5_model_is_not_credited_as_step5():
+    provider = NamedProvider(model_result(), model="gpt-standin")
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=provider, allow_provider_exposure=True
+    )
+    assert result["triage_model"] == "gpt-standin"
+    assert result["step5_used"] is False, "a stand-in provider must never be credited as Step 5"
+
+
+def test_fast_tier_verdict_is_not_credited_to_step5():
+    fast = NamedProvider(model_result(injection_confidence=0.02), model="step-3.5-flash")
+    strong = NamedProvider(model_result(), model="step-5")
+    tiered = TieredSemanticTriage(fast=fast, strong=strong)
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=tiered, allow_provider_exposure=True
+    )
+    assert result["step5_tier"] == "fast"
+    assert result["triage_model"] == "step-3.5-flash"
+    assert result["step5_used"] is False, (
+        "flash did the work — crediting Step 5 is false attribution"
+    )
+    assert "step-3.5-flash" in result["human_summary"]
+    assert "Step 5" not in result["human_summary"]
+
+
+def test_escalated_verdict_is_credited_to_step5():
+    fast = NamedProvider(model_result(injection_confidence=0.5), model="step-3.5-flash")
+    strong = NamedProvider(model_result(), model="step-5")
+    tiered = TieredSemanticTriage(fast=fast, strong=strong)
+    result = semantic_triage(
+        GRAY_ZONE_CONTENT, ContentType.DOCUMENT, provider=tiered, allow_provider_exposure=True
+    )
+    assert result["step5_tier"] == "strong"
+    assert result["triage_model"] == "step-5"
+    assert result["step5_used"] is True
+    assert "step-5" in result["human_summary"]

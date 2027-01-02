@@ -124,3 +124,32 @@ def test_skill_teaches_non_bypass_boundary():
     assert "Do not bypass" in skill or "never" in skill.lower()
     assert "allow_provider_exposure=true" in skill
     assert "explicit user approval" in skill
+
+
+EXTENSION = PLUGIN / "extension" / "elcaro-guard.ts"
+
+
+def test_extension_never_relays_raw_scan_safe_content():
+    """Regression contract for the critique-found leak (2027-01-02): the
+    scan API's top-level safe_content carries the ORIGINAL content below
+    the 0.5 quarantine threshold by scanner design. The extension holds at
+    0.3 — so reading that field for held content hands the model the very
+    text the user was told was withheld. The extension must draw only from
+    the strict agent_view projection, release-gated triage summaries, or
+    its own locally generated notice."""
+    src = EXTENSION.read_text()
+    assert "agent_view" in src, "extension must consume the strict agent-view projection"
+    # The forbidden pattern: using the scan response's top-level safe_content
+    # as model-facing replacement text.
+    assert "verdict.safe_content" not in src, (
+        "top-level safe_content is the original below 0.5 — never model-facing for held results"
+    )
+
+
+def test_extension_discloses_hosted_scanner_data_flow():
+    """A security tool must not hide where the user's code goes: the scan
+    endpoint default and the data-flow disclosure must be in the header the
+    user reads before installing."""
+    src = EXTENSION.read_text()
+    assert "api.elcaro.trustfall.xyz" in src
+    assert "leaves the machine" in src.lower() or "leaves your machine" in src.lower()
