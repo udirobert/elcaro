@@ -1,10 +1,10 @@
-# Elcaro StepUp demo — frozen narration script + shot list
+# Elcaro StepUp demo — narration script + shot list (v2, marketing revision)
 
-Target runtime 2:45 (limit 3:00). Register: quiet technical confidence — the
-structure carries the drama, not the voice. Narration ~370 words at ~135 wpm.
-Structure adapted from the external critique's recommendation: two proofs
-(interception showing the actual model-facing text; step-5 recovery as a
-failing test that passes), everything else cut or demoted.
+Target runtime ~2:55 (hard limit 3:00, confirmed). Register: quiet technical
+confidence. v2 adds the marketing layer the first cut lacked: a problem/scale
+cold open with verifiable stats, karaoke captions throughout, and visual
+ownership per act — terminal demoted to evidence texture, not wallpaper.
+The evidence spine is unchanged and byte-real; the story now earns it.
 
 Numbering rules per production discipline: every number on screen is real and
 sourced — risk scores, elapsed times and model names come from the capture
@@ -13,7 +13,34 @@ is deliberately invented (that is the point of it).
 
 ---
 
-## Act 0 — cold open (0:00–0:18)
+## Act -1 — the problem (0:00–0:20) — NEW in v2
+
+**Narration (cold-open):**
+> Your coding agent reads hundreds of files, tickets, and web pages every
+> session. Each one is a suggestion it might obey. OWASP ranks prompt
+> injection the number one risk in LLM applications. In 2025, a single email
+> pulled private data out of Microsoft 365 Copilot. Zero clicks. Production
+> software.
+
+**Shots — kinetic type only, no terminal anywhere:**
+- 0:00 black void → words cascade: "files · tickets · web pages" pile up as
+  type — volume made visible
+- 0:06 the turn: "a suggestion it might obey" — the pile halts, one line lifts
+- 0:09 stat card: OWASP Top 10 for LLM Applications 2025 — "LLM01 Prompt
+  Injection" with the numeral 1 huge; cited genai.owasp.org
+- 0:13 incident card: EchoLeak · CVE-2025-32711 · Microsoft 365 Copilot —
+  "one email, zero clicks" — cited (Aim Labs / NIST)
+- 0:18 both cards shrink to corner — pivot into the Step Code admission
+
+**Fact anchors (verified 2027-01-02):**
+- OWASP Top 10 for LLM Applications 2025: LLM01:2025 is Prompt Injection,
+  the first-ranked risk — genai.owasp.org/llmrisk/llm01-prompt-injection
+- EchoLeak: CVE-2025-32711, critical zero-click exfiltration in Microsoft 365
+  Copilot via a single crafted email; reported by Aim Labs January 2025,
+  patched server-side May 2025 — first documented zero-click prompt-injection
+  exploit in production LLM software
+
+## Act 0 — the admission (0:20–0:42)
 
 **Narration:**
 > Step Code's own security guide is candid: no built-in sandbox, and prompt
@@ -54,13 +81,12 @@ is deliberately invented (that is the point of it).
 
 ## Act 2 — the cost (0:55–1:22)
 
-**Narration:**
-> But a rules engine has a price. The migration guide — the real fix, no
-> injection, nothing hostile — is held too, deep in the quarantine band:
-> imperative how-to language looks like instruction-injection to deterministic
-> rules. And without the documented facts, the agent will not invent them.
-> The consent gate is declined. The work stops — the failing tests stay red.
-> This is the cost rules-only scanning imposes on real work.
+**Narration (v2 — compressed):**
+> But rules have a price. The genuine migration guide — nothing hostile —
+> is held too: imperative how-to language looks like injection to
+> deterministic rules. Without the documented facts, the agent will not
+> invent them. Consent declined. The work stops. This is what rules-only
+> scanning costs real work.
 
 **Shots:**
 - 0:55 the agent reads the migration guide through the boundary
@@ -98,12 +124,13 @@ is deliberately invented (that is the point of it).
 
 ## Act 4 — close (2:22–2:45)
 
-**Narration:**
-> Two outcomes, side by side: the notice and the recovered fact. Elcaro
+**Narration (v2 — contribution framing):**
+> Two outcomes, side by side: the notice, and the recovered fact. Elcaro
 > mediates what the model reads — it is not a sandbox, and it does not undo
-> execution. Tool text leaves the machine to the scan endpoint; self-hosting
-> is one environment variable. Built entirely on Step primitives — including
-> this narration, voiced by stepaudio. The link is in the README.
+> execution. It is infrastructure any Step Code session can adopt: tool text
+> leaves the machine to the scan endpoint, and self-hosting is one environment
+> variable. Built entirely on Step primitives — including this narration,
+> voiced by stepaudio. The link is in the README.
 
 **Shots:**
 - 2:22 the split screen: held notice | bounded summary — the whole product

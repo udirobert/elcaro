@@ -48,7 +48,7 @@ misses included.
 
 ## StepUp AI Hackathon — Step Code Plugins track
 
-**Demo video: [elcaro — what the model never sees](https://youtu.be/s9PGtDOEJSU) (2:46, unlisted).**
+**Demo video: [elcaro — what the model never sees](https://youtu.be/LGdp4dZtJ8g) (2:55, unlisted).**
 Everything below is live in production today.
 
 StepFun's own Step Code security guide is candid: no built-in sandbox,

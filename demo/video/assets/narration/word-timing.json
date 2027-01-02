@@ -6,13 +6,8 @@
    "end": 0.33
   },
   {
-   "w": "code",
+   "w": "code's",
    "start": 0.33,
-   "end": 0.66
-  },
-  {
-   "w": "'s",
-   "start": 0.66,
    "end": 0.81
   },
   {
@@ -36,13 +31,8 @@
    "end": 2.32
   },
   {
-   "w": "candid",
+   "w": "candid,",
    "start": 2.32,
-   "end": 2.71
-  },
-  {
-   "w": ",",
-   "start": 3.0,
    "end": 3.05
   },
   {
@@ -51,28 +41,13 @@
    "end": 3.22
   },
   {
-   "w": "built",
+   "w": "built-in",
    "start": 3.22,
-   "end": 3.65
-  },
-  {
-   "w": "-",
-   "start": 3.65,
-   "end": 3.72
-  },
-  {
-   "w": "in",
-   "start": 3.72,
    "end": 3.9
   },
   {
-   "w": "sandbox",
+   "w": "sandbox,",
    "start": 3.9,
-   "end": 4.35
-  },
-  {
-   "w": ",",
-   "start": 4.43,
    "end": 4.56
   },
   {
@@ -106,13 +81,8 @@
    "end": 6.96
   },
   {
-   "w": "is",
+   "w": "is,",
    "start": 6.96,
-   "end": 7.38
-  },
-  {
-   "w": ",",
-   "start": 7.46,
    "end": 7.48
   },
   {
@@ -121,13 +91,8 @@
    "end": 7.88
   },
   {
-   "w": "words",
+   "w": "words,",
    "start": 8.0,
-   "end": 8.38
-  },
-  {
-   "w": ",",
-   "start": 8.38,
    "end": 8.54
   },
   {
@@ -141,28 +106,13 @@
    "end": 9.43
   },
   {
-   "w": "risk",
+   "w": "risk.",
    "start": 9.49,
-   "end": 9.81
-  },
-  {
-   "w": ".",
-   "start": 9.81,
    "end": 10.12
   },
   {
-   "w": "El",
+   "w": "Elcaro",
    "start": 10.26,
-   "end": 10.26
-  },
-  {
-   "w": "car",
-   "start": 10.3,
-   "end": 10.48
-  },
-  {
-   "w": "o",
-   "start": 10.48,
    "end": 10.51
   },
   {
@@ -196,13 +146,8 @@
    "end": 12.58
   },
   {
-   "w": "tools",
+   "w": "tools,",
    "start": 12.58,
-   "end": 12.95
-  },
-  {
-   "w": ",",
-   "start": 13.12,
    "end": 13.16
   },
   {
@@ -211,13 +156,8 @@
    "end": 13.37
   },
   {
-   "w": "pieces",
+   "w": "pieces,",
    "start": 13.43,
-   "end": 13.91
-  },
-  {
-   "w": ",",
-   "start": 13.91,
    "end": 14.07
   },
   {
@@ -226,18 +166,8 @@
    "end": 14.15
   },
   {
-   "w": "plug",
+   "w": "plug-in",
    "start": 14.15,
-   "end": 14.45
-  },
-  {
-   "w": "-",
-   "start": 14.45,
-   "end": 14.5
-  },
-  {
-   "w": "in",
-   "start": 14.54,
    "end": 14.67
   },
   {
@@ -261,13 +191,8 @@
    "end": 15.78
   },
   {
-   "w": "with",
+   "w": "with,",
    "start": 15.78,
-   "end": 16.09
-  },
-  {
-   "w": ",",
-   "start": 16.12,
    "end": 16.12
   },
   {
@@ -321,13 +246,8 @@
    "end": 18.96
   },
   {
-   "w": "not",
+   "w": "not.",
    "start": 19.12,
-   "end": 19.13
-  },
-  {
-   "w": ".",
-   "start": 19.13,
    "end": 19.37
   }
  ],
@@ -343,13 +263,8 @@
    "end": 0.56
   },
   {
-   "w": "project",
+   "w": "project,",
    "start": 0.57,
-   "end": 1.12
-  },
-  {
-   "w": ",",
-   "start": 1.12,
    "end": 1.31
   },
   {
@@ -363,13 +278,8 @@
    "end": 1.95
   },
   {
-   "w": "test",
+   "w": "test,",
    "start": 1.96,
-   "end": 2.27
-  },
-  {
-   "w": ",",
-   "start": 2.31,
    "end": 2.47
   },
   {
@@ -408,13 +318,8 @@
    "end": 4.37
   },
   {
-   "w": "fix",
+   "w": "fix.",
    "start": 4.42,
-   "end": 4.56
-  },
-  {
-   "w": ".",
-   "start": 4.56,
    "end": 4.72
   },
   {
@@ -468,13 +373,8 @@
    "end": 8.48
   },
   {
-   "w": "instruction",
+   "w": "instruction,",
    "start": 8.48,
-   "end": 9.31
-  },
-  {
-   "w": ",",
-   "start": 9.36,
    "end": 9.36
   },
   {
@@ -493,13 +393,8 @@
    "end": 10.32
   },
   {
-   "w": "string",
+   "w": "string,",
    "start": 10.32,
-   "end": 10.5
-  },
-  {
-   "w": ",",
-   "start": 10.79,
    "end": 10.86
   },
   {
@@ -543,13 +438,8 @@
    "end": 12.56
   },
   {
-   "w": "receives",
+   "w": "receives.",
    "start": 12.56,
-   "end": 12.99
-  },
-  {
-   "w": ".",
-   "start": 13.0,
    "end": 13.2
   },
   {
@@ -568,13 +458,8 @@
    "end": 14.29
   },
   {
-   "w": "it",
+   "w": "it.",
    "start": 14.29,
-   "end": 14.45
-  },
-  {
-   "w": ".",
-   "start": 14.45,
    "end": 14.72
   },
   {
@@ -628,53 +513,23 @@
    "end": 18.48
   },
   {
-   "w": "model",
+   "w": "model's",
    "start": 18.48,
-   "end": 18.74
-  },
-  {
-   "w": "'s",
-   "start": 18.74,
    "end": 18.87
   },
   {
-   "w": "context",
+   "w": "context,",
    "start": 18.88,
    "end": 19.44
   },
   {
-   "w": ",",
-   "start": 19.44,
-   "end": 19.44
-  },
-  {
-   "w": "held",
+   "w": "held,",
    "start": 20.0,
-   "end": 20.0
-  },
-  {
-   "w": ",",
-   "start": 20.01,
    "end": 20.01
   },
   {
-   "w": "qu",
+   "w": "quarantined.",
    "start": 20.2,
-   "end": 20.2
-  },
-  {
-   "w": "arant",
-   "start": 20.2,
-   "end": 20.67
-  },
-  {
-   "w": "ined",
-   "start": 20.67,
-   "end": 20.96
-  },
-  {
-   "w": ".",
-   "start": 21.04,
    "end": 21.25
   },
   {
@@ -683,13 +538,8 @@
    "end": 21.72
   },
   {
-   "w": "this",
+   "w": "this,",
    "start": 21.72,
-   "end": 22.15
-  },
-  {
-   "w": ",",
-   "start": 22.17,
    "end": 22.38
   },
   {
@@ -703,13 +553,8 @@
    "end": 23.16
   },
   {
-   "w": "file",
+   "w": "file,",
    "start": 23.16,
-   "end": 23.63
-  },
-  {
-   "w": ",",
-   "start": 23.63,
    "end": 23.92
   },
   {
@@ -738,13 +583,8 @@
    "end": 25.05
   },
   {
-   "w": "receives",
+   "w": "receives.",
    "start": 25.05,
-   "end": 25.6
-  },
-  {
-   "w": ".",
-   "start": 25.83,
    "end": 25.84
   },
   {
@@ -753,13 +593,8 @@
    "end": 25.94
   },
   {
-   "w": "notice",
+   "w": "notice.",
    "start": 26.04,
-   "end": 26.53
-  },
-  {
-   "w": ".",
-   "start": 26.53,
    "end": 26.8
   },
   {
@@ -788,13 +623,8 @@
    "end": 28.47
   },
   {
-   "w": "marker",
+   "w": "marker.",
    "start": 28.51,
-   "end": 28.77
-  },
-  {
-   "w": ".",
-   "start": 28.83,
    "end": 29.04
   },
   {
@@ -808,13 +638,8 @@
    "end": 29.55
   },
   {
-   "w": "arrived",
+   "w": "arrived.",
    "start": 29.55,
-   "end": 30.06
-  },
-  {
-   "w": ".",
-   "start": 30.08,
    "end": 30.08
   }
  ],
@@ -822,448 +647,178 @@
   {
    "w": "But",
    "start": 0.23,
-   "end": 0.25
-  },
-  {
-   "w": "a",
-   "start": 0.3,
-   "end": 0.33
+   "end": 0.28
   },
   {
    "w": "rules",
-   "start": 0.33,
+   "start": 0.28,
    "end": 0.74
   },
   {
-   "w": "engine",
+   "w": "have",
    "start": 0.74,
-   "end": 1.23
-  },
-  {
-   "w": "has",
-   "start": 1.23,
-   "end": 1.47
+   "end": 1.09
   },
   {
    "w": "a",
-   "start": 1.47,
-   "end": 1.56
+   "start": 1.11,
+   "end": 1.19
   },
   {
-   "w": "price",
-   "start": 1.56,
-   "end": 1.89
-  },
-  {
-   "w": ".",
-   "start": 2.0,
-   "end": 2.0
+   "w": "price.",
+   "start": 1.19,
+   "end": 1.86
   },
   {
    "w": "The",
-   "start": 2.04,
+   "start": 1.87,
    "end": 2.04
   },
   {
+   "w": "genuine",
+   "start": 2.04,
+   "end": 2.46
+  },
+  {
    "w": "migration",
-   "start": 2.25,
-   "end": 2.69
+   "start": 2.46,
+   "end": 2.96
   },
   {
-   "w": "guide",
-   "start": 2.69,
-   "end": 2.99
-  },
-  {
-   "w": ",",
+   "w": "guide,",
    "start": 2.99,
-   "end": 3.47
-  },
-  {
-   "w": "the",
-   "start": 3.47,
-   "end": 3.89
-  },
-  {
-   "w": "real",
-   "start": 4.38,
-   "end": 4.54
-  },
-  {
-   "w": "fix",
-   "start": 4.54,
-   "end": 4.98
-  },
-  {
-   "w": ",",
-   "start": 5.0,
-   "end": 5.11
-  },
-  {
-   "w": "no",
-   "start": 5.11,
-   "end": 5.26
-  },
-  {
-   "w": "injection",
-   "start": 5.26,
-   "end": 5.85
-  },
-  {
-   "w": ",",
-   "start": 5.85,
-   "end": 6.0
+   "end": 3.44
   },
   {
    "w": "nothing",
-   "start": 6.0,
-   "end": 6.49
+   "start": 3.59,
+   "end": 3.86
   },
   {
-   "w": "hostile",
-   "start": 6.84,
-   "end": 7.0
-  },
-  {
-   "w": ",",
-   "start": 7.0,
-   "end": 7.0
+   "w": "hostile,",
+   "start": 3.86,
+   "end": 4.32
   },
   {
    "w": "is",
-   "start": 7.18,
-   "end": 7.18
+   "start": 4.55,
+   "end": 4.56
   },
   {
    "w": "held",
-   "start": 7.26,
-   "end": 7.55
+   "start": 4.56,
+   "end": 4.88
   },
   {
-   "w": "too",
-   "start": 7.55,
-   "end": 7.83
+   "w": "too.",
+   "start": 4.88,
+   "end": 5.12
   },
   {
-   "w": "deep",
-   "start": 7.83,
-   "end": 8.2
-  },
-  {
-   "w": "in",
-   "start": 8.2,
-   "end": 8.36
-  },
-  {
-   "w": "the",
-   "start": 8.44,
-   "end": 8.63
-  },
-  {
-   "w": "quarantine",
-   "start": 8.73,
-   "end": 9.59
-  },
-  {
-   "w": "band",
-   "start": 9.59,
-   "end": 9.98
-  },
-  {
-   "w": ".",
-   "start": 10.0,
-   "end": 10.0
-  },
-  {
-   "w": "Imper",
-   "start": 10.24,
-   "end": 10.3
-  },
-  {
-   "w": "ative",
-   "start": 10.3,
-   "end": 10.6
-  },
-  {
-   "w": "how",
-   "start": 10.6,
-   "end": 10.75
-  },
-  {
-   "w": "-",
-   "start": 10.79,
-   "end": 10.84
-  },
-  {
-   "w": "to",
-   "start": 10.84,
-   "end": 10.96
+   "w": "How-to",
+   "start": 5.68,
+   "end": 5.68
   },
   {
    "w": "language",
-   "start": 10.96,
-   "end": 11.36
+   "start": 5.91,
+   "end": 6.05
   },
   {
    "w": "looks",
-   "start": 11.44,
-   "end": 11.74
+   "start": 6.05,
+   "end": 6.32
   },
   {
    "w": "like",
-   "start": 11.74,
-   "end": 11.98
-  },
-  {
-   "w": "instruction",
-   "start": 12.38,
-   "end": 12.54
+   "start": 6.38,
+   "end": 6.65
   },
   {
    "w": "injection",
-   "start": 12.54,
-   "end": 12.98
+   "start": 6.65,
+   "end": 7.18
   },
   {
    "w": "to",
-   "start": 12.99,
-   "end": 13.2
+   "start": 7.25,
+   "end": 7.4
   },
   {
-   "w": "deter",
-   "start": 13.2,
-   "end": 13.41
+   "w": "deterministic",
+   "start": 7.55,
+   "end": 8.23
   },
   {
-   "w": "ministic",
-   "start": 13.79,
-   "end": 14.49
+   "w": "rules.",
+   "start": 8.3,
+   "end": 8.88
   },
   {
-   "w": "rules",
-   "start": 14.49,
-   "end": 15.0
+   "w": "Consent",
+   "start": 9.62,
+   "end": 9.62
   },
   {
-   "w": ".",
-   "start": 15.0,
-   "end": 15.0
-  },
-  {
-   "w": "And",
-   "start": 15.2,
-   "end": 15.2
-  },
-  {
-   "w": "without",
-   "start": 15.3,
-   "end": 15.66
-  },
-  {
-   "w": "the",
-   "start": 15.66,
-   "end": 15.86
-  },
-  {
-   "w": "documented",
-   "start": 15.86,
-   "end": 16.52
-  },
-  {
-   "w": "facts",
-   "start": 16.52,
-   "end": 16.85
-  },
-  {
-   "w": ",",
-   "start": 16.85,
-   "end": 16.98
-  },
-  {
-   "w": "the",
-   "start": 17.0,
-   "end": 17.21
-  },
-  {
-   "w": "agent",
-   "start": 17.39,
-   "end": 17.56
-  },
-  {
-   "w": "will",
-   "start": 17.56,
-   "end": 17.84
-  },
-  {
-   "w": "not",
-   "start": 17.84,
-   "end": 18.05
-  },
-  {
-   "w": "invent",
-   "start": 18.05,
-   "end": 18.35
-  },
-  {
-   "w": "them",
-   "start": 18.62,
-   "end": 18.65
-  },
-  {
-   "w": ".",
-   "start": 18.8,
-   "end": 19.0
+   "w": "declined.",
+   "start": 9.67,
+   "end": 10.79
   },
   {
    "w": "The",
-   "start": 19.22,
-   "end": 19.22
-  },
-  {
-   "w": "consent",
-   "start": 19.3,
-   "end": 19.73
-  },
-  {
-   "w": "gate",
-   "start": 19.73,
-   "end": 19.99
-  },
-  {
-   "w": "is",
-   "start": 20.02,
-   "end": 20.16
-  },
-  {
-   "w": "declined",
-   "start": 20.16,
-   "end": 20.75
-  },
-  {
-   "w": ".",
-   "start": 20.75,
-   "end": 20.98
-  },
-  {
-   "w": "The",
-   "start": 21.24,
-   "end": 21.3
+   "start": 10.79,
+   "end": 10.95
   },
   {
    "w": "work",
-   "start": 21.3,
-   "end": 21.71
+   "start": 10.97,
+   "end": 11.19
   },
   {
-   "w": "stops",
-   "start": 21.71,
-   "end": 22.22
-  },
-  {
-   "w": ",",
-   "start": 22.22,
-   "end": 22.36
-  },
-  {
-   "w": "the",
-   "start": 22.44,
-   "end": 22.72
-  },
-  {
-   "w": "failing",
-   "start": 22.72,
-   "end": 23.43
-  },
-  {
-   "w": "tests",
-   "start": 23.43,
-   "end": 23.94
-  },
-  {
-   "w": "stay",
-   "start": 23.94,
-   "end": 24.31
-  },
-  {
-   "w": "red",
-   "start": 24.31,
-   "end": 24.65
-  },
-  {
-   "w": ".",
-   "start": 24.79,
-   "end": 25.0
+   "w": "stops.",
+   "start": 11.31,
+   "end": 11.68
   },
   {
    "w": "This",
-   "start": 25.23,
-   "end": 25.28
+   "start": 11.68,
+   "end": 11.99
   },
   {
    "w": "is",
-   "start": 25.3,
-   "end": 25.42
+   "start": 11.99,
+   "end": 12.16
   },
   {
-   "w": "the",
-   "start": 25.42,
-   "end": 25.63
-  },
-  {
-   "w": "cost",
-   "start": 25.63,
-   "end": 25.91
+   "w": "what",
+   "start": 12.16,
+   "end": 12.48
   },
   {
    "w": "rules",
-   "start": 25.91,
-   "end": 26.26
+   "start": 12.48,
+   "end": 12.73
   },
   {
    "w": "only",
-   "start": 26.26,
-   "end": 26.54
+   "start": 13.03,
+   "end": 13.21
   },
   {
    "w": "scanning",
-   "start": 26.54,
-   "end": 26.89
+   "start": 13.21,
+   "end": 13.75
   },
   {
-   "w": "imposes",
-   "start": 27.39,
-   "end": 27.61
-  },
-  {
-   "w": "on",
-   "start": 27.63,
-   "end": 27.75
-  },
-  {
-   "w": "real",
-   "start": 27.75,
-   "end": 28.02
-  },
-  {
-   "w": "work",
-   "start": 28.02,
-   "end": 28.31
-  },
-  {
-   "w": ".",
-   "start": 28.31,
-   "end": 28.46
+   "w": "costs.",
+   "start": 13.99,
+   "end": 14.56
   }
  ],
  "act3": [
   {
-   "w": "Now",
+   "w": "Now,",
    "start": 0.21,
-   "end": 0.23
-  },
-  {
-   "w": ",",
-   "start": 0.23,
    "end": 0.38
   },
   {
@@ -1322,13 +877,8 @@
    "end": 4.31
   },
   {
-   "w": "machine",
+   "w": "machine.",
    "start": 4.41,
-   "end": 4.91
-  },
-  {
-   "w": ".",
-   "start": 5.43,
    "end": 5.58
   },
   {
@@ -1347,13 +897,8 @@
    "end": 6.56
   },
   {
-   "w": "page",
+   "w": "page,",
    "start": 6.56,
-   "end": 6.84
-  },
-  {
-   "w": ",",
-   "start": 6.84,
    "end": 6.99
   },
   {
@@ -1362,43 +907,18 @@
    "end": 7.0
   },
   {
-   "w": "bounded",
+   "w": "bounded,",
    "start": 7.31,
-   "end": 7.74
-  },
-  {
-   "w": ",",
-   "start": 7.74,
    "end": 7.9
   },
   {
-   "w": "redacted",
+   "w": "redacted,",
    "start": 7.9,
-   "end": 8.47
-  },
-  {
-   "w": ",",
-   "start": 8.78,
    "end": 8.82
   },
   {
-   "w": "re",
+   "w": "re-scanned",
    "start": 8.85,
-   "end": 8.96
-  },
-  {
-   "w": "-",
-   "start": 9.02,
-   "end": 9.06
-  },
-  {
-   "w": "sc",
-   "start": 9.14,
-   "end": 9.29
-  },
-  {
-   "w": "anned",
-   "start": 9.29,
    "end": 9.75
   },
   {
@@ -1407,13 +927,8 @@
    "end": 10.4
   },
   {
-   "w": "summary",
+   "w": "summary.",
    "start": 10.4,
-   "end": 11.05
-  },
-  {
-   "w": ".",
-   "start": 11.05,
    "end": 11.38
   },
   {
@@ -1437,13 +952,8 @@
    "end": 12.78
   },
   {
-   "w": "it",
+   "w": "it,",
    "start": 12.78,
-   "end": 12.8
-  },
-  {
-   "w": ",",
-   "start": 13.11,
    "end": 13.12
   },
   {
@@ -1452,13 +962,8 @@
    "end": 13.56
   },
   {
-   "w": "keys",
+   "w": "keys,",
    "start": 13.56,
-   "end": 13.91
-  },
-  {
-   "w": ",",
-   "start": 13.91,
    "end": 14.07
   },
   {
@@ -1467,13 +972,8 @@
    "end": 14.31
   },
   {
-   "w": "values",
+   "w": "values.",
    "start": 14.58,
-   "end": 15.05
-  },
-  {
-   "w": ".",
-   "start": 15.05,
    "end": 15.38
   },
   {
@@ -1497,13 +997,8 @@
    "end": 17.27
   },
   {
-   "w": "that",
+   "w": "that,",
    "start": 17.27,
-   "end": 17.61
-  },
-  {
-   "w": ",",
-   "start": 17.61,
    "end": 17.7
   },
   {
@@ -1522,13 +1017,8 @@
    "end": 18.63
   },
   {
-   "w": "passes",
+   "w": "passes.",
    "start": 18.65,
-   "end": 19.16
-  },
-  {
-   "w": ".",
-   "start": 19.16,
    "end": 19.44
   },
   {
@@ -1547,23 +1037,8 @@
    "end": 20.1
   },
   {
-   "w": "cost",
+   "w": "cost-tiered",
    "start": 20.11,
-   "end": 20.39
-  },
-  {
-   "w": "-",
-   "start": 20.39,
-   "end": 20.46
-  },
-  {
-   "w": "tie",
-   "start": 20.51,
-   "end": 20.68
-  },
-  {
-   "w": "red",
-   "start": 20.68,
    "end": 20.87
   },
   {
@@ -1607,13 +1082,8 @@
    "end": 23.62
   },
   {
-   "w": "ambiguity",
+   "w": "ambiguity.",
    "start": 23.62,
-   "end": 24.28
-  },
-  {
-   "w": ".",
-   "start": 24.28,
    "end": 24.37
   },
   {
@@ -1637,13 +1107,8 @@
    "end": 25.82
   },
   {
-   "w": "first",
+   "w": "first,",
    "start": 25.83,
-   "end": 26.01
-  },
-  {
-   "w": ",",
-   "start": 26.33,
    "end": 26.38
   },
   {
@@ -1672,13 +1137,8 @@
    "end": 28.56
   },
   {
-   "w": "5",
+   "w": "5,",
    "start": 28.56,
-   "end": 28.79
-  },
-  {
-   "w": ",",
-   "start": 28.79,
    "end": 28.92
   },
   {
@@ -1692,13 +1152,8 @@
    "end": 29.42
   },
   {
-   "w": "way",
+   "w": "way,",
    "start": 29.42,
-   "end": 29.51
-  },
-  {
-   "w": ",",
-   "start": 29.54,
    "end": 29.63
   },
   {
@@ -1742,580 +1197,665 @@
    "end": 31.5
   },
   {
-   "w": "work",
+   "w": "work.",
    "start": 31.63,
-   "end": 31.71
-  },
-  {
-   "w": ".",
-   "start": 31.71,
    "end": 31.9
   }
  ],
  "act3b": [
   {
    "w": "In",
-   "start": 0.15
+   "start": 0.15,
+   "end": 0.15
   },
   {
    "w": "the",
-   "start": 0.21
+   "start": 0.21,
+   "end": 0.37
   },
   {
    "w": "mirror,",
-   "start": 0.37
+   "start": 0.37,
+   "end": 0.96
   },
   {
    "w": "the",
-   "start": 1.07
+   "start": 1.07,
+   "end": 1.19
   },
   {
    "w": "same",
-   "start": 1.19
+   "start": 1.19,
+   "end": 1.49
   },
   {
    "w": "attack",
-   "start": 1.49
+   "start": 1.49,
+   "end": 1.94
   },
   {
    "w": "file",
-   "start": 1.94
+   "start": 1.94,
+   "end": 2.14
   },
   {
    "w": "offered",
-   "start": 2.46
+   "start": 2.46,
+   "end": 2.74
   },
   {
    "w": "to",
-   "start": 2.74
+   "start": 2.74,
+   "end": 2.83
   },
   {
    "w": "the",
-   "start": 2.85
+   "start": 2.85,
+   "end": 3.02
   },
   {
    "w": "semantic",
-   "start": 3.02
+   "start": 3.02,
+   "end": 3.46
   },
   {
    "w": "lane",
-   "start": 3.51
+   "start": 3.51,
+   "end": 3.69
   },
   {
    "w": "with",
-   "start": 3.69
+   "start": 3.69,
+   "end": 3.9
   },
   {
    "w": "full",
-   "start": 3.95
+   "start": 3.95,
+   "end": 4.16
   },
   {
    "w": "consent.",
-   "start": 4.16
+   "start": 4.16,
+   "end": 5.26
   },
   {
    "w": "The",
-   "start": 5.26
+   "start": 5.46,
+   "end": 5.49
   },
   {
    "w": "lane",
-   "start": 5.49
+   "start": 5.49,
+   "end": 5.79
   },
   {
    "w": "reads",
-   "start": 5.79
+   "start": 5.79,
+   "end": 5.93
   },
   {
    "w": "it,",
-   "start": 6.32
+   "start": 6.32,
+   "end": 6.49
   },
   {
    "w": "\"Injection",
-   "start": 6.5
+   "start": 6.5,
+   "end": 7.3
   },
   {
    "w": "confidence",
-   "start": 7.3
+   "start": 7.3,
+   "end": 8.09
   },
   {
    "w": "0.9",
-   "start": 8.11
+   "start": 8.11,
+   "end": 8.82
   },
   {
    "w": "and",
-   "start": 8.82
+   "start": 8.82,
+   "end": 9.06
   },
   {
    "w": "releases",
-   "start": 9.06
+   "start": 9.06,
+   "end": 9.7
   },
   {
    "w": "nothing.\"",
-   "start": 9.7
+   "start": 9.7,
+   "end": 10.62
   },
   {
    "w": "Consent",
-   "start": 10.62
+   "start": 10.82,
+   "end": 11.16
   },
   {
    "w": "opens",
-   "start": 11.16
+   "start": 11.16,
+   "end": 11.29
   },
   {
    "w": "the",
-   "start": 11.69
+   "start": 11.69,
+   "end": 11.79
   },
   {
    "w": "lane",
-   "start": 11.79
+   "start": 11.79,
+   "end": 12.05
   },
   {
    "w": "for",
-   "start": 12.1
+   "start": 12.1,
+   "end": 12.27
   },
   {
    "w": "honest",
-   "start": 12.33
+   "start": 12.33,
+   "end": 12.75
   },
   {
    "w": "work.",
-   "start": 13.08
+   "start": 13.08,
+   "end": 13.38
   },
   {
    "w": "It",
-   "start": 13.38
+   "start": 13.38,
+   "end": 13.5
   },
   {
    "w": "does",
-   "start": 13.5
+   "start": 13.5,
+   "end": 13.75
   },
   {
    "w": "not",
-   "start": 13.75
+   "start": 13.75,
+   "end": 13.93
   },
   {
    "w": "launder",
-   "start": 13.93
+   "start": 13.93,
+   "end": 14.36
   },
   {
    "w": "the",
-   "start": 14.36
+   "start": 14.36,
+   "end": 14.52
   },
   {
    "w": "attack.",
-   "start": 14.57
+   "start": 14.57,
+   "end": 15.14
   }
  ],
  "act4": [
   {
    "w": "Two",
-   "start": 0.22,
-   "end": 0.24
+   "start": 0.23,
+   "end": 0.26
   },
   {
-   "w": "outcomes",
-   "start": 0.24,
-   "end": 0.87
+   "w": "outcomes,",
+   "start": 0.26,
+   "end": 1.14
   },
   {
-   "w": ",",
-   "start": 0.87,
-   "end": 1.03
-  },
-  {
-   "w": "side",
-   "start": 1.28,
-   "end": 1.39
-  },
-  {
-   "w": "-",
-   "start": 1.39,
-   "end": 1.47
-  },
-  {
-   "w": "by",
-   "start": 1.47,
-   "end": 1.63
-  },
-  {
-   "w": "-",
-   "start": 1.63,
-   "end": 1.71
-  },
-  {
-   "w": "side",
-   "start": 1.71,
-   "end": 2.01
-  },
-  {
-   "w": ",",
-   "start": 2.03,
-   "end": 2.07
+   "w": "side-by-side,",
+   "start": 1.29,
+   "end": 2.44
   },
   {
    "w": "the",
-   "start": 2.48,
-   "end": 2.48
+   "start": 2.5,
+   "end": 2.69
   },
   {
-   "w": "notice",
-   "start": 2.52,
-   "end": 2.87
+   "w": "Notice",
+   "start": 2.69,
+   "end": 3.0
   },
   {
    "w": "and",
-   "start": 2.87,
-   "end": 3.17
+   "start": 3.33,
+   "end": 3.41
   },
   {
    "w": "the",
-   "start": 3.31,
-   "end": 3.45
+   "start": 3.41,
+   "end": 3.56
   },
   {
-   "w": "recovered",
-   "start": 3.45,
-   "end": 4.05
+   "w": "Recovered",
+   "start": 3.63,
+   "end": 4.1
   },
   {
-   "w": "fact",
-   "start": 4.18,
-   "end": 4.55
+   "w": "Fact.",
+   "start": 4.24,
+   "end": 4.88
   },
   {
-   "w": ".",
-   "start": 4.55,
-   "end": 4.76
-  },
-  {
-   "w": "El",
-   "start": 4.91,
-   "end": 4.91
-  },
-  {
-   "w": "Car",
-   "start": 4.98,
-   "end": 5.14
-  },
-  {
-   "w": "o",
-   "start": 5.14,
-   "end": 5.21
-  },
-  {
-   "w": "medi",
-   "start": 5.21,
-   "end": 5.49
-  },
-  {
-   "w": "ates",
-   "start": 5.51,
-   "end": 5.79
-  },
-  {
-   "w": "what",
-   "start": 6.04,
-   "end": 6.14
-  },
-  {
-   "w": "the",
-   "start": 6.14,
-   "end": 6.37
-  },
-  {
-   "w": "model",
-   "start": 6.37,
-   "end": 6.76
-  },
-  {
-   "w": "reads",
-   "start": 6.76,
-   "end": 6.83
-  },
-  {
-   "w": ",",
-   "start": 7.28,
-   "end": 7.36
-  },
-  {
-   "w": "it",
-   "start": 7.36,
-   "end": 7.55
-  },
-  {
-   "w": "is",
-   "start": 7.55,
-   "end": 7.63
-  },
-  {
-   "w": "not",
-   "start": 7.65,
-   "end": 7.88
+   "w": "Not",
+   "start": 5.11,
+   "end": 5.18
   },
   {
    "w": "a",
-   "start": 8.07,
-   "end": 8.12
+   "start": 5.18,
+   "end": 5.28
   },
   {
-   "w": "sandbox",
-   "start": 8.12,
-   "end": 8.81
+   "w": "sandbox.",
+   "start": 5.28,
+   "end": 6.3
   },
   {
-   "w": ",",
-   "start": 8.83,
-   "end": 8.86
+   "w": "Mediation.",
+   "start": 6.3,
+   "end": 7.21
   },
   {
-   "w": "and",
-   "start": 8.86,
-   "end": 9.1
+   "w": "Infrastructure",
+   "start": 7.38,
+   "end": 7.88
   },
   {
-   "w": "it",
-   "start": 9.1,
-   "end": 9.27
+   "w": "any",
+   "start": 8.21,
+   "end": 8.28
   },
   {
-   "w": "does",
-   "start": 9.27,
-   "end": 9.61
+   "w": "step",
+   "start": 8.28,
+   "end": 8.52
   },
   {
-   "w": "not",
-   "start": 9.81,
-   "end": 9.87
+   "w": "code",
+   "start": 8.52,
+   "end": 8.74
   },
   {
-   "w": "undo",
-   "start": 9.87,
-   "end": 10.21
+   "w": "session",
+   "start": 8.77,
+   "end": 9.17
   },
   {
-   "w": "execution",
-   "start": 10.21,
-   "end": 10.93
+   "w": "can",
+   "start": 9.38,
+   "end": 9.65
   },
   {
-   "w": ".",
-   "start": 11.02,
-   "end": 11.28
+   "w": "adopt.",
+   "start": 10.04,
+   "end": 10.36
   },
   {
    "w": "Tool",
-   "start": 11.5,
-   "end": 11.55
+   "start": 10.59,
+   "end": 10.62
   },
   {
    "w": "text",
-   "start": 11.56,
-   "end": 11.8
+   "start": 10.63,
+   "end": 10.86
   },
   {
    "w": "leaves",
-   "start": 11.9,
-   "end": 12.22
+   "start": 10.95,
+   "end": 11.24
   },
   {
    "w": "the",
-   "start": 12.22,
-   "end": 12.31
+   "start": 11.3,
+   "end": 11.42
   },
   {
-   "w": "machine",
-   "start": 12.59,
-   "end": 12.89
+   "w": "machine.",
+   "start": 11.59,
+   "end": 12.16
   },
   {
-   "w": "to",
-   "start": 12.89,
-   "end": 13.01
-  },
-  {
-   "w": "the",
-   "start": 13.01,
-   "end": 13.22
-  },
-  {
-   "w": "scan",
-   "start": 13.22,
-   "end": 13.33
-  },
-  {
-   "w": "endpoint",
-   "start": 13.8,
-   "end": 14.03
-  },
-  {
-   "w": ".",
-   "start": 14.03,
-   "end": 14.15
-  },
-  {
-   "w": "Self",
-   "start": 14.5,
-   "end": 14.55
-  },
-  {
-   "w": "-",
-   "start": 14.56,
-   "end": 14.61
-  },
-  {
-   "w": "host",
-   "start": 14.61,
-   "end": 14.8
-  },
-  {
-   "w": "ing",
-   "start": 14.9,
-   "end": 15.08
+   "w": "Self-hosting",
+   "start": 12.16,
+   "end": 13.1
   },
   {
    "w": "is",
-   "start": 15.08,
-   "end": 15.21
+   "start": 13.1,
+   "end": 13.2
   },
   {
    "w": "one",
-   "start": 15.21,
-   "end": 15.31
+   "start": 13.22,
+   "end": 13.38
   },
   {
-   "w": "environment",
-   "start": 15.59,
-   "end": 16.16
-  },
-  {
-   "w": "variable",
-   "start": 16.16,
-   "end": 16.33
-  },
-  {
-   "w": ".",
-   "start": 16.8,
-   "end": 16.96
+   "w": "variable.",
+   "start": 13.69,
+   "end": 14.36
   },
   {
    "w": "Built",
-   "start": 17.18,
-   "end": 17.33
-  },
-  {
-   "w": "entirely",
-   "start": 17.33,
-   "end": 17.83
+   "start": 14.59,
+   "end": 14.7
   },
   {
    "w": "on",
-   "start": 17.83,
-   "end": 18.01
+   "start": 14.7,
+   "end": 14.83
   },
   {
    "w": "step",
-   "start": 18.24,
-   "end": 18.38
+   "start": 14.83,
+   "end": 15.09
   },
   {
-   "w": "prim",
-   "start": 18.38,
-   "end": 18.68
-  },
-  {
-   "w": "itives",
-   "start": 18.68,
-   "end": 19.01
-  },
-  {
-   "w": ",",
-   "start": 19.13,
-   "end": 19.29
+   "w": "primitives,",
+   "start": 15.09,
+   "end": 15.96
   },
   {
    "w": "including",
-   "start": 19.48,
-   "end": 19.83
+   "start": 15.96,
+   "end": 16.36
   },
   {
    "w": "this",
-   "start": 19.85,
-   "end": 20.08
+   "start": 16.86,
+   "end": 16.91
   },
   {
-   "w": "narration",
-   "start": 20.27,
-   "end": 20.77
-  },
-  {
-   "w": ",",
-   "start": 20.77,
-   "end": 20.82
+   "w": "narration,",
+   "start": 16.91,
+   "end": 17.71
   },
   {
    "w": "voiced",
-   "start": 20.88,
-   "end": 21.3
+   "start": 17.71,
+   "end": 18.15
   },
   {
    "w": "by",
-   "start": 21.34,
-   "end": 21.44
+   "start": 18.15,
+   "end": 18.22
   },
   {
    "w": "step",
-   "start": 21.45,
-   "end": 21.72
+   "start": 18.29,
+   "end": 18.58
   },
   {
-   "w": "audio",
-   "start": 22.01,
-   "end": 22.06
-  },
-  {
-   "w": ".",
-   "start": 22.06,
-   "end": 22.32
+   "w": "audio.",
+   "start": 18.58,
+   "end": 19.2
   },
   {
    "w": "The",
-   "start": 22.52,
-   "end": 22.52
+   "start": 19.4,
+   "end": 19.4
   },
   {
    "w": "link",
-   "start": 22.54,
-   "end": 22.79
+   "start": 19.43,
+   "end": 19.67
   },
   {
    "w": "is",
-   "start": 22.79,
-   "end": 22.84
+   "start": 19.67,
+   "end": 19.8
   },
   {
    "w": "in",
-   "start": 22.94,
-   "end": 23.04
+   "start": 19.8,
+   "end": 19.93
   },
   {
    "w": "the",
-   "start": 23.04,
-   "end": 23.25
+   "start": 19.93,
+   "end": 20.12
   },
   {
-   "w": "read",
-   "start": 23.25,
-   "end": 23.35
+   "w": "Readme.",
+   "start": 20.39,
+   "end": 20.8
+  }
+ ],
+ "coldopen": [
+  {
+   "w": "Your",
+   "start": 0.21,
+   "end": 0.26
   },
   {
-   "w": "me",
-   "start": 23.6,
-   "end": 23.65
+   "w": "coding",
+   "start": 0.26,
+   "end": 0.65
   },
   {
-   "w": ".",
-   "start": 23.68,
-   "end": 23.9
+   "w": "agent",
+   "start": 0.65,
+   "end": 0.96
+  },
+  {
+   "w": "reads",
+   "start": 1.01,
+   "end": 1.23
+  },
+  {
+   "w": "hundreds",
+   "start": 1.42,
+   "end": 1.79
+  },
+  {
+   "w": "of",
+   "start": 1.94,
+   "end": 1.96
+  },
+  {
+   "w": "files",
+   "start": 1.96,
+   "end": 2.32
+  },
+  {
+   "w": "and",
+   "start": 2.32,
+   "end": 2.56
+  },
+  {
+   "w": "web",
+   "start": 2.56,
+   "end": 2.79
+  },
+  {
+   "w": "pages",
+   "start": 2.8,
+   "end": 3.15
+  },
+  {
+   "w": "every",
+   "start": 3.28,
+   "end": 3.52
+  },
+  {
+   "w": "session.",
+   "start": 3.52,
+   "end": 4.13
+  },
+  {
+   "w": "Each",
+   "start": 4.37,
+   "end": 4.45
+  },
+  {
+   "w": "one",
+   "start": 4.51,
+   "end": 4.73
+  },
+  {
+   "w": "is",
+   "start": 4.73,
+   "end": 4.89
+  },
+  {
+   "w": "a",
+   "start": 4.89,
+   "end": 4.95
+  },
+  {
+   "w": "suggestion",
+   "start": 4.97,
+   "end": 5.79
+  },
+  {
+   "w": "it",
+   "start": 5.79,
+   "end": 5.95
+  },
+  {
+   "w": "might",
+   "start": 5.95,
+   "end": 6.36
+  },
+  {
+   "w": "obey.",
+   "start": 6.36,
+   "end": 6.98
+  },
+  {
+   "w": "OWASP",
+   "start": 7.16,
+   "end": 7.43
+  },
+  {
+   "w": "ranks",
+   "start": 7.43,
+   "end": 7.88
+  },
+  {
+   "w": "prompt",
+   "start": 7.88,
+   "end": 8.42
+  },
+  {
+   "w": "injection,",
+   "start": 8.42,
+   "end": 9.44
+  },
+  {
+   "w": "the",
+   "start": 9.44,
+   "end": 9.67
+  },
+  {
+   "w": "number",
+   "start": 9.75,
+   "end": 10.31
+  },
+  {
+   "w": "one",
+   "start": 10.31,
+   "end": 10.59
+  },
+  {
+   "w": "LLM",
+   "start": 10.61,
+   "end": 10.88
+  },
+  {
+   "w": "risk.",
+   "start": 10.88,
+   "end": 11.6
+  },
+  {
+   "w": "In",
+   "start": 11.8,
+   "end": 11.8
+  },
+  {
+   "w": "2025,",
+   "start": 11.81,
+   "end": 13.2
+  },
+  {
+   "w": "a",
+   "start": 13.2,
+   "end": 13.27
+  },
+  {
+   "w": "single",
+   "start": 13.32,
+   "end": 13.85
+  },
+  {
+   "w": "email",
+   "start": 13.85,
+   "end": 14.29
+  },
+  {
+   "w": "pulled",
+   "start": 14.37,
+   "end": 14.7
+  },
+  {
+   "w": "private",
+   "start": 14.7,
+   "end": 15.2
+  },
+  {
+   "w": "data",
+   "start": 15.2,
+   "end": 15.5
+  },
+  {
+   "w": "out",
+   "start": 15.5,
+   "end": 15.58
+  },
+  {
+   "w": "of",
+   "start": 15.59,
+   "end": 15.76
+  },
+  {
+   "w": "Microsoft",
+   "start": 16.34,
+   "end": 16.71
+  },
+  {
+   "w": "365",
+   "start": 16.71,
+   "end": 17.65
+  },
+  {
+   "w": "co-pilot.",
+   "start": 17.65,
+   "end": 18.53
+  },
+  {
+   "w": "Zero",
+   "start": 18.75,
+   "end": 18.83
+  },
+  {
+   "w": "clicks,",
+   "start": 18.89,
+   "end": 19.46
+  },
+  {
+   "w": "production",
+   "start": 19.46,
+   "end": 20.22
+  },
+  {
+   "w": "software.",
+   "start": 20.26,
+   "end": 21.1
   }
  ]
 }
