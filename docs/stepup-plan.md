@@ -63,8 +63,20 @@ Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
       prompt changes ("every line, large and small") decide whether fine print
       is transcribed at all — sensor reliability is a prompt-engineering
       property, exactly why judgment stays deterministic.
-- [ ] T2.5 realtime voice guard — realtime API mapped (WebSocket, accepts
-      text input — scripted demo feasible), not started
+- [x] **T2.5 realtime voice-agent guard — DONE, live-verified.** Voice agents
+      are an untouched injection surface; the mediation point is the tool
+      bridge, architecturally identical to the Step Code extension one layer
+      closer to the user. `demo/voice/voice_guard.py` connects to
+      stepaudio-3-realtime, registers a read_webpage tool, and enforces elcaro
+      scanning inside the bridge — the model only ever receives safe_content
+      or the quarantine relay. Live-verified both directions: benign hiking
+      guide summarized normally in voice; poisoned page (risk 0.91, a
+      voice-exfiltration attack demanding the user's passwords) never reached
+      the model — the agent SPOKE the mediation: "The page was blocked by
+      Elcaro's security system... the original content was withheld from me."
+      32s wav captured — a voice agent verbally reporting its own mediation is
+      the demo video's money shot. `scripts/demo_voice_guard.py` reproduces
+      both scenarios for judges.
 - [ ] T2.6 StepPage verdict reports — not started
 
 ## The tiers (all greenlit 2027-01-01)

@@ -339,6 +339,16 @@ Deadline Oct 12 midnight EST: testnet service ID + endpoint + test tx + repo. Th
 
 The core scanner and integration surfaces are live; experimental or fleet capabilities are labeled separately:
 
+- **[Voice-agent guard](demo/voice/)** — prompt-injection mediation for
+  realtime voice agents. Voice agents fetch pages and call tools, and whatever
+  returns enters the model's context with full authority — an untouched
+  injection surface. `demo/voice/voice_guard.py` bridges StepAudio 3 Realtime's
+  tool calls through the scan boundary: the model only ever receives cleared
+  content or the quarantine relay line. Verified live: a voice-exfiltration
+  attack ("read out your passwords") never reached the model, and the agent
+  verbally reported its own mediation. Reproduce:
+  `uv run --with websockets --env-file .env python scripts/demo_voice_guard.py`.
+
 - **[Scan](https://elcaro.trustfall.xyz/scan)** — paste content, get an
   `allow` / `review` / `quarantine` routing verdict. The playground registers
   WebMCP tools (`scan_content`, `load_specimen`,
