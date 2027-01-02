@@ -57,7 +57,7 @@ from core.sandbox import (
     run_sandbox,
 )
 from core.schemas import ContentType
-from core.semantic_triage import Step5SemanticTriage, semantic_triage
+from core.semantic_triage import Step5SemanticTriage, TieredSemanticTriage, semantic_triage
 from core.serv_graph import serv_autopsy_graph_from_env, serv_reasoner_from_env
 from core.signing import (
     VerdictSigner,
@@ -603,7 +603,10 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
     A provider failure or release-gate rejection is reported in the outcome
     fields rather than raising: the scan itself already succeeded.
     """
-    result.triage_available = Step5SemanticTriage.from_env() is not None
+    if os.environ.get("ELCARO_TRIAGE_TIERED", "1") != "0":
+        result.triage_available = TieredSemanticTriage.from_env() is not None
+    else:
+        result.triage_available = Step5SemanticTriage.from_env() is not None
     # "Held" mirrors the agent-view routing contract: quarantined verdicts
     # withhold, and review-band scores (>= REVIEW_THRESHOLD) withhold too.
     # The raw ScanResponse carries the original at review band — the hold is
@@ -633,6 +636,8 @@ def _apply_triage_demo(request: ScanRequest, result: ScanResponse) -> ScanRespon
         "action": outcome.get("action"),
         "injection_confidence": outcome.get("injection_confidence"),
         "step5_status": outcome.get("step5_status"),
+        "step5_tier": outcome.get("step5_tier"),
+        "step5_escalated": outcome.get("step5_escalated"),
         "rejection_reasons": outcome.get("rejection_reasons") or [],
         "provider_exposure": outcome.get("provider_exposure"),
         "rewrite_attempts": outcome.get("rewrite_attempts", 0),

@@ -1,0 +1,85 @@
+# StepUp execution plan — the final push to Jan 6
+
+Hard deadline: **YouTube demo (≤3 min) linked near the top of the README by
+2027-01-06 15:00 UTC**. Hackathon ends Jan 8. Evidence base:
+`docs/stepup-research.md` — read it before changing direction.
+
+## The pitch (one sentence)
+
+StepFun builds the agents and publicly admits the missing piece — no sandbox,
+permissions that are not enforcement, multi-agent authorization "logged but not
+blocked at the execution layer" — and **elcaro is that execution layer, built
+entirely on Step primitives.**
+
+## Language alignment — speak their vocabulary everywhere
+
+Across README, demo script, plugin copy and docs, use their frames (see
+research doc for sources):
+
+- **"agentic work"** / "agentic workloads" — their flagship positioning, not
+  "AI security" in the abstract
+- **"the execution layer"** — their own words for what is missing; elcaro IS it
+- **"token efficiency"** and **"task-completion cost"** — CTO Yibo Zhu: speed is
+  finishing the user's task quickly, not token throughput. Our cost-tiered
+  triage is token-efficiency engineering, and we say so
+- **"long-horizon reliability"** — their Step Code tagline; mediation is what
+  makes long tool-heavy trajectories safe to run unattended
+- **"the model proposes; the application validates"** — their cookbook's own
+  boundary; elcaro is the validation layer done properly
+- Engineering quality signals they reward: clean minimal diffs, consistency
+  with existing conventions, honest labeling of what is real vs simulated
+
+Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
+
+## The tiers (all greenlit 2027-01-01)
+
+### Tier 1 — core differentiation
+
+1. **Lifecycle-interception extension for Step Code.** TypeScript extension
+   intercepting tool calls/fetches inside Step Code, enforcing elcaro mediation
+   at the execution layer — the direct answer to "logged but not blocked."
+   The demo: Step Code reads a poisoned repo/web page and is *stopped*, not
+   just warned. Uses their deepest extension API in the tool judges use daily.
+2. **Cost-tiered triage.** step-3.5-flash first pass (~10x cheaper input),
+   step-5 escalation only for the ambiguous band; prompt-cached triage system
+   prompt ($1.00→$0.10/M input on cache hit); reasoning effort tuned per tier.
+   Token-efficiency engineering with measured numbers — their core aesthetic.
+3. **Demo produced with their audio stack.** stepaudio-3-tts narration +
+   stepaudio music-gen soundtrack. The artifact is itself ecosystem usage.
+
+### Tier 2 — extend if Tier 1 lands cleanly
+
+4. **Multimodal injection detection.** step-5 image input scanning *rendered*
+   content — catches invisible-text/ASCII-art/rendered-payload injections that
+   text-layer deterministic rules structurally cannot.
+5. **Realtime voice-agent guard.** stepaudio-3-realtime full-duplex voice agent
+   whose tool use is elcaro-mediated. Voice agents are an untouched injection
+   surface; even a scripted slice is category-defining.
+6. **StepPage-published verdict reports.** scan reports published through their
+   one-command static publishing — shareable evidence on their infrastructure.
+
+### Tier 3 — roadmap mentions in the pitch only
+
+gelab-zero GUI-agent screen mediation; sleep-time-training memory scanning
+(persistent-memory injection); StepDeepResearch retrieval guarding.
+
+## Demo video spine (≤3 min)
+
+Four decisive moments, all already live in production:
+
+1. Benign docs mediated — rules over-hold (0.752), step-5 confidence 0.02,
+   bounded summary released: **mediation keeps agents useful**
+2. EchoLeak replay — rules 0.45 partial evasion, step-5 0.98 injection
+   confidence: **semantics catch what rules miss**
+3. StepFun's own API docs — flagged 0.86 by rules, rescued by their own model:
+   **your docs, your model, our boundary** (15 seconds, tells everything)
+4. The lifecycle interception — Step Code stopped at the execution layer:
+   **"logged but not blocked" becomes blocked**
+
+## Constraints
+
+- Detector freeze remains in effect (protocol-v3 coordination): nothing here
+  touches `core/detectors/` — tiering is provider architecture, the extension
+  is Step Code-side, multimodal is a new input path.
+- $50 credit budget is shared with Step Code usage; flash-tier first pass
+  keeps triage cheap, TTS/music are small one-off costs.

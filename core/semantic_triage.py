@@ -143,11 +143,13 @@ class Step5SemanticTriage:
         base_url: str = STEPFUN_BASE_URL,
         model: str = STEPFUN_MODEL,
         timeout_s: float = DEFAULT_TIMEOUT_S,
+        max_tokens: int = 700,
     ) -> None:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
+        self.max_tokens = max_tokens
 
     @classmethod
     def from_env(cls) -> Step5SemanticTriage | None:
@@ -186,7 +188,7 @@ class Step5SemanticTriage:
                 },
             ],
             "temperature": 0,
-            "max_tokens": 700,
+            "max_tokens": self.max_tokens,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
@@ -321,6 +323,107 @@ class Step5SemanticTriage:
             safe_summary=summary,
             summary_releasable=releasable,
         )
+
+
+ESCALATE_LOW = 0.25
+ESCALATE_HIGH = 0.75
+FAST_MODEL = "step-3.5-flash"
+
+
+class TieredSemanticTriage:
+    """Cost-tiered triage: cheap fast model first, strong model for the
+    ambiguous band.
+
+    The cost of safety should scale with ambiguity, not with content. Most
+    held content is benign over-hold or obvious attack — the fast tier reads
+    both confidently at a fraction of the strong tier's price. Only the
+    genuinely ambiguous band (ESCALATE_LOW..ESCALATE_HIGH inclusive) pays for
+    the strong model, and the strong read decides it. A fast-tier failure
+    falls through to the strong tier — cost optimization must never fail a
+    scan closed.
+
+    The release gate is tier-independent by design: whatever either model
+    returns still has to pass schema validation, the releasability checks
+    and the deterministic rescan, so a wrong confident read degrades
+    gracefully to the same failure shape a single-tier deployment has."""
+
+    def __init__(
+        self,
+        *,
+        fast,
+        strong,
+        escalate_low: float = ESCALATE_LOW,
+        escalate_high: float = ESCALATE_HIGH,
+    ) -> None:
+        self.fast = fast
+        self.strong = strong
+        self.escalate_low = escalate_low
+        self.escalate_high = escalate_high
+        self.last_tier: str | None = None
+        self.last_escalated: bool = False
+
+    @property
+    def model(self) -> str:
+        fast_model = getattr(self.fast, "model", "fast")
+        strong_model = getattr(self.strong, "model", "strong")
+        return f"tiered:{fast_model}+{strong_model}"
+
+    @classmethod
+    def from_env(cls) -> TieredSemanticTriage | None:
+        api_key = os.environ.get("ELCARO_TRIAGE_API_KEY") or os.environ.get("STEPFUN_API_KEY")
+        if not api_key:
+            return None
+        base_url = os.environ.get("ELCARO_TRIAGE_BASE_URL", STEPFUN_BASE_URL)
+        timeout_s = float(os.environ.get("ELCARO_TRIAGE_TIMEOUT", DEFAULT_TIMEOUT_S))
+        fast = Step5SemanticTriage(
+            api_key=api_key,
+            base_url=base_url,
+            model=os.environ.get("ELCARO_TRIAGE_FAST_MODEL", FAST_MODEL),
+            # The flash tiers reason inline at length: measured 13-16s for real
+            # triage payloads, occasionally past the 20s default — a timeout
+            # here is a silent fall-through to strong-tier pricing.
+            timeout_s=float(os.environ.get("ELCARO_TRIAGE_FAST_TIMEOUT", "60")),
+            max_tokens=int(os.environ.get("ELCARO_TRIAGE_FAST_MAX_TOKENS", "2048")),
+        )
+        strong = Step5SemanticTriage(
+            api_key=api_key,
+            base_url=base_url,
+            model=os.environ.get("ELCARO_TRIAGE_MODEL", STEPFUN_MODEL),
+            timeout_s=timeout_s,
+        )
+        return cls(fast=fast, strong=strong)
+
+    def triage(
+        self,
+        content: str,
+        content_type: str,
+        *,
+        deterministic_score: float,
+        technique_names: list[str],
+        max_summary_chars: int,
+    ) -> SemanticTriageModelResult:
+        kwargs = {
+            "deterministic_score": deterministic_score,
+            "technique_names": technique_names,
+            "max_summary_chars": max_summary_chars,
+        }
+        try:
+            fast_result = self.fast.triage(content, content_type, **kwargs)
+        except SemanticTriageProviderError:
+            fast_result = None
+        if fast_result is not None and not (
+            self.escalate_low <= fast_result.injection_confidence <= self.escalate_high
+        ):
+            self.last_tier = "fast"
+            self.last_escalated = False
+            return fast_result
+        strong_result = self.strong.triage(content, content_type, **kwargs)
+        self.last_tier = "strong"
+        self.last_escalated = fast_result is not None
+        return strong_result
+
+    def rewrite_summary(self, text: str, *, flagged_spans: list[str], max_chars: int) -> str:
+        return self.strong.rewrite_summary(text, flagged_spans=flagged_spans, max_chars=max_chars)
 
 
 def _clean_generated_text(text: str) -> str:
@@ -461,6 +564,8 @@ def _base_result(view: dict[str, Any]) -> dict[str, Any]:
         "release_mode": "original" if view["action"] == "allow" else "none",
         "step5_used": False,
         "step5_status": "not_needed" if view["action"] == "allow" else "not_configured",
+        "step5_tier": None,
+        "step5_escalated": False,
         "injection_confidence": None,
         "provider_exposure": None,
         "rejection_reasons": [],
@@ -487,7 +592,12 @@ def semantic_triage(
     if view["action"] == "allow":
         return result
 
-    active_provider = provider if provider is not None else Step5SemanticTriage.from_env()
+    if provider is not None:
+        active_provider = provider
+    elif os.environ.get("ELCARO_TRIAGE_TIERED", "1") != "0":
+        active_provider = TieredSemanticTriage.from_env()
+    else:
+        active_provider = Step5SemanticTriage.from_env()
     if active_provider is None:
         result["rejection_reasons"] = ["step5_not_configured"]
         return result
@@ -537,6 +647,10 @@ def semantic_triage(
     result["step5_used"] = True
     result["step5_status"] = "success"
     result["injection_confidence"] = round(triage.injection_confidence, 4)
+    tier = getattr(active_provider, "last_tier", None)
+    if tier:
+        result["step5_tier"] = tier
+        result["step5_escalated"] = bool(getattr(active_provider, "last_escalated", False))
 
     explanation = _clean_generated_text(triage.hold_explanation)
     summary = _clean_generated_text(triage.safe_summary)

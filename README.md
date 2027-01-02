@@ -44,6 +44,23 @@ misses included.
 
 ---
 
+> **StepUp Hackathon — Step 5 powers Elcaro's semantic triage at runtime.**
+> StepFun's own Step Code security guide is candid: no built-in sandbox,
+> permission rules are not enforcement, and prompt injection in retrieved
+> content is an expected risk. Their tool-calling model is explicit — the
+> model proposes; the application validates. **Elcaro is that validation
+> layer, built entirely on Step primitives:** deterministic rules in
+> milliseconds, step-3.5-flash first-pass triage, step-5 escalation for the
+> ambiguous band — token-efficient by design, because the cost of safety
+> should scale with ambiguity, not with content. Long tool-heavy trajectories
+> become safe to run unattended: mediation is what makes long-horizon
+> agentic work reliable. Evidence: benign documentation held by rules at
+> 0.75 is released as a bounded summary at 0.02 injection confidence; the
+> EchoLeak reconstruction that partially evades rules (0.45) is read by
+> step-5 at 0.98. Both live in production today.
+
+---
+
 > **OpenServ Hackathon 02 — Dolphin track winner.** Elcaro is a drop-in
 > security gateway: point your OpenAI or Anthropic SDK at it and supported
 > retrieved pages, documents and tool results in the request path are scanned

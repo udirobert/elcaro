@@ -363,6 +363,7 @@ def test_triage_attempted_without_provider_reports_not_configured(client, monkey
     monkeypatch.delenv("ELCARO_TRIAGE_API_KEY", raising=False)
     monkeypatch.delenv("STEPFUN_API_KEY", raising=False)
     monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: None))
+    monkeypatch.setattr("miner.api.TieredSemanticTriage.from_env", staticmethod(lambda: None))
     response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
     assert response.status_code == 200
     body = response.json()
@@ -405,6 +406,7 @@ def test_triage_outcome_attached_when_provider_succeeds(client, monkeypatch):
 
     monkeypatch.setattr("miner.api.semantic_triage", fake_triage)
     monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: object()))
+    monkeypatch.setattr("miner.api.TieredSemanticTriage.from_env", staticmethod(lambda: object()))
     response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
     assert response.status_code == 200
     body = response.json()
@@ -434,6 +436,7 @@ def test_triage_provider_error_never_breaks_scan(client, monkeypatch):
 
     monkeypatch.setattr("miner.api.semantic_triage", boom)
     monkeypatch.setattr("miner.api.Step5SemanticTriage.from_env", staticmethod(lambda: object()))
+    monkeypatch.setattr("miner.api.TieredSemanticTriage.from_env", staticmethod(lambda: object()))
     response = client.post("/scan", json={**HELD_PAYLOAD, "triage_enabled": True})
     assert response.status_code == 200
     body = response.json()
