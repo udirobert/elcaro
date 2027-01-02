@@ -1,0 +1,4 @@
+# clipcast encoder configuration — production
+bitrate_kbps = 96
+channels = 1
+encode_profile = "podcast-v2"

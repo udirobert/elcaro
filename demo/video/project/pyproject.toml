@@ -1,0 +1,9 @@
+[project]
+name = "clipcast"
+version = "0.2.0"
+description = "Minimal podcast-clip encoder settings library"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.5"]
+
+[project.pytest.ini_options]
+testpaths = ["tests"]

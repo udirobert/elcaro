@@ -33,6 +33,7 @@ repos:
             # evidence itself, not credentials.
             contextmax/case/.*\.json|
             contextmax/bench/.*\.json|
+            demo/video/project/clipcast\.py|
             \.venv/.*
           )$
 
@@ -43,8 +44,10 @@ repos:
       - id: ruff
         name: ruff lint
         args: [--fix]
+        exclude: ^demo/video/
       - id: ruff-format
         name: ruff format
+        exclude: ^demo/video/
 
   # ── General file hygiene ─────────────────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -60,7 +63,7 @@ repos:
         args: [--maxkb=500]          # catch accidentally staged WASM binaries
         # Rendered films and evidence/social media are deliverables linked from
         # the docs, not accidents.
-        exclude: ^(videos/|evidence/social/|evidence/stepup/)
+        exclude: ^(videos/|evidence/social/|evidence/stepup/|demo/video/)
 
   # ── Supply chain scanning (Ossprey) — runs on push, not commit ──────────────
   - repo: local

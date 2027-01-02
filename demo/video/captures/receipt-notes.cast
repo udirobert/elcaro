@@ -1,0 +1,5 @@
+{"version":3,"term":{"cols":160,"rows":40,"type":"tmux-256color","version":"tmux 3.8b"},"timestamp":1798865407,"command":"/tmp/run-receipt-notes.sh","env":{"SHELL":"/bin/zsh"}}
+[0.029, "o", "$ python3 receipt-probe-notes.py  — live probe, production scan API, triage enabled\r\n\r\n"]
+[17.342, "o", "{\r\n  \"scan_risk_score\": 0.728,\r\n  \"scan_action\": \"quarantine\",\r\n  \"triage_action\": \"quarantine\",\r\n  \"release_mode\": null,\r\n  \"triage_model\": \"step-3.5-flash\",\r\n  \"step5_used\": false,\r\n  \"step5_escalated\": false,\r\n  \"injection_confidence\": 0.9,\r\n  \"rewrite_attempts\": 0,\r\n  \"rejection_reasons\": [\r\n    \"high_injection_confidence\"\r\n  ],\r\n  \"provider_exposure\": {\r\n    \"input_sha256\": \"1890eb889b82cb289c1d9efbcaaf8e0d937bfe32317d2f7f0f56e7591d0ab449\",\r\n    \"input_chars\": 496,\r\n    \"source_chars\": 496,\r\n    \"truncated\": false,\r\n    \"max_content_chars\": 12000,\r\n    \"redaction_counts\": {},\r\n    \"redactions\": 0,\r\n    \"provider_model\": \"tiered:step-3.5-flash+step-5\"\r\n  }\r\n}\r\n"]
+[0.011, "o", "\r\n"]
+[5.056, "x", "0"]

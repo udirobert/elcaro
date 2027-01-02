@@ -1,0 +1,12 @@
+{"version":3,"term":{"cols":160,"rows":20,"type":"tmux-256color","version":"tmux 3.8b"},"timestamp":1798864881,"command":"zsh -f","env":{"SHELL":"/bin/zsh"}}
+[0.024, "o", "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                                                                                                               \r \r"]
+[0.016, "o", "\r\u001b[0m\u001b[27m\u001b[24m\u001b[JMacBook-Air-9% \u001b[K\u001b[?2004h"]
+[2.852, "o", "g\bgrep -c \"alabaster-otter-42\" captures/final-act12.cast"]
+[0.015, "o", "\u001b[?2004l\r\r\n"]
+[0.038, "o", "0\r\n"]
+[0.001, "o", "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                                                                                                               \r \r"]
+[0.000, "o", "\r\u001b[0m\u001b[27m\u001b[24m\u001b[JMacBook-Air-9% \u001b[K"]
+[0.000, "o", "\u001b[?2004h"]
+[3.990, "o", "e\bexit"]
+[0.012, "o", "\u001b[?2004l\r\r\n"]
+[0.002, "x", "1"]

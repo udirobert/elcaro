@@ -1,0 +1,7 @@
+footage/
+renders/
+assets/narration/*.wav
+film/renders/
+film/.hyperframes/
+film/assets/audio/music-bed.mp3
+film/assets/video/trim-*.mp4
