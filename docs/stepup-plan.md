@@ -77,7 +77,16 @@ Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
       32s wav captured — a voice agent verbally reporting its own mediation is
       the demo video's money shot. `scripts/demo_voice_guard.py` reproduces
       both scenarios for judges.
-- [ ] T2.6 StepPage verdict reports — not started
+- [x] **T2.6 StepPage-published verdict reports — DONE, live-verified.**
+      Scan → self-contained HTML report (verdict metadata + sanctioned inert
+      artifacts only, never raw held content) → public URL on StepFun's own
+      Page hosting. Live artifact: https://kind-meadow-bb48.page.stepcloud.ai
+      (poisoned specimen, rules 0.728 → step-5-confirmed quarantine). Real
+      integration finding: steppage-mcp hardcodes the China platform host;
+      international accounts need STEPFUN_API_BASE_URL=https://platform.stepfun.ai
+      (undocumented; reverse-engineered from the binary). `elcaro/steppage.py`
+      handles the override automatically, `scripts/publish_verdict_report.py`
+      runs the whole pipeline.
 
 ## The tiers (all greenlit 2027-01-01)
 

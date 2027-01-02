@@ -104,3 +104,4 @@ exclude = ["*.md", "app/web/**/*.ts", "app/web/**/*.tsx"]
 "lexsi-eval/author_train_tasks.py" = ["E501"]  # adversarial task payloads are long strings
 "redteam/*" = ["S311"]            # RNG drives mutation search, not crypto
 "app/demo.py" = ["T201"]          # allow print() in the demo script
+"elcaro/verdict_report.py" = ["E501"]   # self-contained HTML template lines

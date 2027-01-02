@@ -339,6 +339,14 @@ Deadline Oct 12 midnight EST: testnet service ID + endpoint + test tx + repo. Th
 
 The core scanner and integration surfaces are live; experimental or fleet capabilities are labeled separately:
 
+- **[Verdict reports on StepPage](elcaro/verdict_report.py)** — scan evidence
+  published to StepFun's own Page hosting as shareable, self-contained HTML.
+  Reports carry verdict metadata and sanctioned inert artifacts only — held
+  content never appears. Example:
+  [poisoned-specimen verdict](https://kind-meadow-bb48.page.stepcloud.ai).
+  Reproduce: `uv run --env-file .env python scripts/publish_verdict_report.py
+  --file specimen.txt --triage`.
+
 - **[Voice-agent guard](demo/voice/)** — prompt-injection mediation for
   realtime voice agents. Voice agents fetch pages and call tools, and whatever
   returns enters the model's context with full authority — an untouched
