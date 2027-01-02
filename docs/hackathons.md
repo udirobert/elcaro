@@ -273,15 +273,27 @@ This page records Elcaro submissions and outcomes, plus related events tracked f
 - **Pending:** interactive `/plugin` flow post-login (same Step credential,
   now available). Note the StepFun docs restructured in late
   December — sweep URLs use the `/docs/en/` tree.
-- **Demo video SUBMITTED (2027-01-02):** the final deliverable — a YouTube
-  demo of up to three minutes near the top of the registered README — is in
-  place four days early: https://youtu.be/LGdp4dZtJ8g (2:55, unlisted,
-  verified published and transcoded). Second-cut film after user review:
-  cold open on OWASP LLM01:2025 + EchoLeak CVE-2025-32711 with source
-  attributions, karaoke captions word-locked from whisper timings, terminal
-  plates re-cropped to ~15px/char legibility, condensed cost beat,
-  contribution framing with honest limits. Narration stepaudio-3-tts, score
-  stepaudio-3-music. The first cut (165s, terminal-wallpaper style) was
+- **Demo video SUBMITTED, then upgraded same-day (2027-01-02):** the final
+  deliverable — a YouTube demo of up to three minutes near the top of the
+  registered README — is in place four days early:
+  https://youtu.be/lyoqGWEbChA (2:55, unlisted, verified published and
+  transcoded). Third-cut film ("the deposition", see
+  `demo/video/DIRECTION.md`): a disclosed synthetic witness — HeyGen
+  talking-photo lip-synced to the truth-verified stepaudio narration spine,
+  disclosure badge on screen whenever present — deposes at the cold open,
+  act turns and close; every claim is answered by evidence entered in glass
+  exhibit frames with truth badges (terminal demoted to cropped inset
+  evidence, never full-bleed); the notice/receipt evidence objects recur as
+  the film's signature grammar; karaoke captions word-locked from whisper
+  timings; mirror-act music silence baked into the bed. Lip-sync verified
+  programmatically (mouth-openness cross-correlation peaks at lag 0.0s,
+  r=0.87–0.88); mirror silence verified end-to-end in the render.
+  Supersedes the second cut (https://youtu.be/LGdp4dZtJ8g, still live but
+  unlinked): cold open on OWASP LLM01:2025 + EchoLeak CVE-2025-32711 with
+  source attributions, terminal plates at ~15px/char legibility — reviewed
+  by the user as still too terminal-dependent. The second cut already had
+  the karaoke captions, condensed cost beat, contribution framing with
+  honest limits. Narration stepaudio-3-tts, score stepaudio-3-music. The first cut (165s, terminal-wallpaper style) was
   reviewed by the user as too dry and rebuilt same-day. Video description
   carries judge chapters, repo and scan-API links.
 

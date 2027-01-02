@@ -2,7 +2,7 @@
 
 **Indirect prompt-injection mediation for autonomous agents.**
 
-**Demo video: [elcaro — what the model never sees](https://youtu.be/LGdp4dZtJ8g) (2:55, unlisted).** — StepUp AI Hackathon, Step Code Plugins track.
+**Demo video: [elcaro — what the model never sees](https://youtu.be/lyoqGWEbChA) (2:55, unlisted).** — StepUp AI Hackathon, Step Code Plugins track.
 
 Elcaro mediates indirect prompt-injection risk in content retrieved by AI
 agents — emails, search results, code, documents, web pages — before the agent

@@ -6,6 +6,17 @@ cold open with verifiable stats, karaoke captions throughout, and visual
 ownership per act — terminal demoted to evidence texture, not wallpaper.
 The evidence spine is unchanged and byte-real; the story now earns it.
 
+v3 note (2027-01-02): the narration spine below is UNCHANGED — v3 is a visual
+re-direction over the same truth-verified audio (same word timings, same
+karaoke). What changes: a disclosed synthetic witness (HeyGen talking-photo
+lip-synced to the stepaudio spine) deposes intermittently; terminal capture is
+demoted from full-bleed wallpaper to glass-framed exhibits entered from
+frame-right with stamp foley and truth badges; the mirror beat drops the music
+bed to silence (baked into the bed file). Presence windows: cold open, act-0
+admission sentence, act-3 turn sentence, the close. The witness is absent
+whenever evidence is on screen — the attention tax goes to zero exactly where
+the film needs viewers reading.
+
 Numbering rules per production discipline: every number on screen is real and
 sourced — risk scores, elapsed times and model names come from the capture
 itself, never invented. The one benign exception: the specimen marker string
