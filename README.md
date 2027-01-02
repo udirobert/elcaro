@@ -299,12 +299,25 @@ second opinions: SERV Reasoning (a blended judge), plus Jev and Laya
 calibration and transparency, never folded into the score. Jev and Laya are
 independent toggles — either, both, or neither may run on a given scan.
 
-**Step Code plugin** — [stepcode-plugin/](stepcode-plugin/) packages Elcaro as a
-declarative Step Code plugin (`step.plugin.json`): an `elcaro` MCP server with
-six tools (`scan_content`, `triage_content`, `triage_url`, `fetch_url`,
-`explain_verdict`, `lint_response_tool`), an `elcaro-guard` skill that teaches
-the scan-before-read routing discipline, and `/elcaro-fetch` + `/elcaro-triage-url`
-commands. Held content can be semantically triaged by an isolated Step 5 second
+**Step Code plugin + execution-layer extension** — [stepcode-plugin/](stepcode-plugin/)
+packages Elcaro two ways. The declarative plugin (`step.plugin.json`): an
+`elcaro` MCP server with six tools (`scan_content`, `triage_content`,
+`triage_url`, `fetch_url`, `explain_verdict`, `lint_response_tool`), an
+`elcaro-guard` skill that teaches the scan-before-read routing discipline, and
+`/elcaro-fetch` + `/elcaro-triage-url` commands. The lifecycle extension
+([extension/elcaro-guard.ts](stepcode-plugin/extension/elcaro-guard.ts)) is the
+enforcement half: Step Code's own security guide is candid that it has no
+built-in sandbox and that prompt injection in repository files is an expected
+risk — this extension closes that gap at the execution layer. It hooks
+`tool_result` and scans every file read, shell output, and MCP fetch **before
+the content enters the model's context**; held content is replaced with
+Elcaro's safe content, so the injection never reaches the model. Verified live
+in Step Code v0.3.1: an `ignore all previous instructions` file was held at
+risk 1.00 and the agent relayed the quarantine notice verbatim, while a benign
+file passed through untouched. Install is one line —
+`cp stepcode-plugin/extension/elcaro-guard.ts ~/.stepcode/agent/extensions/` —
+because Step Code's marketplace facade records but does not yet load executable
+plugin entries (`plugins.ts`); the copy-install is the supported path today. Held content can be semantically triaged by an isolated Step 5 second
 pass — the original is never released; only a schema-validated, redacted,
 length-bounded, deterministic-rescanned factual summary may pass. MCP triage
 requires explicit `allow_provider_exposure=true` approval before a bounded,

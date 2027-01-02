@@ -31,6 +31,27 @@ research doc for sources):
 
 Avoid: generic AI-safety marketing, fear framing, claims we can't demo live.
 
+## Status (2027-01-02)
+
+- [x] **T1.1 lifecycle extension — DONE, verified live in Step Code v0.3.1.**
+      `stepcode-plugin/extension/elcaro-guard.ts` hooks `tool_result`, scans
+      every read/shell/MCP text payload against production before it enters
+      model context. Live result: injection file held at risk 1.00, agent
+      relayed the quarantine notice verbatim and never saw the payload; benign
+      file passed through untouched; status line shows `elcaro: N scanned, N
+      held`. Distribution: copy-install one-liner — their marketplace facade
+      records but does not load executable plugin entries (their own
+      `plugins.ts`), documented honestly in the README. Also confirmed: Step
+      Code needs `STEP_BASE_URL=https://api.stepfun.ai/v1` for international
+      platform keys — worth a demo-script note.
+- [x] **T1.2 cost-tiered triage — DONE, live in production.** flash first
+      pass, step-5 escalation for the ambiguous band. Production-verified:
+      attack probe escalated to `tier=strong` and quarantined; benign band
+      content rescued at `tier=fast`. Flash caveat measured: it reasons inline
+      and needs generous `max_tokens` headroom; ~15s/call, timeouts raised.
+- [ ] T1.3 demo video — next major deliverable (see below)
+- [ ] T2.4/T2.5/T2.6 — scoped, not started
+
 ## The tiers (all greenlit 2027-01-01)
 
 ### Tier 1 — core differentiation
